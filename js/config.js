@@ -19,12 +19,12 @@ const CONFIGS = {
         logoHTML:        '<i class="fab fa-aws fa-3x" style="color:#ff9900;"></i>',
         subtitle:        'Developer Associate',
         simulados: [
-            { label: 'Simulado 1 — AWS DVA-C02', file: 'js/dva-c02/aws_dva-c02_s1.js' },
-            { label: 'Simulado 2 — AWS DVA-C02', file: 'js/dva-c02/aws_dva-c02_s2.js' },
-            { label: 'Simulado 3 — AWS DVA-C02', file: 'js/dva-c02/aws_dva-c02_s3.js' },
-            { label: 'Simulado 4 — AWS DVA-C02', file: 'js/dva-c02/aws_dva-c02_s4.js' },
-            { label: 'Simulado 5 — AWS DVA-C02', file: 'js/dva-c02/aws_dva-c02_s5.js' },
-            { label: 'Simulado 6 — AWS DVA-C02', file: 'js/dva-c02/aws_dva-c02_s6.js' },
+            { label: 'Simulado 1 — AWS DVA-C02', file: 'js/dva-c02/aws_dva-c02_s1.js', fileEN: 'js/dva-c02/aws_dva-c02_s1_en.js' },
+            { label: 'Simulado 2 — AWS DVA-C02', file: 'js/dva-c02/aws_dva-c02_s2.js', fileEN: 'js/dva-c02/aws_dva-c02_s2_en.js' },
+            { label: 'Simulado 3 — AWS DVA-C02', file: 'js/dva-c02/aws_dva-c02_s3.js', fileEN: 'js/dva-c02/aws_dva-c02_s3_en.js' },
+            { label: 'Simulado 4 — AWS DVA-C02', file: 'js/dva-c02/aws_dva-c02_s4.js', fileEN: 'js/dva-c02/aws_dva-c02_s4_en.js' },
+            { label: 'Simulado 5 — AWS DVA-C02', file: 'js/dva-c02/aws_dva-c02_s5.js', fileEN: 'js/dva-c02/aws_dva-c02_s5_en.js' },
+            { label: 'Simulado 6 — AWS DVA-C02', file: 'js/dva-c02/aws_dva-c02_s6.js', fileEN: 'js/dva-c02/aws_dva-c02_s6_en.js' },
         ],
     },
     azure: {
@@ -48,12 +48,12 @@ const CONFIGS = {
                           </svg>`,
         subtitle:        'Fundamentals',
         simulados: [
-            { label: 'Simulado 1 — Azure AZ-900', file: 'js/az-900/az-900_s1.js' },
-            { label: 'Simulado 2 — Azure AZ-900', file: 'js/az-900/az-900_s2.js' },
-            { label: 'Simulado 3 — Azure AZ-900', file: 'js/az-900/az-900_s3.js' },
-            { label: 'Simulado 4 — Azure AZ-900', file: 'js/az-900/az-900_s4.js' },
-            { label: 'Simulado 5 — Azure AZ-900', file: 'js/az-900/az-900_s5.js' },
-            { label: 'Simulado 6 — Azure AZ-900', file: 'js/az-900/az-900_s6.js' },
+            { label: 'Simulado 1 — Azure AZ-900', file: 'js/az-900/az-900_s1.js', fileEN: 'js/az-900/az-900_s1_en.js' },
+            { label: 'Simulado 2 — Azure AZ-900', file: 'js/az-900/az-900_s2.js', fileEN: 'js/az-900/az-900_s2_en.js' },
+            { label: 'Simulado 3 — Azure AZ-900', file: 'js/az-900/az-900_s3.js', fileEN: 'js/az-900/az-900_s3_en.js' },
+            { label: 'Simulado 4 — Azure AZ-900', file: 'js/az-900/az-900_s4.js', fileEN: 'js/az-900/az-900_s4_en.js' },
+            { label: 'Simulado 5 — Azure AZ-900', file: 'js/az-900/az-900_s5.js', fileEN: 'js/az-900/az-900_s5_en.js' },
+            { label: 'Simulado 6 — Azure AZ-900', file: 'js/az-900/az-900_s6.js', fileEN: 'js/az-900/az-900_s6_en.js' },
         ],
     },
     ai200: {
@@ -77,17 +77,17 @@ const CONFIGS = {
                           </svg>`,
         subtitle:        'Azure AI Fundamentals',
         simulados: [
-            { label: 'Simulado 1 — Azure AI-200',  file: 'js/ai-200/ai-200_s1.js' },
-            { label: 'Simulado 2 — Azure AI-200',  file: 'js/ai-200/ai-200_s2.js' },
-            { label: 'Simulado 3 — Azure AI-200',  file: 'js/ai-200/ai-200_s3.js' },
-            { label: 'Simulado 4 — Azure AI-200',  file: 'js/ai-200/ai-200_s4.js' },
-            { label: 'Simulado 5 — Azure AI-200',  file: 'js/ai-200/ai-200_s5.js' },
-            { label: 'Simulado 6 — Azure AI-200',  file: 'js/ai-200/ai-200_s6.js' },
-            { label: 'Simulado 7 — Azure AI-200',  file: 'js/ai-200/ai-200_s7.js' },
-            { label: 'Simulado 8 — Azure AI-200',  file: 'js/ai-200/ai-200_s8.js' },
-            { label: 'Simulado 9 — Azure AI-200',  file: 'js/ai-200/ai-200_s9.js' },
-            { label: 'Simulado 10 — Azure AI-200', file: 'js/ai-200/ai-200_s10.js' },
-            { label: 'Simulado 11 — Azure AI-200', file: 'js/ai-200/ai-200_s11.js' },
+            { label: 'Simulado 1 — Azure AI-200',  file: 'js/ai-200/ai-200_s1.js',  fileEN: 'js/ai-200/ai-200_s1_en.js'  },
+            { label: 'Simulado 2 — Azure AI-200',  file: 'js/ai-200/ai-200_s2.js',  fileEN: 'js/ai-200/ai-200_s2_en.js'  },
+            { label: 'Simulado 3 — Azure AI-200',  file: 'js/ai-200/ai-200_s3.js',  fileEN: 'js/ai-200/ai-200_s3_en.js'  },
+            { label: 'Simulado 4 — Azure AI-200',  file: 'js/ai-200/ai-200_s4.js',  fileEN: 'js/ai-200/ai-200_s4_en.js'  },
+            { label: 'Simulado 5 — Azure AI-200',  file: 'js/ai-200/ai-200_s5.js',  fileEN: 'js/ai-200/ai-200_s5_en.js'  },
+            { label: 'Simulado 6 — Azure AI-200',  file: 'js/ai-200/ai-200_s6.js',  fileEN: 'js/ai-200/ai-200_s6_en.js'  },
+            { label: 'Simulado 7 — Azure AI-200',  file: 'js/ai-200/ai-200_s7.js',  fileEN: 'js/ai-200/ai-200_s7_en.js'  },
+            { label: 'Simulado 8 — Azure AI-200',  file: 'js/ai-200/ai-200_s8.js',  fileEN: 'js/ai-200/ai-200_s8_en.js'  },
+            { label: 'Simulado 9 — Azure AI-200',  file: 'js/ai-200/ai-200_s9.js',  fileEN: 'js/ai-200/ai-200_s9_en.js'  },
+            { label: 'Simulado 10 — Azure AI-200', file: 'js/ai-200/ai-200_s10.js', fileEN: 'js/ai-200/ai-200_s10_en.js' },
+            { label: 'Simulado 11 — Azure AI-200', file: 'js/ai-200/ai-200_s11.js', fileEN: 'js/ai-200/ai-200_s11_en.js' },
         ],
     },
 };
@@ -101,3 +101,4 @@ let provaPending = [];
 let carousel     = null;
 let quizMode     = 'teste';
 let activeFile   = '';
+let activeLang   = 'pt';   // 'pt' | 'en'

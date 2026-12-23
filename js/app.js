@@ -4,6 +4,7 @@
 function abrirSimulado(certKey) {
     cfg        = CONFIGS[certKey];
     quizMode   = localStorage.getItem(cfg.storageKey + '_mode') || 'teste';
+    activeLang = localStorage.getItem(cfg.storageKey + '_lang') || 'pt';
     activeFile = localStorage.getItem(cfg.storageKey + '_active_file') || cfg.simulados[0].file;
     window._loadedQuestions = null;
 
@@ -36,6 +37,7 @@ function abrirSimulado(certKey) {
     vq.style.display = 'block';
     window.scrollTo(0, 0);
 
+    atualizarBotaoIdioma();
     buildMenu();
     carregarScriptSimulado();
 }
@@ -49,6 +51,80 @@ function voltarHome() {
     window.scrollTo(0, 0);
 }
 
+/* ── Idioma ──────────────────────────────────────────────────── */
+function arquivoParaIdioma(file, lang) {
+    if (lang === 'en') {
+        const sim = cfg.simulados.find(s => s.file === file || s.fileEN === file);
+        return sim ? sim.fileEN : file;
+    }
+    const sim = cfg.simulados.find(s => s.file === file || s.fileEN === file);
+    return sim ? sim.file : file;
+}
+
+function simTemVersaoEN() {
+    const sim = cfg.simulados.find(s => s.file === activeFile || s.fileEN === activeFile);
+    return !!(sim && sim.fileEN);
+}
+
+function atualizarBotaoIdioma() {
+    const btn   = document.getElementById('btn-idioma');
+    const label = document.getElementById('btn-idioma-label');
+    if (!btn || !label) return;
+
+    const temEN = simTemVersaoEN();
+    btn.style.display = temEN ? '' : 'none';
+
+    if (activeLang === 'en') {
+        label.textContent = 'PT';
+        btn.title = 'Mudar para Português';
+        btn.classList.add('btn-idioma-ativo');
+    } else {
+        label.textContent = 'EN';
+        btn.title = 'Switch to English';
+        btn.classList.remove('btn-idioma-ativo');
+    }
+}
+
+function toggleIdioma() {
+    const novoLang = activeLang === 'pt' ? 'en' : 'pt';
+    const novoFile = arquivoParaIdioma(activeFile, novoLang);
+
+    Swal.fire({
+        title: novoLang === 'en' ? 'Switch to English?' : 'Mudar para Português?',
+        text:  novoLang === 'en'
+            ? 'Your current progress will be lost.'
+            : 'O progresso atual será perdido.',
+        icon: 'question',
+        showCancelButton:  true,
+        confirmButtonText: novoLang === 'en' ? 'Switch' : 'Mudar',
+        cancelButtonText:  novoLang === 'en' ? 'Cancel' : 'Cancelar',
+        confirmButtonColor: cfg.primary,
+        cancelButtonColor:  '#6c757d',
+    }).then(r => {
+        if (!r.isConfirmed) return;
+
+        activeLang = novoLang;
+        localStorage.setItem(cfg.storageKey + '_lang', activeLang);
+
+        limparProgressoLocal();
+        questions = []; answers = []; provaPending = []; currentIndex = 0;
+        if (carousel) { try { carousel.dispose(); } catch(e){} carousel = null; }
+
+        activeFile = novoFile;
+        localStorage.setItem(cfg.storageKey + '_active_file', activeFile);
+
+        document.getElementById('carousel-inner').innerHTML =
+            `<div class="text-center py-5">
+               <i class="fas fa-circle-notch fa-spin fa-3x mb-3" style="${cfg.spinnerColor}"></i>
+               <h5>${activeLang === 'en' ? 'Loading questions...' : 'Carregando perguntas...'}</h5>
+             </div>`;
+
+        atualizarBotaoIdioma();
+        buildMenu();
+        carregarScriptSimulado();
+    });
+}
+
 /* ── Sidebar ─────────────────────────────────────────────────── */
 function toggleSidebar() {
     document.getElementById('sidebarMenu').classList.toggle('active');
@@ -58,12 +134,13 @@ function toggleSidebar() {
 function buildMenu() {
     const container = document.getElementById('sidebarItemsContainer');
     container.innerHTML = '';
-    cfg.simulados.forEach(({ label, file }) => {
+    cfg.simulados.forEach(({ label, file, fileEN }) => {
+        const targetFile = activeLang === 'en' && fileEN ? fileEN : file;
         const a = document.createElement('a');
         a.href = '#';
-        a.className = 'sidebar-item' + (file === activeFile ? ' active' : '');
+        a.className = 'sidebar-item' + (targetFile === activeFile ? ' active' : '');
         a.innerHTML = `<i class="fas fa-file-alt"></i> ${label}`;
-        a.onclick = (e) => { e.preventDefault(); trocarSimulado(file); toggleSidebar(); };
+        a.onclick = (e) => { e.preventDefault(); trocarSimulado(targetFile); toggleSidebar(); };
         container.appendChild(a);
     });
 }
@@ -78,8 +155,9 @@ function trocarSimulado(file) {
     document.getElementById('carousel-inner').innerHTML =
         `<div class="text-center py-5">
            <i class="fas fa-circle-notch fa-spin fa-3x mb-3" style="${cfg.spinnerColor}"></i>
-           <h5>Carregando perguntas...</h5>
+           <h5>${activeLang === 'en' ? 'Loading questions...' : 'Carregando perguntas...'}</h5>
          </div>`;
+    atualizarBotaoIdioma();
     buildMenu();
     carregarScriptSimulado();
 }

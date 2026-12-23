@@ -384,6 +384,14 @@ body {
     .mode-label span { display: none; }
 }
 
+/* ── Botão de idioma ──────────────────────────────────────────── */
+#btn-idioma.btn-idioma-ativo {
+    background: rgba(255,255,255,.25);
+    color: #fff;
+    border-color: rgba(255,255,255,.6);
+    font-weight: 700;
+}
+
 /* ── Botões flutuantes ────────────────────────────────────────── */
 .float-btn {
     position: fixed;
