@@ -1,0 +1,2380 @@
+AI-200 Practice Exam 5 –
+Full-Length Mock Exam - Resultados
+Compartilhar feedback
+Voltar para a visão geral do resultado
+Tentativa 1
+Todos
+os domínios
+Todos os domínios
+Connect to and consume Azure services
+Develop containerized solutions on Azure
+Develop AI solutions by using Azure data
+management services
+Secure, monitor, troubleshoot Azure
+solutions
+60 todos
+0 correto
+0 incorreto
+60 ignorado
+0 marcado
+Recolher todas as
+perguntas
+Pergunta 1
+Ignorado
+A Python Azure Functions app runs on Linux Elastic Premium. Your CI pipeline creates a
+ZIP that contains the application source and `requirements.txt`, but it does not include
+the installed third-party packages.
+You want Azure to install the Python
+dependencies in the platform's Linux build environment during ZIP deployment. The app
+does not use `WEBSITE_RUN_FROM_PACKAGE`.
+Which configuration should you
+use?
+Select ONE.
+Set only
+`PYTHON_ISOLATE_WORKER_DEPENDENCIES=1` before ZIP deployment.
+Explicação
+`PYTHON_ISOLATE_WORKER_DEPENDENCIES` affects Python
+worker dependency resolution; it does not request an Oryx remote build that installs
+packages from `requirements.txt`.
+Resposta
+correta
+Set
+`SCM_DO_BUILD_DURING_DEPLOYMENT=true` and `ENABLE_ORYX_BUILD=true` before ZIP
+deployment.
+Explicação
+These settings request a Linux remote build so Oryx
+can install the dependencies declared in `requirements.txt` in an environment compatible
+with the Functions runtime.
+Add the Python package names
+to the `extensionBundle` section of `host.json`.
+Explicação
+The extension bundle supplies Functions binding
+extensions; it is not a replacement for installing Python packages from
+`requirements.txt`.
+Set
+`WEBSITE_RUN_FROM_PACKAGE=1` and leave the remote-build settings disabled.
+Explicação
+Running directly from the uploaded package does not by
+itself install dependencies that are missing from the package.
+Explicação
+geral
+For a Python Function App on
+Linux Elastic Premium that needs Azure to install dependencies during deployment, enable
+remote build with `SCM_DO_BUILD_DURING_DEPLOYMENT=true` and `ENABLE_ORYX_BUILD=true`. Do
+not combine this scenario with `WEBSITE_RUN_FROM_PACKAGE`.
+Domínio
+Connect to and consume Azure services
+Pergunta 2
+Ignorado
+A Container App uses an Azure Files volume named `models-volume`. The volume is declared
+correctly at the app template level, but the application still writes to its local
+filesystem.
+Which container-level configuration is required to expose that volume
+at `/models`?
+Select ONE.
+Set the container image tag to
+`models-volume`.
+Explicação
+Image naming is unrelated to mounting a declared
+volume.
+Add `models-volume` as a KEDA
+scale rule name.
+Explicação
+Scale-rule names configure autoscaling triggers, not
+filesystem mounts.
+Resposta
+correta
+Add a `volumeMounts` entry
+with `volumeName: models-volume` and `mountPath: /models` to the application
+container.
+Explicação
+The app-level volume declaration makes the storage
+available to the template, while the container volumeMount maps it to a filesystem path.
+Set the Container Apps ingress
+target port to `/models`.
+Explicação
+Ingress target ports are numeric network ports, not
+volume mount paths.
+Explicação
+geral
+A Container Apps volume must
+be referenced by the specific container through `volumeMounts` to make it accessible at
+the required mount path.
+Domínio
+Develop containerized solutions on Azure
+Pergunta 3
+Ignorado
+A new Azure Database for PostgreSQL server has pgvector installed at the platform level,
+but a database returns `type "vector" does not exist` when a table is created with a
+vector column.
+Which database-level action is required?
+Select ONE.
+Create an HNSW index before
+creating the table.
+Explicação
+An index cannot be created on a vector column until
+the pgvector type is available and the table exists.
+Run `CREATE TYPE vector AS
+TEXT;`.
+Explicação
+A user-defined text type would not provide pgvector
+distance operators or ANN index support.
+Resposta
+correta
+Run `CREATE EXTENSION vector;`
+in the target database, using an account with sufficient privileges.
+Explicação
+The pgvector extension must be enabled in the database
+before the vector data types and operators are available there.
+Set `shared_buffers` to 25% of
+RAM.
+Explicação
+Memory tuning can affect performance but does not
+install or enable the vector extension in a database.
+Explicação
+geral
+Enable the pgvector extension
+in each database that needs the vector types and operators by using `CREATE EXTENSION
+vector`.
+Domínio
+Develop AI solutions by using Azure data management services
+Pergunta 4
+Ignorado
+A service rotates secret `PartnerToken` by writing a new value under the same secret
+name. The team wants Key Vault to retain version history so an older version can still
+be referenced for rollback.
+Which operation best matches this
+design?
+Select ONE.
+Create a new Key Vault
+resource for every token value.
+Explicação
+A separate vault per rotation is unnecessary and
+defeats normal secret versioning.
+Resposta
+correta
+Call
+`set_secret("PartnerToken", new_value)` using the existing secret name, creating a
+new version.
+Explicação
+Setting a new value for an existing secret name
+creates a new secret version while preserving version history according to Key Vault
+behavior and retention controls.
+Overwrite the value in
+application memory without updating Key Vault.
+Explicação
+This does not rotate the centrally managed secret and
+provides no Key Vault version history.
+Store the new token as a Key
+Vault tag on the old secret.
+Explicação
+Tags are metadata and are not secret-value versions.
+Explicação
+geral
+Rotate a secret value under
+the same Key Vault secret name to create a new version while preserving prior versions
+for controlled rollback.
+Domínio
+Secure, monitor, troubleshoot Azure solutions
+Pergunta 5
+Ignorado
+A registry must publish one tag, `inference:2026.09`, that clients can pull from either
+`linux/amd64` or `linux/arm64` machines. The build produces a separate image for each
+architecture.
+Which TWO actions are required to publish a multi-architecture
+image under the single tag?
+Select TWO.
+Seleção
+correta
+Push the architecture-specific
+image manifests to the registry.
+Explicação
+The individual architecture images must exist in the
+registry so the multi-architecture index can reference their manifests.
+Merge the two Dockerfiles into
+one text file before pushing either image.
+Explicação
+A single Dockerfile is not required;
+multi-architecture publication is represented by a manifest list/index, not by
+concatenating build files.
+Store both root filesystems in
+one container layer and select the architecture with an environment variable at
+runtime.
+Explicação
+A multi-architecture image uses separate platform
+manifests; it does not combine incompatible root filesystems into one layer.
+Configure two DNS records for
+the ACR login server, one per CPU architecture.
+Explicação
+Architecture selection is performed from the image
+manifest list by the container client, not through DNS.
+Seleção
+correta
+Create and push a manifest
+list or OCI image index that references the amd64 and arm64 manifests.
+Explicação
+The manifest list or image index maps the single tag
+to the appropriate platform-specific manifests.
+Explicação
+geral
+Publish the platform-specific
+manifests and then publish a manifest list or OCI image index that references them. The
+container client selects the matching platform automatically.
+Domínio
+Develop containerized solutions on Azure
+Pergunta 6
+Ignorado
+A Linux App Service custom container needs about 7 minutes to load a large model before
+it can answer HTTP requests. The container is healthy after initialization, but App
+Service gives up during startup at the default timeout and repeatedly restarts
+it.
+Which app setting directly addresses this startup-time
+requirement?
+Select ONE.
+Set `WEBSITES_PORT` to 420
+seconds.
+Explicação
+WEBSITES_PORT specifies a listening port in classic
+custom-container scenarios, not a startup duration.
+Increase the HTTP request
+timeout in the client application only.
+Explicação
+The platform is terminating the startup attempt before
+user traffic is served; changing a client timeout does not change the App Service
+startup limit.
+Set
+`SCM_DO_BUILD_DURING_DEPLOYMENT` to `420`.
+Explicação
+This setting relates to deployment build behavior and
+is not the runtime container startup timeout.
+Resposta
+correta
+Increase
+`WEBSITES_CONTAINER_START_TIME_LIMIT` to a value that covers the expected
+initialization period.
+Explicação
+This setting controls how long App Service waits for
+the Linux container to become ready during startup.
+Explicação
+geral
+Increase
+`WEBSITES_CONTAINER_START_TIME_LIMIT` when a Linux App Service container legitimately
+needs longer than the default startup window to become ready.
+Domínio
+Develop containerized solutions on Azure
+Pergunta 7
+Ignorado
+A team is creating a new Redis HNSW vector index. Benchmarking shows that the graph built
+with the current settings has lower recall than required. The team can accept a slower,
+more expensive index build and does not want to change the query-time `EF_RUNTIME`
+setting.
+Which index-construction parameter should it increase?
+Select
+ONE.
+Increase the key TTL used for
+indexed documents.
+Explicação
+Expiration controls data lifetime and does not improve
+HNSW graph construction quality.
+Decrease the vector field
+`DIM` while continuing to store the same embeddings.
+Explicação
+The configured dimensions must match the stored/query
+vectors; changing DIM is not a graph-quality tuning mechanism.
+Resposta
+correta
+Increase `EF_CONSTRUCTION`.
+Explicação
+A larger EF_CONSTRUCTION considers more candidate
+neighbors while building the HNSW graph, which can improve index quality/recall at the
+cost of more indexing work.
+Decrease `M` to zero so the
+graph stores no neighbor links.
+Explicação
+HNSW depends on graph connections; removing them would
+not improve index quality.
+Explicação
+geral
+`EF_CONSTRUCTION` is an HNSW
+index-build parameter. Increasing it can improve graph quality and recall, with higher
+build time and resource cost; `EF_RUNTIME` is the separate query-time trade-off.
+Domínio
+Develop AI solutions by using Azure data management services
+Pergunta 8
+Ignorado
+An Event Grid consumer updates a projection in a database. During failover testing,
+events can arrive more than once and can arrive out of order. The business requires a
+correct final projection.
+Which consumer design is most defensible?
+Select
+ONE.
+Use the event ID as a
+timestamp and sort lexicographically.
+Explicação
+An event identifier is not automatically a business
+ordering sequence.
+Disable retries so duplicates
+cannot occur.
+Explicação
+Disabling retries sacrifices reliability and still
+does not establish an ordering guarantee.
+Assume Event Grid preserves
+global event order and process every delivery exactly once.
+Explicação
+Relying on global ordered exactly-once delivery
+creates correctness risk during retries and distributed delivery.
+Resposta
+correta
+Make event handling idempotent
+and use application-level version/sequence information where ordering matters.
+Explicação
+Event Grid delivery should not be treated as an
+exactly-once ordered stream; the consumer should tolerate duplicates and explicitly
+handle ordering requirements.
+Explicação
+geral
+Build Event Grid consumers to
+tolerate duplicate delivery, and include business sequence/version information when the
+final state depends on event order.
+Domínio
+Connect to and consume Azure services
+Pergunta 9
+Ignorado
+An AKS node pool is labeled `workload=gpu` and tainted `sku=gpu:NoSchedule`. Only the
+embedding Deployment should run on these nodes, and its Pods must be allowed to schedule
+despite the taint.
+Which TWO Pod-spec configurations are needed?
+Select
+TWO.
+Set `imagePullPolicy: Never`.
+Explicação
+Image pull policy does not affect Kubernetes taints,
+tolerations, or node placement.
+Seleção
+correta
+Add a node selector or node
+affinity matching `workload=gpu`.
+Explicação
+A selector or required node affinity constrains the
+Pods to the GPU-labeled nodes.
+Set `restartPolicy: Never` on
+the Deployment.
+Explicação
+Deployment Pods use the appropriate restart behavior
+for long-running workloads; restart policy does not solve node selection or taint
+admission.
+Seleção
+correta
+Add a toleration matching the
+`sku=gpu:NoSchedule` taint.
+Explicação
+The toleration allows these Pods to be scheduled onto
+nodes carrying the NoSchedule taint.
+Add a Service selector
+matching `sku=gpu`.
+Explicação
+A Service selector controls which Pods receive Service
+traffic; it does not select nodes for scheduling.
+Explicação
+geral
+Use node selection to target
+the intended pool and a matching toleration to permit scheduling onto the tainted nodes.
+Domínio
+Develop containerized solutions on Azure
+Pergunta 10
+Ignorado
+A PostgreSQL table must store 3,072-dimensional embeddings and support a direct HNSW
+index. The team can accept half-precision storage and a modest accuracy trade-off to
+reduce the working set. The installed pgvector version supports `halfvec`.
+Which
+representation best fits the requirement?
+Select ONE.
+Resposta
+correta
+Store the embeddings as
+`halfvec(3072)` and build the HNSW index with the matching halfvec operator class.
+Explicação
+halfvec supports higher indexed dimensions than the
+vector type and reduces the working set by using half precision.
+Store the embeddings as
+`vector(3072)` and assume the direct HNSW vector dimension limit does not apply.
+Explicação
+Direct HNSW indexing of the vector type has a lower
+dimension limit than 3,072.
+Split every embedding into two
+unrelated rows and order by the first half only.
+Explicação
+Ranking only part of the embedding changes the
+similarity problem and does not preserve the intended 3,072-dimensional search.
+Store the embeddings as `text`
+and use a B-tree index.
+Explicação
+Text storage and a B-tree do not provide pgvector
+nearest-neighbor search semantics.
+Explicação
+geral
+Where the installed pgvector
+version supports it, `halfvec` can provide a smaller working set and support HNSW
+indexing for a 3,072-dimensional embedding with a precision trade-off.
+Domínio
+Develop AI solutions by using Azure data management services
+Pergunta 11
+Ignorado
+A Redis cache contains a 500-MB generated artifact value. When the artifact is
+invalidated, deleting it synchronously causes noticeable latency on the request that
+performs the deletion. The application does not need the memory to be reclaimed before
+the delete command returns.
+Which Redis command is the better fit?
+Select
+ONE.
+Use `PERSIST` before deleting
+the key.
+Explicação
+PERSIST removes expiration and would keep the key
+indefinitely rather than reduce deletion latency.
+Resposta
+correta
+Use `UNLINK` so key removal is
+detached and the memory can be reclaimed asynchronously.
+Explicação
+UNLINK removes the key from the keyspace and performs
+the potentially expensive memory reclamation asynchronously.
+Use `SCAN` until the key
+expires naturally.
+Explicação
+SCAN discovers keys but does not invalidate this known
+key and waiting for expiry violates the explicit invalidation requirement.
+Use `GETDEL` so the entire
+500-MB value is returned to the application before deletion.
+Explicação
+Returning a large value adds transfer and allocation
+work that is unnecessary for pure invalidation.
+Explicação
+geral
+Use `UNLINK` for very large
+keys when deletion should return quickly and asynchronous memory reclamation is
+acceptable.
+Domínio
+Develop AI solutions by using Azure data management services
+Pergunta 12
+Ignorado
+An HTTP-triggered Python Function spends most of its time awaiting several independent
+HTTP calls. The code currently uses the synchronous `requests` library inside the
+function, limiting useful concurrency within the Python worker.
+Which
+implementation change is most appropriate?
+Select ONE.
+Increase HNSW `EF_RUNTIME`.
+Explicação
+Vector search tuning is unrelated to Python Functions
+I/O concurrency.
+Wrap synchronous
+`requests.get()` calls in an `async def` without changing the HTTP client.
+Explicação
+Blocking calls still block the event loop even if the
+surrounding function is declared async.
+Set the Service Bus receive
+mode to ReceiveAndDelete.
+Explicação
+The function is HTTP-triggered, so Service Bus
+settlement mode does not address its HTTP-client bottleneck.
+Resposta
+correta
+Implement the Function as
+`async def` and use a nonblocking async HTTP client for the awaited I/O.
+Explicação
+For I/O-bound work, async code can let the Python
+worker make progress on other work while awaiting network operations, provided the
+libraries used are actually asynchronous.
+Explicação
+geral
+Use true asynchronous I/O for
+an I/O-bound Python Function; declaring async alone is insufficient if the underlying
+client operations still block.
+Domínio
+Connect to and consume Azure services
+Pergunta 13
+Ignorado
+A Python v2 Azure Functions API exposes `GET /api/models/{model_id}` by
+using:
+`@app.route(route="models/{model_id}", methods=["GET"])`
+The
+function must read `model_id` from the URL path, not from the query string or request
+body.
+Which implementation is correct?
+Select ONE.
+Read `model_id =
+req.params.get("model_id")`.
+Explicação
+`req.params` contains query-string parameters, not
+values captured from the route path.
+Add `model_id` as a second
+required function argument next to `req` and let the runtime populate it
+automatically.
+Explicação
+In the Python v2 model, route parameters should be
+read from `req.route_params` rather than added as extra function arguments.
+Resposta
+correta
+Read `model_id =
+req.route_params.get("model_id")` from the `HttpRequest` object.
+Explicação
+In the Python v2 programming model, values captured by
+an HTTP route template are available through `HttpRequest.route_params`.
+Read `model_id =
+req.get_json()["model_id"]`.
+Explicação
+The request body is independent of the `{model_id}`
+route segment and a GET request does not need to carry that value in JSON.
+Explicação
+geral
+Define the route placeholder
+in the decorator and read its captured value from `req.route_params` in the Python v2
+Function.
+Domínio
+Connect to and consume Azure services
+Pergunta 14
+Ignorado
+A Python OpenTelemetry operation creates a parent span for one request and then performs
+a nested embedding call. The developer wants the embedding span to become a child of the
+request span automatically and wants both spans to end when their `with` blocks
+exit.
+Which pattern is most appropriate?
+Select ONE.
+Resposta
+correta
+Use nested `with
+tracer.start_as_current_span(...)` blocks:
+`with
+tracer.start_as_current_span("request"):`
+` with
+tracer.start_as_current_span("embed"):`
+` ...`
+Explicação
+`start_as_current_span` makes the parent current
+inside its block; the nested span therefore uses it as parent, and the context managers
+end/restore spans automatically.
+Create both spans with
+`tracer.start_span()` and never attach either span to the current context.
+Explicação
+`start_span()` can create spans without making them
+current, so automatic nesting through the current context is not established by this
+pattern.
+Reuse the same span ID for the
+request and embedding operation.
+Explicação
+Parent and child spans require distinct span IDs;
+reusing an ID breaks trace semantics.
+Create the embedding span in a
+second `TracerProvider` so it cannot see the request context.
+Explicação
+An unrelated provider/context does not create the
+desired automatic parent-child relationship.
+Explicação
+geral
+Use `start_as_current_span`
+when ordinary nested work should inherit the current span as its parent. Nested
+context-manager blocks establish the parent-child relationship and close spans as each
+block exits.
+Domínio
+Secure, monitor, troubleshoot Azure solutions
+Pergunta 15
+Ignorado
+A custom OpenTelemetry messaging wrapper creates one span when publishing a Service Bus
+message and another span when a worker consumes it. The team wants the span kinds to
+reflect messaging semantics rather than ordinary local work.
+Which pairing is
+most appropriate?
+Select ONE.
+Resposta
+correta
+Use `SpanKind.PRODUCER` for
+the send operation and `SpanKind.CONSUMER` for the receive/process operation.
+Explicação
+Producer and Consumer are the OpenTelemetry span kinds
+intended to describe the two sides of messaging operations.
+Use `SpanKind.SERVER` for the
+send operation and `SpanKind.CLIENT` for the consumer.
+Explicação
+Client/Server are primarily request/response RPC
+semantics and invert the intended messaging roles here.
+Use `SpanKind.INTERNAL` for
+both because messages cross a network.
+Explicação
+INTERNAL describes work inside a process; using
+messaging-specific kinds makes the operation semantics clearer.
+Use no span kind and encode
+`producer` in the trace ID.
+Explicação
+Trace IDs identify traces and should not encode
+operation roles.
+Explicação
+geral
+Use messaging semantic span
+kinds: PRODUCER when publishing and CONSUMER when receiving/processing a message.
+Domínio
+Secure, monitor, troubleshoot Azure solutions
+Pergunta 16
+Ignorado
+A Redis Search index is defined `ON HASH` with a vector field `embedding` of type
+`FLOAT32` and `DIM 384`. A Python application uses NumPy and redis-py.
+Which TWO
+representations are appropriate when storing a vector in the hash and supplying a query
+vector parameter?
+Select TWO.
+Base64-encode the FLOAT32
+bytes and send the base64 text directly as the vector parameter without decoding it.
+Explicação
+Base64 text changes the byte representation and is not
+interpreted as the configured FLOAT32 vector unless the application decodes it first.
+Serialize the vector as a
+comma-separated UTF-8 string such as `"0.1,0.2,..."`.
+Explicação
+A text representation does not match the binary
+FLOAT32 layout expected by the HASH vector field.
+Store the vector as a Python
+list of 384 floats directly in the HASH field.
+Explicação
+List/array representations are appropriate for JSON
+vector storage, not a HASH vector field that expects the encoded binary vector.
+Seleção
+correta
+Supply the query embedding as
+the same FLOAT32 byte representation in the `PARAMS` value used by the vector query.
+Explicação
+The query parameter for a HASH-based FLOAT32 vector
+search should use the matching binary representation and dimensionality.
+Seleção
+correta
+Convert the NumPy vector to
+`np.float32` and pass `vector.tobytes()` for the hash field.
+Explicação
+For HASH-based Redis vector fields, the vector is
+stored as its binary representation matching the configured element type.
+Explicação
+geral
+For Redis Search vector
+fields stored in HASHes, encode both stored and query vectors as binary data matching
+the declared vector type and dimensions, such as NumPy FLOAT32 `.tobytes()`.
+Domínio
+Develop AI solutions by using Azure data management services
+Pergunta 17
+Ignorado
+A production image `api:2026.09` in Azure Container Registry must remain pullable and its
+tag may be updated if an emergency rebuild is approved. However, operators must not be
+able to delete that image accidentally.
+Which repository attribute configuration
+best matches the requirement?
+Select ONE.
+Set `--read-enabled false
+--write-enabled true` for the image.
+Explicação
+Disabling reads would prevent clients from pulling the
+production image, which violates the requirement.
+Set `--list-enabled false
+--delete-enabled true` for the image.
+Explicação
+Hiding the image from list operations does not protect
+it from deletion.
+Set `--write-enabled false
+--delete-enabled true` for the image.
+Explicação
+Setting `writeEnabled=false` blocks image updates and
+also prevents deletion. It therefore fails the requirement to allow an approved
+emergency update.
+Resposta
+correta
+Set `--delete-enabled false
+--write-enabled true` for the image.
+Explicação
+This keeps the image writable/updatable while
+preventing deletion through the ACR repository attributes.
+Explicação
+geral
+Use ACR repository/image
+attributes to separate deletion protection from update behavior. `deleteEnabled=false`
+prevents deletion while `writeEnabled=true` still permits approved updates.
+Domínio
+Develop containerized solutions on Azure
+Pergunta 18
+Ignorado
+A high-throughput Event Grid subscription delivers to an HTTPS webhook. The endpoint is
+most efficient when it receives arrays of events rather than one HTTP request per event.
+The publisher behavior must not change.
+Which Event Grid feature should be
+configured?
+Select ONE.
+Resposta
+correta
+Enable output batching on the
+event subscription for the webhook destination.
+Explicação
+Event Grid can batch events for webhook delivery at
+the subscription level, reducing HTTP request overhead without requiring the publisher
+to send differently.
+Replace the webhook with a DNS
+CNAME that contains `batch`.
+Explicação
+DNS naming does not alter Event Grid delivery batching
+behavior.
+Increase the ACR Task batch
+size.
+Explicação
+Container build batching is unrelated to Event Grid
+delivery.
+Enable Service Bus sessions on
+the Event Grid topic.
+Explicação
+Service Bus sessions are not an Event Grid webhook
+batching mechanism.
+Explicação
+geral
+Configure Event Grid output
+batching on the webhook event subscription when subscriber HTTP efficiency benefits from
+receiving multiple events per delivery.
+Domínio
+Connect to and consume Azure services
+Pergunta 19
+Ignorado
+A cached Redis value still has 12 minutes remaining on its TTL. The application has
+recomputed the payload and must replace the value while preserving the key's existing
+expiration deadline exactly; it must not remove or reset the TTL.
+Which Redis
+command pattern best matches the requirement?
+Select ONE.
+Resposta
+correta
+Use `SET cache:item new_value
+KEEPTTL`.
+Explicação
+The KEEPTTL option replaces the value while preserving
+the key's existing time to live.
+Use plain `SET cache:item
+new_value`.
+Explicação
+A normal SET replaces the value and discards the
+existing TTL unless an expiration-preserving option is used.
+Run `PERSIST cache:item` and
+then `SET cache:item new_value`.
+Explicação
+PERSIST removes the expiration, which violates the
+requirement to retain the existing TTL.
+Use `SET cache:item new_value
+EX 900`.
+Explicação
+EX establishes a new 15-minute expiration and
+therefore resets the existing deadline instead of preserving it exactly.
+Explicação
+geral
+Use SET with KEEPTTL when
+refreshing a cached value must not change the key's existing expiration deadline.
+Domínio
+Develop AI solutions by using Azure data management services
+Pergunta 20
+Ignorado
+A Cosmos DB query repeatedly filters with `UPPER(c.sku) = @sku`. Query metrics show a
+costly scan because the function result is not being served efficiently by the existing
+scalar index. The application can change the container schema and indexing
+configuration.
+Which design best improves this access pattern without requiring
+callers to scan every item?
+Select ONE.
+Increase the Session
+consistency token size.
+Explicação
+Session tokens relate to consistency and do not
+optimize an expression-based predicate.
+Enable
+all-versions-and-deletes change feed mode.
+Explicação
+Change feed captures mutations and does not make a
+scalar expression in a filter indexable.
+Resposta
+correta
+Create an indexed computed
+property that stores the normalized expression and query that property.
+Explicação
+Computed properties can materialize an expression for
+indexing, allowing a query to target the normalized value rather than calculating it
+across all items at query time.
+Move the embedding vector to a
+Redis cache.
+Explicação
+A vector cache does not address the scalar Cosmos DB
+filter and would add another data-management concern.
+Explicação
+geral
+When a repeated expression
+prevents efficient index use, an indexed computed property can persist the normalized
+expression and make the query index-friendly.
+Domínio
+Develop AI solutions by using Azure data management services
+Pergunta 21
+Ignorado
+Operations needs a regular 5-minute request-count time series for the last two hours,
+including bins with zero requests so downstream anomaly logic receives evenly spaced
+points.
+Which KQL operator is designed to create that regular series
+directly?
+Select ONE.
+Use `distinct TimeGenerated`.
+Explicação
+distinct keeps observed timestamps and does not
+generate missing intervals.
+Use `mv-expand TimeGenerated`.
+Explicação
+mv-expand unnests dynamic arrays; it does not
+construct a time series from event rows.
+Use `top 5 by TimeGenerated`.
+Explicação
+top selects rows by sort order and does not create
+regular time bins.
+Resposta
+correta
+Use `make-series` with a
+5-minute step and a default value for empty bins.
+Explicação
+make-series builds a regularly spaced dynamic time
+series and can represent empty intervals with a default value.
+Explicação
+geral
+Use `make-series` when
+downstream analysis needs an evenly spaced time series including empty intervals, rather
+than only bins that have source rows.
+Domínio
+Secure, monitor, troubleshoot Azure solutions
+Pergunta 22
+Ignorado
+An Azure Container App writes generated model artifacts to `/models`. The files must
+survive replica replacement and be visible to other replicas of the same app. Local
+ephemeral storage is not acceptable.
+Which storage design best satisfies the
+requirement?
+Select ONE.
+Write the files to the
+container writable layer and set `minReplicas` to 2.
+Explicação
+The container writable layer is ephemeral and is not
+shared across replicas.
+Store the files under `/tmp`
+and enable sticky sessions.
+Explicação
+Sticky sessions affect request routing and do not make
+local container storage durable or shared.
+Resposta
+correta
+Link an Azure Files share to
+the Container Apps environment and mount it into the app with a `volumes` entry and
+matching `volumeMounts` entry.
+Explicação
+Azure Files provides persistent shared storage; the
+environment storage link plus app volume and container mount expose it at the desired
+path.
+Use an `emptyDir` volume with
+no size limit.
+Explicação
+An emptyDir-style volume is tied to replica lifetime
+and does not provide durable shared storage across replacement replicas.
+Explicação
+geral
+For persistent shared files
+in Container Apps, configure an Azure Files storage link and mount the corresponding
+volume into the container.
+Domínio
+Develop containerized solutions on Azure
+Pergunta 23
+Ignorado
+An offline maintenance window is used to build a large HNSW index. CPU capacity is
+available, and the team wants PostgreSQL to use more parallel workers for the index
+build rather than changing query-time parallelism.
+Which server parameter is most
+directly relevant?
+Select ONE.
+Resposta
+correta
+`max_parallel_maintenance_workers`
+Explicação
+This parameter limits parallel workers for maintenance
+operations such as eligible index builds.
+`default_transaction_read_only`
+Explicação
+This controls whether transactions default to
+read-only and does not tune index-build parallelism.
+`max_parallel_workers_per_gather`
+Explicação
+This parameter primarily limits parallel workers used
+by query plan Gather/Gather Merge nodes, not maintenance-operation workers.
+`statement_timeout`
+Explicação
+A statement timeout limits execution duration and does
+not increase parallelism.
+Explicação
+geral
+Use
+`max_parallel_maintenance_workers` when tuning parallelism for maintenance operations
+such as an HNSW index build.
+Domínio
+Develop AI solutions by using Azure data management services
+Pergunta 24
+Ignorado
+An AKS HPA scales a stateless API down too aggressively after brief traffic dips, causing
+repeated scale-down and scale-up cycles. The metrics and resource requests are correct.
+The team wants to make scale-down less reactive without disabling
+autoscaling.
+Which HPA setting is most directly relevant?
+Select ONE.
+Set `maxReplicas` equal to
+`minReplicas`.
+Explicação
+This effectively prevents scaling rather than making
+scale-down behavior less reactive.
+Set the Service
+`sessionAffinity` to `ClientIP`.
+Explicação
+Session affinity changes request routing and does not
+tune HPA scale-down decisions.
+Resposta
+correta
+Increase
+`behavior.scaleDown.stabilizationWindowSeconds`.
+Explicação
+The scale-down stabilization window smooths
+short-lived drops by considering prior recommendations before reducing replicas.
+Reduce
+`terminationGracePeriodSeconds` to zero.
+Explicação
+Termination grace controls Pod shutdown and does not
+smooth the autoscaler recommendation history.
+Explicação
+geral
+Use HPA behavior settings
+such as the scale-down stabilization window to reduce flapping while retaining
+autoscaling.
+Domínio
+Develop containerized solutions on Azure
+Pergunta 25
+Ignorado
+A synchronous Python process uses one `ServiceBusSender` instance. Five worker threads
+call `send_messages()` on that same sender concurrently, and intermittent transport
+errors occur. The application should retain concurrent work without relying on
+unsupported thread safety.
+Which design is most appropriate?
+Select ONE.
+Disable AMQP acknowledgements
+so simultaneous calls cannot conflict.
+Explicação
+Acknowledgements are part of reliable send semantics
+and disabling them is not the documented solution for client object concurrency.
+Convert every message body to
+JSON before sending.
+Explicação
+Serialization format does not make a shared SDK sender
+safe for concurrent calls.
+Resposta
+correta
+Serialize access to the shared
+sender with a lock, or give each concurrent execution its own safely managed
+client/sender; prefer the async API for asyncio concurrency.
+Explicação
+The Azure Service Bus Python client, sender, and
+receiver are not guaranteed to be thread-safe or coroutine-safe, so concurrent access
+must be coordinated or separated.
+Share one sender freely
+because SDK clients are documented as lock-free and thread-safe.
+Explicação
+The Python Service Bus documentation explicitly does
+not guarantee thread/coroutine safety for these client objects.
+Explicação
+geral
+Do not assume Python Service
+Bus sender/client instances are thread-safe. Coordinate access, use separate safely
+managed instances, or use the native async API appropriately.
+Domínio
+Connect to and consume Azure services
+Pergunta 26
+Ignorado
+A Service Bus-triggered Python Function needs a new message processing library that is
+pure Python. Deployment uses remote build. The code is published successfully but the
+import fails in Azure because the package was never installed during the
+build.
+Where should the dependency be declared?
+Select ONE.
+Add the package to the Service
+Bus queue user properties.
+Explicação
+Message metadata is unrelated to deployment
+dependencies.
+Resposta
+correta
+Add the package and version
+requirement to the project `requirements.txt` used by remote build.
+Explicação
+Remote build installs Python dependencies from the
+project dependency definition, conventionally requirements.txt.
+Add the package name to
+`host.json` under `logging`.
+Explicação
+host.json configures the Functions host and does not
+declare Python pip packages.
+Add a Docker image pull secret
+to the Function trigger decorator.
+Explicação
+A normal remote-build Python Function dependency is
+installed as a Python package, not supplied through a registry pull secret.
+Explicação
+geral
+For a remotely built Python
+Function App, declare required Python packages in the project dependency file so the
+Azure build installs them.
+Domínio
+Connect to and consume Azure services
+Pergunta 27
+Ignorado
+A namespace has this ResourceQuota:
+`requests.cpu: "4"`
+Current workloads
+already consume `3800m` of CPU requests. A new Pod requests `500m`, and creation fails
+with an event containing:
+`exceeded quota: compute-resources, requested:
+requests.cpu=500m, used: requests.cpu=3800m, limited: requests.cpu=4`
+Which
+Kubernetes object should the team adjust if the additional CPU request is
+approved?
+Select ONE.
+The HPA
+`scaleDown.stabilizationWindowSeconds` value.
+Explicação
+HPA stabilization influences autoscaling decisions but
+does not change the namespace ResourceQuota limit.
+The Service's
+`sessionAffinity` setting.
+Explicação
+Service affinity affects request routing and has no
+effect on CPU request quota enforcement.
+Resposta
+correta
+The namespace `ResourceQuota`
+that limits `requests.cpu`.
+Explicação
+The event explicitly reports that the namespace
+CPU-request quota would be exceeded; raising the approved quota (or reducing legitimate
+requests) addresses that admission failure.
+The Deployment's
+`PodDisruptionBudget`.
+Explicação
+A PodDisruptionBudget controls voluntary disruption
+availability and does not set namespace CPU admission quotas.
+Explicação
+geral
+The API server is rejecting
+the Pod because its requested CPU would exceed the namespace ResourceQuota. If the
+request is approved, update the quota limit or otherwise free/request less quota;
+unrelated Service, PDB, or HPA settings do not resolve the admission error.
+Domínio
+Develop containerized solutions on Azure
+Pergunta 28
+Ignorado
+A session-enabled Service Bus receiver processes a group of related messages for several
+minutes. Individual message locks should not be renewed independently; the receiver
+needs to retain ownership of the session while work continues.
+Which lock should
+the application renew?
+Select ONE.
+Renew the subscription SQL
+filter.
+Explicação
+Subscription rules determine routing and are not
+message/session locks.
+Renew the topic namespace SAS
+key every minute.
+Explicação
+Authentication credentials are separate from the
+broker session lock.
+Resposta
+correta
+Renew the Service Bus session
+lock, for example through the receiver session or an AutoLockRenewer registered for
+the session.
+Explicação
+For session-enabled receiving, lock ownership is
+managed at the session level and the session lock must remain valid while the receiver
+owns that session.
+Renew only the sequence number
+of each message.
+Explicação
+Sequence numbers identify messages; they are not
+renewable locks.
+Explicação
+geral
+Session-aware processing uses
+a session lock. Keep that session lock renewed for long-running work rather than
+treating each session message as an independent non-session lock.
+Domínio
+Connect to and consume Azure services
+Pergunta 29
+Ignorado
+A Python service scheduled a Service Bus message by calling `schedule_messages()` and
+stored the returned sequence number. Before the scheduled enqueue time arrives, the
+business operation is canceled and the message must never become active.
+Which
+sender operation should the service call?
+Select ONE.
+Delete and recreate the queue.
+Explicação
+Destroying the entity is unnecessary and would affect
+unrelated messages and configuration.
+Peek the queue and abandon the
+message.
+Explicação
+A scheduled message that is still pending is not
+handled by peeking and abandoning an active received message.
+Call `complete_message()` on
+the sequence number.
+Explicação
+Completion applies to a locked received message, not
+to a pending scheduled message that has not been enqueued for receipt.
+Resposta
+correta
+Call
+`cancel_scheduled_messages()` with the stored sequence number.
+Explicação
+Scheduled messages created through the scheduling API
+can be canceled while pending by supplying their sequence numbers.
+Explicação
+geral
+Store the sequence number
+returned by the scheduling API and use `cancel_scheduled_messages()` if the scheduled
+message must be canceled before enqueue time.
+Domínio
+Connect to and consume Azure services
+Pergunta 30
+Ignorado
+A Function App handles many small independent HTTP requests. After increasing
+`FUNCTIONS_WORKER_PROCESS_COUNT`, throughput gets worse because the value was set far
+above the available CPU and context switching rises sharply.
+What is the best
+next step?
+Select ONE.
+Set the worker-process count
+to the maximum supported value on every plan.
+Explicação
+The maximum can reduce performance when process
+overhead exceeds the useful concurrency for the available resources.
+Resposta
+correta
+Load-test a lower
+worker-process count appropriate to the available cores and workload
+characteristics.
+Explicação
+More worker processes are not always better; excessive
+processes add scheduling and memory overhead, so the setting should be tuned
+empirically.
+Enable Cosmos DB Strong
+consistency.
+Explicação
+Database consistency does not fix Python process
+scheduling overhead in the Function host.
+Disable all HTTP triggers and
+convert the app to a timer trigger.
+Explicação
+Changing trigger type avoids the workload rather than
+tuning the worker configuration.
+Explicação
+geral
+Treat worker-process count as
+a throughput tuning parameter. Validate a value appropriate to CPU, memory, and I/O
+behavior instead of assuming the maximum is optimal.
+Domínio
+Connect to and consume Azure services
+Pergunta 31
+Ignorado
+A Redis key currently has a 5-minute TTL. A refresh operation wants to extend the TTL to
+15 minutes only if the new expiration is greater than the remaining TTL; it must never
+shorten an existing longer expiration.
+Which command pattern best matches the
+requirement?
+Select ONE.
+Use `PERSIST key` followed by
+`EXPIRE key 900`.
+Explicação
+Removing the existing expiration and setting a new one
+would shorten a key that already had a TTL greater than 15 minutes.
+Resposta
+correta
+Use `EXPIRE key 900 GT`.
+Explicação
+The GT option updates the expiration only when the new
+TTL is greater than the current TTL.
+Use `TTL key` only and assume
+Redis automatically extends the expiration.
+Explicação
+TTL reads the remaining expiration; it does not modify
+it.
+Use `EXPIRE key 900 LT`.
+Explicação
+LT does the opposite: it applies the new expiration
+only when it is less than the current TTL.
+Explicação
+geral
+`EXPIRE ... GT` expresses the
+conditional TTL update directly: apply the new expiration only if it is greater than the
+existing TTL.
+Domínio
+Develop AI solutions by using Azure data management services
+Pergunta 32
+Ignorado
+Application Insights traces store a JSON string in column `Message`, such as `{
+"model":"embed-v3", "tokens":742 }`. You need to summarize token totals by
+model.
+Which KQL pattern is most appropriate?
+Select ONE.
+Use `count()` by the raw
+Message string and assume the JSON fields become columns automatically.
+Explicação
+A JSON-formatted string is not automatically projected
+into typed KQL fields.
+Use `bin(Message, 5m)`.
+Explicação
+bin is used for numeric or time bucketing and cannot
+parse JSON object fields from a string.
+Use `project-away Message`
+before parsing it.
+Explicação
+Removing the source column would discard the data
+needed for extraction.
+Resposta
+correta
+Use `extend
+d=parse_json(Message)` and then summarize `sum(toint(d.tokens))` by
+`tostring(d.model)`.
+Explicação
+parse_json converts the JSON string into a dynamic
+object whose properties can be typed and aggregated.
+Explicação
+geral
+Parse the JSON string into a
+dynamic value, extract/convert the required fields, and then aggregate them by model.
+Domínio
+Secure, monitor, troubleshoot Azure solutions
+Pergunta 33
+Ignorado
+A Linux App Service container returns `404` from the default warm-up path while its model
+is still loading, and returns `200` from `/ready` only after initialization succeeds.
+The platform must not route production traffic until `/ready` returns 200.
+Which
+TWO settings should you configure?
+Select TWO.
+Set
+`FUNCTIONS_WORKER_RUNTIME=ready`.
+Explicação
+This is an Azure Functions language-worker setting and
+is unrelated to App Service container warm-up.
+Seleção
+correta
+Set
+`WEBSITE_WARMUP_PATH=/ready`.
+Explicação
+This changes the endpoint that App Service pings to
+determine whether the restarted container is warmed up.
+Seleção
+correta
+Set
+`WEBSITE_WARMUP_STATUSES=200`.
+Explicação
+Without this restriction App Service can treat any
+HTTP response as successful warm-up; limiting accepted status codes to 200 enforces the
+readiness requirement.
+Set
+`WEBSITE_RUN_FROM_PACKAGE=/ready`.
+Explicação
+Run-from-package controls application deployment
+packaging and does not configure warm-up behavior.
+Set `WEBSITES_PORT=/ready`.
+Explicação
+WEBSITES_PORT is a port setting, not a path for
+readiness checks.
+Explicação
+geral
+Use `WEBSITE_WARMUP_PATH` to
+choose the readiness endpoint and `WEBSITE_WARMUP_STATUSES` to restrict which HTTP
+responses count as ready.
+Domínio
+Develop containerized solutions on Azure
+Pergunta 34
+Ignorado
+A long-running Python API exports thousands of OpenTelemetry spans per minute over the
+network. The team wants efficient buffered export rather than blocking application
+execution for each completed span.
+Which span processor is generally the better
+production choice?
+Select ONE.
+Use `SimpleSpanProcessor`
+specifically so every span blocks on export before the next span can complete.
+Explicação
+Simple processing can be useful for debugging but
+creates greater per-span export overhead for a high-throughput service.
+Resposta
+correta
+Use `BatchSpanProcessor` with
+the exporter.
+Explicação
+BatchSpanProcessor queues completed spans and exports
+them in batches, reducing per-span synchronous network overhead for typical production
+services.
+Use a Kubernetes readiness
+probe as the span processor.
+Explicação
+Readiness probes are workload health checks and are
+unrelated to OpenTelemetry span export.
+Do not configure any span
+processor.
+Explicação
+Without an appropriate processor/exporter path,
+generated spans will not be exported as required.
+Explicação
+geral
+For typical production
+services, BatchSpanProcessor reduces export overhead by batching spans instead of
+exporting synchronously for every completed span.
+Domínio
+Secure, monitor, troubleshoot Azure solutions
+Pergunta 35
+Ignorado
+`AppRequests` contains one row per incoming request. Operations wants the five API
+operation names with the largest number of failed requests in the last 24 hours.
+`Success` is Boolean.
+Which query shape best meets the requirement?
+Select
+ONE.
+Resposta
+correta
+`AppRequests
+| where
+TimeGenerated > ago(24h)
+| where Success == false
+| summarize
+Failures=count() by Name
+| top 5 by Failures desc`
+Explicação
+Restrict the data to the last 24 hours and failed
+requests, count failures by operation name, and return the five operations with the
+highest failure counts.
+Run `top 5 by DurationMs desc`
+before filtering failures.
+Explicação
+This returns the slowest rows rather than the
+operation names with the most failures.
+Sort `Name` alphabetically and
+use `take 5`.
+Explicação
+Alphabetic ordering is unrelated to failure frequency.
+Run `summarize count() by
+Success` and take the first five rows.
+Explicação
+This groups only by success state and loses
+operation-name breakdown.
+Explicação
+geral
+Filter `AppRequests` to the
+last 24 hours and unsuccessful requests, aggregate failures by operation name, then
+return the five operations with the largest counts.
+Domínio
+Secure, monitor, troubleshoot Azure solutions
+Pergunta 36
+Ignorado
+A Cosmos DB application can tolerate stale reads. However, within one client session,
+after reading a newer version of an item, subsequent reads must never return an older
+version. The application preserves and supplies the appropriate session token for the
+logical partition.
+Which is the weakest consistency level that provides this
+guarantee?
+Select ONE.
+Eventual
+Explicação
+Eventual consistency does not provide session-scoped
+monotonic-read guarantees, so a later read can observe an older replica state.
+Strong
+Explicação
+Strong consistency also satisfies the requirement, but
+it provides stronger global guarantees than the scenario requires.
+Consistent Prefix
+Explicação
+Consistent Prefix preserves write ordering in the
+prefix a reader observes, but it does not provide the session-level monotonic-read
+guarantee required across successive reads.
+Resposta
+correta
+Session
+Explicação
+Session consistency provides monotonic reads within a
+client session when the appropriate session token is maintained for the logical
+partition.
+Explicação
+geral
+Session consistency is the
+weakest level that satisfies the requirement. With the appropriate session token, a
+client session does not move backward to an older version. Eventual and Consistent
+Prefix do not provide that session-level monotonic-read guarantee, while Strong is
+stronger than necessary.
+Domínio
+Develop AI solutions by using Azure data management services
+Pergunta 37
+Ignorado
+Operations already creates a five-minute time series named `Failures` from `AppRequests`
+by using `make-series`. The team now wants KQL to identify time buckets whose failure
+count deviates significantly from the expected seasonal/trend baseline and to return
+anomaly scores.
+Which next step is most appropriate?
+Select ONE.
+Apply `parse_json(Failures)`
+before each time bucket is evaluated.
+Explicação
+Failures is already a numerical dynamic series from
+make-series, not a JSON string that needs parsing.
+Apply `top 1 by Failures desc`
+and treat the largest bucket as the statistical baseline.
+Explicação
+Selecting the largest observed value does not model
+seasonality/trend or calculate anomaly scores.
+Resposta
+correta
+Apply
+`series_decompose_anomalies(Failures)` and capture the anomaly, score, and baseline
+arrays.
+Explicação
+series_decompose_anomalies accepts a numerical series,
+models its expected behavior, and returns anomaly indicators, scores, and a baseline
+suitable for time-series anomaly analysis.
+Apply `dcount(Failures)` to
+produce one anomaly score per time bucket.
+Explicação
+dcount estimates distinct scalar values and does not
+perform time-series anomaly detection.
+Explicação
+geral
+Use
+`series_decompose_anomalies()` on the numerical series produced by `make-series` when
+the goal is to flag anomalous points relative to an expected baseline and obtain anomaly
+scores.
+Domínio
+Secure, monitor, troubleshoot Azure solutions
+Pergunta 38
+Ignorado
+A Cosmos DB container stores two independent embeddings per document: `/textEmbedding`
+contains 1,536 `float32` values compared with cosine distance, while `/imageEmbedding`
+contains 512 `int8` values compared with dot product.
+Which TWO statements about
+the container vector policy are correct?
+Select TWO.
+Seleção
+correta
+Define a separate vector
+policy entry for `/textEmbedding` with its own data type, dimensions, and distance
+function.
+Explicação
+Each vector path has its own policy entry describing
+how vectors on that path are interpreted.
+Place both embeddings at the
+same JSON path and distinguish them only by item type.
+Explicação
+A unique vector path can have at most one vector
+policy, so incompatible vector definitions should use distinct paths.
+Both paths must use identical
+dimensions because a container can have only one vector policy.
+Explicação
+A container can define multiple vector policy entries
+for different paths, and those entries can use different dimensions and data types.
+Change the partition key to
+`/distanceFunction` so each vector metric becomes a logical partition.
+Explicação
+Partitioning is separate from the vector embedding
+policy and is not how multiple distance functions are configured.
+Seleção
+correta
+Define a separate vector
+policy entry for `/imageEmbedding` with the `int8`, 512-dimension, dot-product
+configuration.
+Explicação
+Multiple policies are allowed as long as they target
+different vector paths.
+Explicação
+geral
+Cosmos DB can define multiple
+vector embeddings in one container when each configuration targets a different path;
+each path declares its own type, dimensions, and distance function.
+Domínio
+Develop AI solutions by using Azure data management services
+Pergunta 39
+Ignorado
+A development ACR repository `api` accumulates old tags and dangling manifests. The team
+wants an automated job that runs every night, removes `api` tags older than 30 days, and
+also removes untagged manifests that meet the same age threshold. No source repository
+is needed for this maintenance task.
+Which approach best meets the
+requirement?
+Select ONE.
+Resposta
+correta
+Create a scheduled ACR Task
+that runs `acr purge --filter 'api:.*' --ago 30d --untagged` with `/dev/null` as the
+task context.
+Explicação
+A scheduled ACR Task can run acr purge without a
+source context; the filter, age threshold, and --untagged option target the requested
+cleanup.
+Enable ACR geo-replication and
+set retention to 30 days on each replica.
+Explicação
+Geo-replication places registry content near
+consumers; it does not implement age-based repository cleanup.
+Set every consuming deployment
+to `imagePullPolicy: Always`.
+Explicação
+Image pull policy controls workload pulls and does not
+remove registry content.
+Run `az acr import` nightly
+with `--force` so older manifests are replaced.
+Explicação
+Import copies artifacts into a registry and does not
+purge old tags or dangling manifests based on age.
+Explicação
+geral
+Use a scheduled ACR Task
+running `acr purge` when registry cleanup must occur automatically according to
+repository filters and age rules.
+Domínio
+Develop containerized solutions on Azure
+Pergunta 40
+Ignorado
+An Event Grid subscription sends events to a webhook. Undelivered events should be
+dead-lettered when either 20 minutes have elapsed since publication or five delivery
+attempts have been exhausted, whichever happens first. A storage dead-letter destination
+is configured.
+Which TWO retry-policy settings implement the stopping
+conditions?
+Select TWO.
+Seleção
+correta
+Set the maximum delivery
+attempts to 5.
+Explicação
+The maximum-attempt setting provides the independent
+attempt-count limit.
+Seleção
+correta
+Set the event time-to-live to
+20 minutes.
+Explicação
+Event TTL limits how long Event Grid continues
+attempting delivery from the time the event was published.
+Set the dead-letter storage
+account retention policy to five blobs.
+Explicação
+Storage retention does not control Event Grid delivery
+attempt or TTL limits.
+Set the webhook HTTP timeout
+to 20 minutes for each request.
+Explicação
+A per-request timeout is not the Event Grid
+subscription retry TTL and would not implement the required overall delivery lifetime.
+Set the event subject prefix
+to `5`.
+Explicação
+Subject filtering selects events and is unrelated to
+retry attempts.
+Explicação
+geral
+Event Grid retry policy uses
+both maximum attempts and event TTL; whichever configured limit is reached first stops
+delivery and sends the event to the dead-letter destination when one is configured.
+Domínio
+Connect to and consume Azure services
+Pergunta 41
+Ignorado
+A reporting job intentionally runs exact pgvector nearest-neighbor search without an ANN
+index. The query is CPU-intensive and PostgreSQL currently uses little parallelism. The
+team wants to increase query-plan parallel workers for this exact search, not
+index-build workers.
+Which setting is most directly relevant?
+Select ONE.
+Reduce `effective_cache_size`
+to zero.
+Explicação
+effective_cache_size is a planner estimate and
+reducing it does not directly request additional parallel query workers.
+Increase
+`max_parallel_maintenance_workers` only.
+Explicação
+Maintenance workers affect operations such as index
+creation rather than normal query execution.
+Resposta
+correta
+Increase
+`max_parallel_workers_per_gather` for the session or workload.
+Explicação
+This setting controls the number of workers that a
+parallel query plan can use below a Gather or Gather Merge node and is relevant to
+exact-search parallelism.
+Increase `ivfflat.probes`.
+Explicação
+The workload intentionally uses exact search without
+an IVFFlat index, so IVFFlat probes are irrelevant.
+Explicação
+geral
+For CPU-bound exact vector
+queries, query-plan parallelism is controlled by settings such as
+`max_parallel_workers_per_gather`, distinct from maintenance-operation parallelism.
+Domínio
+Develop AI solutions by using Azure data management services
+Pergunta 42
+Ignorado
+Azure Key Vault has soft delete enabled. Secret `ModelApiKey` was deleted accidentally
+and is still within the retention period. You need to recover the deleted secret instead
+of creating a replacement value. The application uses the synchronous Python
+`SecretClient` and has the required recover permission.
+Which SDK operation
+should you use?
+Select ONE.
+Resposta
+correta
+`client.begin_recover_deleted_secret("ModelApiKey").result()`
+Explicação
+`begin_recover_deleted_secret` starts recovery of the
+soft-deleted secret. Waiting on the poller completes the recovery before the application
+continues.
+`client.set_secret("ModelApiKey", recovered_value)`
+Explicação
+`set_secret` creates a new secret value; it does not
+recover the soft-deleted secret object.
+`client.get_deleted_secret("ModelApiKey")`
+Explicação
+`get_deleted_secret` retrieves metadata about the
+deleted secret but does not restore it.
+`client.purge_deleted_secret("ModelApiKey")`
+Explicação
+`purge_deleted_secret` permanently removes a
+soft-deleted secret and prevents recovery.
+Explicação
+geral
+With soft delete enabled, use
+the synchronous `SecretClient.begin_recover_deleted_secret()` operation to recover the
+deleted secret. The returned poller can be awaited with `.result()` when the secret must
+be available before the next operation.
+Domínio
+Secure, monitor, troubleshoot Azure solutions
+Pergunta 43
+Ignorado
+A Python API queries Cosmos DB by a known tenant partition key and expects hundreds of
+results. Network round trips dominate latency. The query already specifies the correct
+`partition_key`, and memory is available in the API process.
+Which SDK option
+most directly reduces the number of result-page round trips?
+Select ONE.
+Change the container partition
+key after every page.
+Explicação
+A query continuation remains tied to the query and
+partitioning context; changing the partition key is not a paging optimization.
+Set
+`populate_index_metrics=True` on every production request.
+Explicação
+Index metrics add diagnostic overhead and do not
+primarily control result page size.
+Remove the `partition_key`
+argument so the query fans out to every partition.
+Explicação
+Cross-partition fan-out would generally add work and
+latency for a query already scoped to one known partition.
+Resposta
+correta
+Increase `max_item_count` to
+request more items per query page.
+Explicação
+A larger page size can reduce the number of round
+trips needed to enumerate the same result set, subject to service response limits.
+Explicação
+geral
+For a result set that
+requires multiple pages, increasing `max_item_count` can reduce client/server page
+exchanges when memory and payload sizes allow it.
+Domínio
+Develop AI solutions by using Azure data management services
+Pergunta 44
+Ignorado
+A short-lived batch process creates OpenTelemetry spans and exits immediately after the
+work completes. With `BatchSpanProcessor`, the last few spans are sometimes missing
+because the process terminates before the batch export interval.
+Which shutdown
+behavior best addresses the problem?
+Select ONE.
+Increase the Cosmos DB
+partition key length.
+Explicação
+Database partitioning is unrelated to OpenTelemetry
+exporter buffering.
+Reuse the same span ID for all
+batch operations.
+Explicação
+Span-ID reuse violates trace identity semantics and
+does not flush buffered telemetry.
+Resposta
+correta
+Call the tracer provider
+shutdown/force-flush path before the process exits, allowing queued spans to be
+exported.
+Explicação
+ForceFlush or orderly provider shutdown asks span
+processors/exporters to complete pending work before process termination.
+Disable batching and delete
+the exporter.
+Explicação
+Removing the exporter prevents telemetry from being
+delivered and does not meet the observability requirement.
+Explicação
+geral
+Short-lived processes should
+explicitly flush or shut down the OpenTelemetry provider when necessary so queued spans
+are exported before termination.
+Domínio
+Secure, monitor, troubleshoot Azure solutions
+Pergunta 45
+Ignorado
+An AKS workload pulls from a private third-party OCI registry that does not support
+Microsoft Entra authentication. The registry requires a username and
+password.
+Which TWO manifest-related steps are appropriate?
+Select TWO.
+Seleção
+correta
+Reference the registry Secret
+from the Pod template by using `imagePullSecrets`.
+Explicação
+imagePullSecrets tells the kubelet which registry
+credential Secret to use when pulling the private image.
+Store the password as a Pod
+label so the scheduler can read it.
+Explicação
+Labels are visible metadata and are not a secure
+registry credential mechanism.
+Put the registry password in
+the Service `clusterIP` field.
+Explicação
+clusterIP is a networking address and is not a
+credential field.
+Set `imagePullPolicy: Never`
+so authentication is bypassed.
+Explicação
+Never prevents pulls and depends on an already-present
+local image; it does not authenticate to the registry.
+Seleção
+correta
+Create a Kubernetes registry
+credential Secret, such as a `kubernetes.io/dockerconfigjson` Secret, containing the
+registry credentials.
+Explicação
+A Docker config registry Secret is the standard
+Kubernetes object for storing credentials used to authenticate image pulls.
+Explicação
+geral
+For a private registry that
+uses username/password authentication, create a registry credential Secret and reference
+it with `imagePullSecrets` in the Pod template.
+Domínio
+Develop containerized solutions on Azure
+Pergunta 46
+Ignorado
+A request carries business context `tenant.id=contoso` that should propagate across
+service boundaries and be available to downstream instrumentation even when it is not a
+property of one particular span. The value is not a secret.
+Which OpenTelemetry
+mechanism is designed for this propagated contextual data?
+Select ONE.
+Reuse the tenant ID as the
+trace ID.
+Explicação
+Trace IDs have a required tracing format and should
+not be replaced by business identifiers.
+Resposta
+correta
+Use OpenTelemetry Baggage and
+ensure the configured propagator injects/extracts it.
+Explicação
+Baggage is intended for context values that propagate
+with distributed context across process boundaries.
+Store the tenant only in a
+local variable inside the first service.
+Explicação
+A local variable does not cross service/process
+boundaries.
+Write the tenant into the
+container image tag.
+Explicação
+Deployment artifact metadata is unrelated to
+per-request distributed context propagation.
+Explicação
+geral
+Use Baggage for non-secret
+business context that must propagate across distributed calls; span attributes remain
+appropriate for data describing a particular span.
+Domínio
+Secure, monitor, troubleshoot Azure solutions
+Pergunta 47
+Ignorado
+A Redis vector search must return every document whose embedding lies within a specified
+distance threshold from the query vector. The number of matching documents is not known
+in advance, so a fixed top-K result is not the intended semantic.
+Which
+vector-search pattern best fits the requirement?
+Select ONE.
+Sort all cache keys
+alphabetically and take the first 100.
+Explicação
+Lexicographic key order is unrelated to vector
+similarity.
+Use only a Redis key prefix
+filter and no vector condition.
+Explicação
+A prefix limits keys but does not evaluate embedding
+distance.
+Use KNN with `K=1` and repeat
+it until the same result appears.
+Explicação
+Repeated top-1 nearest-neighbor queries do not define
+a distance threshold or enumerate every match within a radius.
+Resposta
+correta
+Use a vector range query with
+the required radius/threshold.
+Explicação
+A vector range query selects all vectors within a
+distance boundary rather than choosing a fixed number of nearest neighbors.
+Explicação
+geral
+Use a vector range query when
+the business rule is a distance threshold rather than a fixed number of nearest
+neighbors.
+Domínio
+Develop AI solutions by using Azure data management services
+Pergunta 48
+Ignorado
+A new AKS Deployment revision is unhealthy after a manifest update. The previous
+Deployment revision was healthy, and the team wants Kubernetes to restore that prior
+Deployment configuration immediately.
+Which command is most
+appropriate?
+Select ONE.
+Resposta
+correta
+Run `kubectl rollout undo
+deployment/embedding-api`.
+Explicação
+Deployment rollout history can be used by rollout undo
+to restore a previous revision configuration.
+Run `kubectl logs
+deployment/embedding-api --previous`.
+Explicação
+Logs can help diagnosis but do not roll the Deployment
+back to an earlier revision.
+Run `kubectl drain
+deployment/embedding-api`.
+Explicação
+Drain operates on nodes, not Deployment revision
+history.
+Run `kubectl delete service
+embedding-api`.
+Explicação
+Deleting the Service does not revert the Deployment
+and would remove network access.
+Explicação
+geral
+Use `kubectl rollout undo`
+when a Deployment must be rolled back to a previously recorded revision.
+Domínio
+Develop containerized solutions on Azure
+Pergunta 49
+Ignorado
+A table with a large HNSW index has slow VACUUM maintenance. The team can perform online
+maintenance and wants the pgvector-recommended sequence that can make HNSW vacuuming
+faster.
+Which TWO operations should be performed in that sequence?
+Select
+TWO.
+Disable autovacuum permanently
+for the database.
+Explicação
+Permanently disabling autovacuum creates broader
+maintenance risks and is not the recommended HNSW sequence.
+Seleção
+correta
+Run `VACUUM documents` after
+the reindex completes.
+Explicação
+After rebuilding the HNSW index, vacuum the table to
+complete the maintenance sequence.
+Drop the vector column before
+VACUUM.
+Explicação
+Dropping the data would destroy the embedding workload
+and is not a maintenance optimization.
+Seleção
+correta
+Run `REINDEX INDEX
+CONCURRENTLY embedding_hnsw_idx` first.
+Explicação
+pgvector recommends reindexing the HNSW index first
+when VACUUM performance is poor; CONCURRENTLY reduces write blocking in production
+scenarios.
+Set `ivfflat.probes` to the
+number of HNSW graph layers.
+Explicação
+IVFFlat probe settings do not tune HNSW VACUUM
+behavior.
+Explicação
+geral
+For slow HNSW VACUUM
+operations, pgvector recommends reindexing the HNSW index first and then vacuuming the
+table.
+Domínio
+Develop AI solutions by using Azure data management services
+Pergunta 50
+Ignorado
+An AKS Deployment is scaled by an HPA with a target of 70% CPU utilization. CPU usage is
+visible in metrics, but the HPA reports that it cannot compute utilization for the
+Pods.
+Which configuration should you verify first?
+Select ONE.
+Change the Deployment strategy
+from RollingUpdate to Recreate.
+Explicação
+Deployment rollout strategy does not provide the HPA
+with per-Pod CPU request values.
+Increase the Service
+`targetPort` to 70.
+Explicação
+Service port routing does not define the CPU baseline
+used by HPA utilization calculations.
+Resposta
+correta
+Verify that the containers
+define appropriate CPU `resources.requests` values.
+Explicação
+CPU utilization targets are computed relative to
+requested CPU; missing requests can prevent the HPA from calculating the utilization
+metric.
+Add an image pull secret to
+the Deployment.
+Explicação
+Registry authentication does not supply CPU resource
+requests for HPA calculations.
+Explicação
+geral
+Resource-based HPA
+utilization depends on container resource requests. Verify CPU requests before tuning
+the target percentage.
+Domínio
+Develop containerized solutions on Azure
+Pergunta 51
+Ignorado
+A Cosmos DB query is unexpectedly expensive. The team is unsure whether the current
+indexing policy supports the filter and sort paths efficiently. They want diagnostic
+information about indexes used and potential index recommendations for this query,
+without enabling the extra diagnostics permanently.
+What should the Python
+developer enable for this troubleshooting run?
+Select ONE.
+Disable indexing on every
+property before rerunning the query.
+Explicação
+Removing indexes would usually increase scan cost and
+does not provide the requested diagnostics.
+Set the account consistency
+level to Strong for one query.
+Explicação
+Consistency controls read guarantees and does not
+report index utilization.
+Resposta
+correta
+Run the query with
+`populate_index_metrics=True` and inspect the returned index-utilization metrics.
+Explicação
+Index metrics show how existing indexes were used and
+can identify potentially useful index paths; they are intended for targeted
+troubleshooting because they add overhead.
+Convert the query into a point
+read without knowing an item ID.
+Explicação
+Point reads require an item identifier and partition
+key and cannot replace an arbitrary query solely to obtain index diagnostics.
+Explicação
+geral
+Enable Cosmos DB index
+metrics only while diagnosing query performance, then inspect the index-utilization
+information to guide indexing changes.
+Domínio
+Develop AI solutions by using Azure data management services
+Pergunta 52
+Ignorado
+`AppTraces.Properties` contains a dynamic array property named `models`, for example
+`models = ["embed-v3", "reranker-v2"]`. Operations wants one row per model value so it
+can count how often each model appears.
+Which KQL operator should be used to
+expand the array into individual rows?
+Select ONE.
+Resposta
+correta
+Use `mv-expand` on the dynamic
+array value.
+Explicação
+mv-expand expands elements of a dynamic array or
+property bag into separate records that can then be summarized.
+Use `serialize` to convert the
+array into multiple telemetry tables.
+Explicação
+serialize marks row order and does not expand dynamic
+arrays.
+Use `distinct Properties`
+only.
+Explicação
+distinct deduplicates complete values but does not
+emit one row per array element.
+Use `take 1` before reading
+`Properties`.
+Explicação
+take limits rows and does not expand array elements.
+Explicação
+geral
+Use `mv-expand` when a
+dynamic array must be unnested into one row per element before aggregation.
+Domínio
+Secure, monitor, troubleshoot Azure solutions
+Pergunta 53
+Ignorado
+A Python Function frequently transfers large byte payloads between the Functions host and
+Python worker, and profiling shows serialization/copy overhead is a throughput
+bottleneck. The hosting environment supports Python shared-memory transfer.
+Which
+TWO app settings are used together to enable and size that shared-memory
+path?
+Select TWO.
+Set
+`FUNCTIONS_WORKER_RUNTIME=dotnet`.
+Explicação
+Changing the language worker to .NET would not tune
+the Python worker and would conflict with the Python application.
+Seleção
+correta
+Set
+`FUNCTIONS_WORKER_SHARED_MEMORY_DATA_TRANSFER_ENABLED=1`.
+Explicação
+This enables shared-memory data transfer for the
+Python worker.
+Seleção
+correta
+Set `DOCKER_SHM_SIZE` to an
+appropriate shared-memory size in bytes.
+Explicação
+When shared-memory transfer is enabled,
+DOCKER_SHM_SIZE controls the available shared-memory size.
+Set
+`AzureWebJobsFeatureFlags=EnableWorkerIndexing` only.
+Explicação
+That feature flag is not the documented pair for
+enabling and sizing Python host-worker shared-memory transfer.
+Set `WEBSITES_PORT` to the
+payload size.
+Explicação
+WEBSITES_PORT configures networking for classic custom
+containers and is unrelated to Python worker shared memory.
+Explicação
+geral
+Enable Python shared-memory
+transfer with `FUNCTIONS_WORKER_SHARED_MEMORY_DATA_TRANSFER_ENABLED=1` and size the
+shared memory with `DOCKER_SHM_SIZE`.
+Domínio
+Connect to and consume Azure services
+Pergunta 54
+Ignorado
+An Event Grid webhook returns HTTP 400 for an event that violates the endpoint contract.
+Dead-lettering is enabled. The team observes that Event Grid does not perform the normal
+exponential retry sequence for that event.
+Which behavior best explains this
+result?
+Select ONE.
+Resposta
+correta
+Certain non-retryable
+client/configuration responses such as HTTP 400 are sent toward dead-letter handling
+instead of following the normal retry schedule.
+Explicação
+Event Grid treats some client/configuration errors as
+non-retryable because repeating the same request is unlikely to fix the problem.
+The event TTL is ignored
+whenever dead-lettering is configured.
+Explicação
+Dead-lettering does not eliminate TTL and retry-policy
+semantics for retryable failures.
+Event Grid always retries HTTP
+400 exactly 30 times before dead-lettering.
+Explicação
+HTTP 400 is not handled like a transient retryable
+server error under the normal retry sequence.
+The event was automatically
+completed by a Service Bus receiver.
+Explicação
+The destination is an Event Grid webhook, so Service
+Bus settlement is not involved.
+Explicação
+geral
+Event Grid does not retry
+every HTTP failure. Certain client/configuration errors are treated as non-retryable and
+are dead-lettered or dropped according to the subscription configuration.
+Domínio
+Connect to and consume Azure services
+Pergunta 55
+Ignorado
+An Azure Container App runs in multiple-revision mode. Revision `api--old` receives 0%
+traffic, but it is still active and keeps replicas running. The team wants to stop those
+replicas without deleting the Container App or changing the active production
+revision.
+Which action should the team take?
+Select ONE.
+Switch the app to external
+ingress and leave the revision active.
+Explicação
+Ingress exposure does not deactivate a revision or
+stop its replicas.
+Set the production revision's
+traffic weight to 100% again.
+Explicação
+The old revision already has 0% traffic; traffic
+weight alone does not deactivate an active revision.
+Resposta
+correta
+Run `az containerapp revision
+deactivate` for `api--old`.
+Explicação
+Deactivating the unused revision stops its running
+replicas while leaving the Container App and other revisions intact.
+Delete the Container Apps
+environment.
+Explicação
+Deleting the environment would remove far more
+resources than the unused revision and is not an appropriate revision-management action.
+Explicação
+geral
+In multiple-revision mode, an
+old revision can remain active even with no traffic. Deactivate that specific revision
+to stop its replicas while preserving the app and the production revision.
+Domínio
+Develop containerized solutions on Azure
+Pergunta 56
+Ignorado
+AKS NetworkPolicy enforcement is enabled. Pods for `vector-api` run in namespace `ai` and
+listen on TCP 8080. They must accept traffic only from Pods labeled `role=frontend` in
+namespaces labeled `access=vector`.
+Which ingress `from` configuration enforces
+BOTH conditions for the same source?
+Select ONE.
+Use only `podSelector:
+{matchLabels: {role: frontend}}` and set `policyTypes: [Ingress, Egress]`.
+Explicação
+A Pod selector alone does not enforce the required
+source-namespace label condition.
+Resposta
+correta
+Use one `from` entry
+containing both selectors:
+`- from:`
+` - namespaceSelector:`
+`
+matchLabels: {access: vector}`
+` podSelector:`
+` matchLabels: {role:
+frontend}`
+Explicação
+When `namespaceSelector` and `podSelector` are in the
+same `from` item, both conditions apply to the source: the namespace must match and the
+Pod in that namespace must match.
+Use only `namespaceSelector:
+{matchLabels: {access: vector}}` and rely on port 8080 to identify frontend Pods.
+Explicação
+The port limits destination traffic but does not
+identify which source Pods have the required `role=frontend` label.
+Use two separate `from`
+entries, one with `namespaceSelector: {access: vector}` and one with `podSelector:
+{role: frontend}`.
+Explicação
+Separate `from` list items are alternatives (OR). That
+would allow any Pod from the matching namespaces or matching Pods from other applicable
+namespaces, rather than requiring both conditions.
+Explicação
+geral
+To require both a source
+namespace label and a source Pod label, place `namespaceSelector` and `podSelector` in
+the same NetworkPolicy peer entry. Separate peer entries are ORed.
+Domínio
+Develop containerized solutions on Azure
+Pergunta 57
+Ignorado
+An audit processor must see every create, intermediate update, and delete that occurred
+within the account's configured continuous-backup retention window. The account is Azure
+Cosmos DB for NoSQL.
+Which change-feed capability is required?
+Select ONE.
+Use Session consistency and
+preserve the session token.
+Explicação
+Session consistency provides read-your-writes
+guarantees within a session; it is not an item-change history mechanism.
+Run a normal SQL query with
+`ORDER BY _ts` once per hour.
+Explicação
+A query over current items cannot reconstruct deleted
+items or all intermediate versions.
+Use latest-version mode
+starting from the beginning of the container.
+Explicação
+Latest-version mode does not expose every intermediate
+version and does not capture deleted items.
+Resposta
+correta
+Use all-versions-and-deletes
+change feed mode with continuous backup configured.
+Explicação
+This mode records creates, intermediate updates, and
+deletes, and its history is bounded by the continuous-backup retention period.
+Explicação
+geral
+Use the
+all-versions-and-deletes mode when the consumer needs intermediate versions and delete
+records; this mode requires continuous backup and is limited to that retention period.
+Domínio
+Develop AI solutions by using Azure data management services
+Pergunta 58
+Ignorado
+A Python Azure Functions app is CPU-bound and currently has one Python language worker
+process per host instance. The plan has multiple CPU cores available, and load testing
+shows one worker cannot use the available CPU effectively.
+Which app setting
+directly controls the number of Python language worker processes per Functions
+host?
+Select ONE.
+`FUNCTIONS_EXTENSION_VERSION`
+Explicação
+This pins the Functions runtime major version and does
+not set Python worker process count.
+`AzureWebJobsStorage__queueServiceUri`
+Explicação
+This configures an identity-based storage service
+endpoint and does not control language worker processes.
+`WEBSITE_WARMUP_PATH`
+Explicação
+This is an App Service warm-up path setting, not a
+Functions Python concurrency setting.
+Resposta
+correta
+`FUNCTIONS_WORKER_PROCESS_COUNT`
+Explicação
+This setting increases the number of language worker
+processes per host, up to the supported limit, allowing Functions to distribute
+concurrent invocations across workers.
+Explicação
+geral
+Use
+`FUNCTIONS_WORKER_PROCESS_COUNT` to tune the number of Python language workers on each
+Functions host instance, validating the result with load testing.
+Domínio
+Connect to and consume Azure services
+Pergunta 59
+Ignorado
+Azure App Configuration contains keys:
+- `Ranking/Model`
+-
+`Ranking/Timeout`
+- `Billing/Endpoint`
+A Python service should load only the
+`Ranking/*` settings and expose them in the provider dictionary as `Model` and `Timeout`
+without the `Ranking/` prefix.
+Which TWO provider configurations are
+required?
+Select TWO.
+Seleção
+correta
+Use
+`SettingSelector(key_filter="Ranking/*")` (or the equivalent supported prefix
+filter) to select the Ranking keys.
+Explicação
+A key filter restricts the loaded settings to the
+required Ranking prefix.
+Use a selector with
+`key_filter="Billing/*"`.
+Explicação
+That selects the unrelated Billing settings rather
+than the required Ranking keys.
+Set
+`feature_flag_enabled=True`.
+Explicação
+Feature-flag loading does not filter or rename
+ordinary Ranking configuration keys.
+Seleção
+correta
+Pass
+`trim_prefixes=["Ranking/"]` when loading the provider.
+Explicação
+Prefix trimming removes `Ranking/` from the loaded
+dictionary keys, exposing `Model` and `Timeout`.
+Use a snapshot selector and
+omit all key filters.
+Explicação
+A snapshot is not required for this key-prefix
+selection and would not by itself trim the prefix.
+Explicação
+geral
+Select the required key
+prefix and trim that same prefix during provider load. Filtering determines which
+settings are loaded; `trim_prefixes` changes how those keys appear in the resulting
+configuration dictionary.
+Domínio
+Secure, monitor, troubleshoot Azure solutions
+Pergunta 60
+Ignorado
+An Azure App Configuration store has geo-replicas. A Python service connects through the
+provider by using the store endpoint and `DefaultAzureCredential`. The team wants the
+provider to discover replicas and use them when the primary endpoint is unavailable,
+without maintaining a manual list of replica endpoints in application code.
+Which
+provider behavior should remain enabled?
+Select ONE.
+Use a Key Vault secret version
+as the replica selector.
+Explicação
+Key Vault secret versioning is unrelated to App
+Configuration replica discovery.
+Resposta
+correta
+Replica discovery in the Azure
+App Configuration Python provider.
+Explicação
+Replica discovery lets the provider discover
+configured replicas and use them for resilience/load-balancing behavior without a
+manually maintained endpoint list.
+Set every configuration key to
+read-only.
+Explicação
+Read-only key status controls modification of
+settings, not endpoint discovery or geo-replica failover.
+Disable replica discovery and
+hard-code only the primary endpoint.
+Explicação
+That removes the provider's ability to discover and
+use replicas when the primary endpoint has an issue.
+Explicação
+geral
+The Python App Configuration
+provider supports geo-replication through replica discovery. Keeping replica discovery
+enabled allows the provider to discover and use store replicas rather than requiring
+endpoint lists in application logic.
+Domínio
+Secure, monitor, troubleshoot Azure solutions
+Voltar para a visão geral do resultado
+Rolar até o topo

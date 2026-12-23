@@ -1,0 +1,2317 @@
+AI-200 Practice Exam 3 –
+Full-Length Mock Exam - Resultados
+Compartilhar feedback
+Voltar para a visão geral do resultado
+Tentativa 1
+Todos
+os domínios
+Todos os domínios
+Connect to and consume Azure services
+Develop containerized solutions on Azure
+Develop AI solutions by using Azure data
+management services
+Secure, monitor, troubleshoot Azure
+solutions
+60 todos
+0 correto
+0 incorreto
+60 ignorado
+0 marcado
+Recolher todas as
+perguntas
+Pergunta 1
+Ignorado
+A Python v2 HTTP-triggered Function must return an HTTP response and also enqueue the
+request ID to Service Bus queue `audit` through an output binding.
+Which TWO
+pieces are required in the function definition?
+Select TWO.
+Seleção
+correta
+A `service_bus_queue_output`
+decorator whose `arg_name` matches an `Out[...]` parameter in the function
+signature.
+Explicação
+The Service Bus output binding is defined by the
+decorator and populated through the matching output parameter.
+A timer trigger that
+periodically flushes the HTTP response.
+Explicação
+The response is returned by the HTTP invocation; a
+timer is unrelated to the output binding requirement.
+A second Service Bus queue
+trigger on the same function.
+Explicação
+A queue trigger would add another input trigger rather
+than define the required output.
+Seleção
+correta
+An HTTP route trigger
+decorator for the incoming request.
+Explicação
+The HTTP request must be represented by an HTTP
+trigger/binding.
+A Kubernetes Service object
+for the Function.
+Explicação
+Azure Functions bindings do not require a Kubernetes
+Service object.
+Explicação
+geral
+The Function needs its HTTP
+trigger and a Service Bus queue output binding. In Python v2, the output decorator and
+matching output parameter define the additional Service Bus write.
+Domínio
+Connect to and consume Azure services
+Pergunta 2
+Ignorado
+A Container App references Key Vault secret `ModelKey` with a versionless URI. The
+user-assigned identity has permission to read the secret. A new enabled version is
+created in Key Vault and no application configuration is changed.
+What behavior
+should you expect?
+Select ONE.
+The Container App must be
+deleted and recreated because Key Vault references cannot rotate.
+Explicação
+Versionless Key Vault references support following new
+secret versions without recreating the app.
+The app receives both old and
+new secret values in two environment variables.
+Explicação
+A single secret reference resolves to one current
+value; Container Apps does not inject every secret version.
+Resposta
+correta
+The app automatically
+retrieves the newer version within the documented refresh window, and active
+revisions using it as an environment variable are restarted to pick it up.
+Explicação
+Versionless Key Vault secret references are
+periodically refreshed and active revisions using the secret through environment
+variables are restarted when the newer value is resolved.
+The reference remains
+permanently pinned to the version that existed when the Container App was created.
+Explicação
+A versionless Key Vault reference is designed to
+follow the latest version rather than pinning one version forever.
+Explicação
+geral
+A versionless Key Vault
+reference in Container Apps can follow the latest secret version. The platform refreshes
+the reference and restarts active revisions that need the new environment-variable
+value.
+Domínio
+Develop containerized solutions on Azure
+Pergunta 3
+Ignorado
+An Azure Managed Redis search index stores documents for many tenants. Each item has a
+string field such as `tenant = "contoso"` and an embedding field. A query must restrict
+candidates to one tenant before nearest-neighbor ranking.
+Which TWO schema/query
+choices support this hybrid search design?
+Select TWO.
+Rely on one Redis client
+connection per tenant while omitting tenant metadata from the index.
+Explicação
+Connection separation does not provide a tenant
+predicate inside a shared search index.
+Seleção
+correta
+Index `embedding` as a vector
+field and apply KNN/vector search after the tenant filter.
+Explicação
+The vector field supplies nearest-neighbor ranking
+over the candidate set selected by the metadata predicate.
+Use the tenant string as the
+vector distance metric.
+Explicação
+Tenant identity is categorical metadata, not a vector
+similarity metric.
+Store the tenant identifier
+only inside the vector bytes and decode it after KNN ranking.
+Explicação
+That prevents the search engine from filtering
+candidates by tenant before vector ranking.
+Seleção
+correta
+Index `tenant` as a TAG field
+used by an exact metadata filter.
+Explicação
+A TAG field is suited to exact categorical filtering
+such as tenant identifiers.
+Explicação
+geral
+Hybrid tenant-aware vector
+search needs searchable tenant metadata and a vector field. Apply the exact tenant
+filter to the indexed TAG field and perform KNN ranking on the vector field.
+Domínio
+Develop AI solutions by using Azure data management services
+Pergunta 4
+Ignorado
+A Python worker uses the Cosmos DB change feed pull model. It should process changes only
+for tenant partition key `contoso`, not for the rest of the container.
+Which
+approach is most appropriate?
+Select ONE.
+Read the full container change
+feed and rely on a SQL `WHERE` clause inside the change-feed API.
+Explicação
+The change-feed pull API does not use a normal SQL
+WHERE clause for this purpose; use the partition-key parameter.
+Create a composite index on
+`/tenantId` and expect the change feed to emit only that tenant.
+Explicação
+A composite index does not change which logical
+partitions the change feed reader consumes.
+Use a Service Bus subscription
+filter against Cosmos DB change-feed records without reading Cosmos DB.
+Explicação
+Service Bus filters operate on Service Bus messages
+and do not directly filter Cosmos DB change feed.
+Resposta
+correta
+Call
+`query_items_change_feed(..., partition_key="contoso")` for that partition key.
+Explicação
+The pull model supports scoping change-feed reads to a
+specific partition-key value.
+Explicação
+geral
+The Cosmos DB pull model can
+read changes for a specific partition key by supplying the partition-key value to the
+change-feed request.
+Domínio
+Develop AI solutions by using Azure data management services
+Pergunta 5
+Ignorado
+A Cosmos DB for NoSQL account replicates data across multiple regions. The application
+does not require every read to return the absolute latest committed write, but the
+business requires a deterministic upper bound on cross-region staleness expressed as
+either a maximum number of item versions or a maximum time interval.
+Which
+consistency level is designed for this requirement?
+Select ONE.
+Eventual
+Explicação
+Eventual consistency provides no deterministic maximum
+number of versions or time interval by which reads must catch up.
+Strong
+Explicação
+Strong consistency provides linearizable reads rather
+than allowing a configured staleness window, and it has different availability and
+latency trade-offs.
+Resposta
+correta
+Bounded staleness
+Explicação
+Bounded staleness guarantees that replication lag
+stays within configured K versions or T time, whichever bound is reached first.
+Session
+Explicação
+Session consistency provides read-your-writes and
+related guarantees within a session, but it does not define a global K-or-T upper bound
+on cross-region staleness.
+Explicação
+geral
+Use Bounded staleness when
+the application can tolerate stale reads but requires a deterministic maximum staleness
+bound in versions (K) or time (T).
+Domínio
+Develop AI solutions by using Azure data management services
+Pergunta 6
+Ignorado
+Custom Event Grid events contain numeric field `data.confidence`. The subscription should
+deliver only events with confidence from 0.80 through 0.95 inclusive.
+Which
+advanced filter is the most direct fit?
+Select ONE.
+A `StringContains` filter on
+the text representation of confidence.
+Explicação
+String matching is not the correct way to apply
+numeric range semantics.
+A subject prefix of `0.80` and
+suffix of `0.95`.
+Explicação
+Subject filters operate on the event subject string,
+not on a numeric data field.
+Resposta
+correta
+A `NumberInRange` advanced
+filter on `data.confidence` for the range 0.80–0.95.
+Explicação
+Event Grid advanced filters support numeric range
+matching on event data fields.
+A TrueFilter and filter the
+events only after every event reaches the webhook.
+Explicação
+That sends all events and does not use the Event Grid
+subscription filter to enforce the requested selection.
+Explicação
+geral
+Use a numeric Event Grid
+advanced filter for a numeric range requirement on event data.
+Domínio
+Connect to and consume Azure services
+Pergunta 7
+Ignorado
+A team needs revision `api--v1` and revision `api--v2` of the same Container App to
+remain active simultaneously. QA must access v2 through a stable label-specific URL
+while production traffic continues to use v1.
+Which configuration best supports
+this?
+Select ONE.
+Resposta
+correta
+Use multiple-revision mode and
+assign a label to v2 while keeping production traffic on v1.
+Explicação
+Multiple-revision mode allows multiple active
+revisions, and labels can provide stable revision-specific endpoints.
+Disable ingress and use an ACR
+repository tag as the QA endpoint.
+Explicação
+An image tag is not a network endpoint for a running
+revision.
+Create two KEDA scale rules
+with different names.
+Explicação
+Scale rules affect replica counts, not
+revision-specific routing or URLs.
+Use single-revision mode and
+deactivate v1 as soon as v2 is created.
+Explicação
+Single-revision mode does not keep both versions
+active for separate routing.
+Explicação
+geral
+Multiple-revision mode is
+appropriate when old and new revisions must be active concurrently. A revision label can
+expose a stable label-specific endpoint for QA.
+Domínio
+Develop containerized solutions on Azure
+Pergunta 8
+Ignorado
+An AKS Deployment uses image `contosoacr.azurecr.io/api:prod` with `imagePullPolicy:
+IfNotPresent`. The `prod` tag is moved to a new image, but some nodes continue running
+the previously cached image after Pods are recreated.
+Which deployment practice
+best removes this ambiguity?
+Select ONE.
+Change the ConfigMap name on
+every deployment while keeping the image reference unchanged.
+Explicação
+Changing configuration names does not identify the new
+image artifact.
+Set `restartPolicy: Never` on
+the Deployment Pods.
+Explicação
+Deployments expect restartable Pods; this does not
+solve mutable-image identity or caching.
+Keep reusing `prod` and delete
+the Service before every rollout.
+Explicação
+Deleting the Service does not control which image
+manifest the kubelet selects from its cache.
+Resposta
+correta
+Publish immutable version tags
+or digests and update the Deployment to the exact new image reference for each
+release.
+Explicação
+Unique immutable references make the intended image
+explicit and avoid relying on a mutable tag with a cache-permitting pull policy.
+Explicação
+geral
+Use immutable image
+references for releases. Updating the Deployment to a unique version tag or digest makes
+the selected image explicit across nodes.
+Domínio
+Develop containerized solutions on Azure
+Pergunta 9
+Ignorado
+Application Insights exceptions are stored in `AppExceptions`. Operations wants one
+representative row per `ProblemId`: specifically, the most recently recorded exception
+row for each problem during the last 24 hours, including that row's other
+columns.
+Which KQL query pattern best satisfies the requirement?
+Select
+ONE.
+`AppExceptions | where
+TimeGenerated > ago(24h) | summarize Total=sum(ItemCount) by ProblemId`
+Explicação
+Summing `ItemCount` measures exception frequency and
+does not select the most recent record for each problem.
+`AppExceptions | where
+TimeGenerated > ago(24h) | top 1 by TimeGenerated desc`
+Explicação
+`top 1` returns only the single latest exception
+across the entire result set rather than one latest row for every `ProblemId`.
+`AppExceptions | where
+TimeGenerated > ago(24h) | summarize Latest=max(TimeGenerated) by ProblemId`
+Explicação
+`max(TimeGenerated)` returns the latest timestamp per
+problem but not the other columns from the row that produced that timestamp.
+Resposta
+correta
+`AppExceptions | where
+TimeGenerated > ago(24h) | summarize arg_max(TimeGenerated, *) by ProblemId`
+Explicação
+`arg_max(TimeGenerated, *) by ProblemId` returns the
+row with the maximum timestamp for each problem and includes the other columns from that
+row.
+Explicação
+geral
+Use `summarize
+arg_max(TimeGenerated, *) by ProblemId` when you need the entire latest row for each
+group rather than only the maximum timestamp or an aggregate count.
+Domínio
+Secure, monitor, troubleshoot Azure solutions
+Pergunta 10
+Ignorado
+A Python API runs in a Linux App Service custom container. The same image is promoted
+through dev, staging, and production, but `MODEL_ENDPOINT` must differ in each
+environment. The value must not be baked into the image.
+Which approach best
+meets the requirement?
+Select ONE.
+Write the value into the image
+layer during `docker build` and override only when debugging.
+Explicação
+The requirement is to keep environment-specific
+configuration outside the image.
+Add `ENV MODEL_ENDPOINT=...`
+to the Dockerfile separately for each environment.
+Explicação
+This requires environment-specific image builds and
+bakes configuration into the image.
+Store the value only in the
+ACR repository description.
+Explicação
+ACR repository metadata is not injected into the
+running App Service container as application configuration.
+Resposta
+correta
+Set `MODEL_ENDPOINT` as an App
+Service app setting for each app or slot and read it with `os.getenv`.
+Explicação
+App Service app settings are injected into the custom
+container as environment variables and can vary by environment without rebuilding the
+image.
+Explicação
+geral
+Use App Service app settings
+for environment-specific configuration. The same container image can then be promoted
+unchanged across environments.
+Domínio
+Develop containerized solutions on Azure
+Pergunta 11
+Ignorado
+A pgvector application uses inner-product search. Which query/operator and index operator
+class are aligned with each other?
+Select ONE.
+Resposta
+correta
+Query with `<#>` and
+index with `vector_ip_ops`.
+Explicação
+Pgvector uses `<#>` for negative inner product,
+and `vector_ip_ops` is the matching operator class for ANN indexes.
+Query with `<+>` and
+index with `vector_ip_ops`.
+Explicação
+`<+>` is L1 distance, not inner product.
+Query with `<->` and
+index with `vector_cosine_ops`.
+Explicação
+`<->` is L2 distance and does not match the
+cosine operator class.
+Query with `<=>` and
+index with `vector_l2_ops`.
+Explicação
+`<=>` is cosine distance and does not match the
+L2 operator class.
+Explicação
+geral
+For inner-product retrieval,
+use the inner-product distance operator and the matching pgvector operator class so the
+ANN index can support the intended query.
+Domínio
+Develop AI solutions by using Azure data management services
+Pergunta 12
+Ignorado
+A Python application loads normal App Configuration settings successfully but
+`config["feature_management"]` is missing even though feature flags exist in the
+store.
+What provider option is required to load feature flags?
+Select ONE.
+Resposta
+correta
+Enable feature flag loading,
+for example with `feature_flag_enabled=True` in the provider configuration.
+Explicação
+Feature flags are not loaded by default; the provider
+must be configured to include them.
+Set
+`secret_refresh_interval=0`.
+Explicação
+Secret refresh controls Key Vault reference refresh,
+not whether feature flags are loaded.
+Set the normal key filter to
+`*` only.
+Explicação
+Normal configuration selectors do not implicitly
+enable feature-flag loading.
+Create a Key Vault reference
+for every feature flag.
+Explicação
+Feature flags are a native App Configuration feature
+and do not need to be stored as Key Vault secrets.
+Explicação
+geral
+The Python provider must
+explicitly enable feature-flag loading. Normal key-value loading does not automatically
+include feature flags.
+Domínio
+Secure, monitor, troubleshoot Azure solutions
+Pergunta 13
+Ignorado
+A PostgreSQL table stores 3,072-dimensional embeddings in a pgvector `vector(3072)`
+column. The team tries to create an HNSW index and receives an error that the indexed
+column cannot have more than 2,000 dimensions.
+What is the best explanation and
+next step?
+Select ONE.
+Resposta
+correta
+Direct HNSW indexing of the
+`vector` type supports up to 2,000 dimensions. Reduce the embedding dimensions or
+evaluate an alternative representation/indexing approach supported by the installed
+pgvector version.
+Explicação
+The 2,000-dimension limit applies to ANN indexing of
+the `vector` representation. Where supported by the installed pgvector version,
+half-precision indexing with `halfvec` can support up to 4,000 dimensions, with a
+precision trade-off.
+Increase
+`maintenance_work_mem`; this removes the dimension limit.
+Explicação
+Memory can affect index build performance, but it does
+not change the maximum supported indexed dimension count.
+Switch from cosine distance to
+L1 distance; all dimensions will then be indexable.
+Explicação
+Changing the distance metric does not remove the ANN
+vector-dimension limit.
+HNSW requires exactly 1,536
+dimensions, so recreate the column as `vector(1536)` regardless of the model.
+Explicação
+The relevant pgvector index limit is not an exact
+1,536-dimension requirement.
+Explicação
+geral
+The failure is a limit of the
+indexed vector representation, not a general statement that every pgvector ANN
+representation is limited to 2,000 dimensions. Reduce dimensions or evaluate a supported
+alternative representation/indexing design, such as half-precision indexing where the
+installed pgvector version supports it.
+Domínio
+Develop AI solutions by using Azure data management services
+Pergunta 14
+Ignorado
+A Python App Configuration provider combines an approved snapshot with a small set of
+production overrides. The provider is configured with selectors in this order:
+1.
+`SettingSelector(snapshot_name="approved-v12")`
+2.
+`SettingSelector(key_filter="override.*", label_filter="prod")`
+Both sources
+contain `override.timeout`.
+Which value wins?
+Select ONE.
+Resposta
+correta
+The value from the later
+production override selector.
+Explicação
+When selectors load duplicate keys, later selectors
+take precedence over earlier ones.
+Both values are returned as a
+two-element array.
+Explicação
+The provider resolves duplicate keys according to
+selector precedence rather than returning an array of duplicates.
+The snapshot value always wins
+because snapshots are immutable.
+Explicação
+Snapshot immutability prevents the snapshot itself
+from changing, but it does not force snapshot values to override later selectors in the
+provider composition.
+The load fails because
+snapshots cannot be mixed with regular selectors.
+Explicação
+Snapshots can be combined with regular selectors; a
+single selector cannot combine `snapshot_name` with its own key/label filters.
+Explicação
+geral
+The Python App Configuration
+provider can combine snapshot and regular selectors, and later selectors override
+duplicate keys loaded earlier.
+Domínio
+Secure, monitor, troubleshoot Azure solutions
+Pergunta 15
+Ignorado
+An IVFFlat index has 200 lists. For one diagnostic transaction, you want to test
+exact-search behavior by probing all lists, without changing the session setting after
+the transaction finishes.
+Which SQL sequence best matches the
+requirement?
+Select ONE.
+`ALTER INDEX ... SET (probes =
+200)` before every query.
+Explicação
+`probes` is a query-time setting rather than an
+index-storage option changed this way for each request.
+`SET ivfflat.probes = 200;
+SELECT ...;` and keep the connection in the pool indefinitely.
+Explicação
+A normal SET persists for the session and does not
+satisfy the request to automatically restore the prior setting after the transaction.
+`SET LOCAL hnsw.ef_search =
+200; SELECT ...;`
+Explicação
+That setting belongs to HNSW, not IVFFlat.
+Resposta
+correta
+`BEGIN; SET LOCAL
+ivfflat.probes = 200; SELECT ... ORDER BY embedding <=> $1 LIMIT 10; COMMIT;`
+Explicação
+`SET LOCAL` scopes the setting to the current
+transaction. Setting `ivfflat.probes` to the number of lists enables exact-neighbor
+search behavior; at that point the planner does not use the IVFFlat index. The previous
+setting is restored when the transaction ends.
+Explicação
+geral
+Use `SET LOCAL
+ivfflat.probes` inside a transaction for a transaction-scoped diagnostic. Setting probes
+equal to the number of lists gives exact-neighbor search behavior, at which point the
+planner does not use the IVFFlat index.
+Domínio
+Develop AI solutions by using Azure data management services
+Pergunta 16
+Ignorado
+A document update commits to PostgreSQL and the application then refreshes a
+corresponding Redis cache entry. The team wants to minimize the risk of exposing a cache
+value that describes a database update that later rolls back.
+Which ordering is
+safest?
+Select ONE.
+Never invalidate the cache;
+rely only on a long TTL.
+Explicação
+A long TTL allows stale data to persist and does not
+address commit ordering.
+Write the new cache value
+first, then attempt the database transaction.
+Explicação
+If the database transaction fails, the cache can
+expose a state that never committed.
+Resposta
+correta
+Commit the database
+transaction first, then invalidate or refresh the affected cache key.
+Explicação
+Updating the source of truth first prevents the cache
+from advertising an uncommitted database state.
+Update the cache and database
+concurrently and ignore which completes first.
+Explicação
+Concurrent unsynchronized writes can leave the cache
+inconsistent with the system of record after partial failure.
+Explicação
+geral
+Treat the database as the
+source of truth: commit it first, then invalidate or refresh the corresponding cache
+entry.
+Domínio
+Develop AI solutions by using Azure data management services
+Pergunta 17
+Ignorado
+A Cosmos DB for NoSQL container is partitioned by `/tenantId`. A Python API runs a
+streamable query for one known tenant and returns results to a client in pages of at
+most 50 items.
+The API must return an opaque continuation token so the client can
+request the next page without using page numbers or re-scanning earlier
+results.
+Which implementation pattern is most appropriate?
+Select ONE.
+Enable cross-partition
+querying, store a numeric page number in the client, and replay all prior pages on
+every request.
+Explicação
+The query is already scoped to a known partition.
+Cross-partition execution and replaying prior pages add unnecessary work and do not
+provide efficient continuation-based paging.
+Increase an `OFFSET` value by
+50 for every request and use `OFFSET ... LIMIT 50` as the paging mechanism.
+Explicação
+OFFSET-based paging requires the service to process
+skipped results again and does not use Cosmos DB's opaque query continuation state.
+Resposta
+correta
+Call `query_items(...,
+partition_key=tenant_id, max_item_count=50)`, iterate with
+`by_page(continuation_token=token)`, and return the resulting continuation token for
+the next request.
+Explicação
+For a streamable single-partition query, the Python
+SDK can page results with `by_page()` and resume from the opaque continuation token
+while `max_item_count` limits the requested page size.
+Call `read_all_items()` and
+use the last item's `id` as a replacement for the Cosmos DB continuation token.
+Explicação
+An item ID is application data, not the opaque
+continuation state that represents progress through a Cosmos DB query.
+Explicação
+geral
+Use Cosmos DB continuation
+tokens to resume a streamable query. Keep the query and partition context consistent,
+pass the prior token to `by_page()`, and return the new opaque token to the caller.
+`max_item_count` is a maximum rather than a guarantee that every page contains exactly
+that many items.
+Domínio
+Develop AI solutions by using Azure data management services
+Pergunta 18
+Ignorado
+A PostgreSQL RAG table should support pgvector HNSW cosine search over 1,536-dimensional
+embeddings. Which column definition best supports a directly indexable pgvector
+embedding column?
+Select ONE.
+Resposta
+correta
+`embedding vector(1536)`
+Explicação
+The pgvector `vector` type with fixed dimensions
+supports the corresponding ANN index operator classes.
+`embedding jsonb`
+Explicação
+JSONB is useful for flexible metadata but is not the
+pgvector vector type used by HNSW vector operator classes.
+`embedding double precision[]`
+Explicação
+A PostgreSQL float array can store numbers but does
+not directly provide the pgvector vector type and ANN operator classes.
+`embedding text` containing a
+comma-separated vector.
+Explicação
+Text storage prevents direct pgvector ANN indexing and
+distance operators without conversion.
+Explicação
+geral
+Use a fixed-dimension
+pgvector `vector(n)` column for embeddings that need pgvector distance operators and ANN
+indexing.
+Domínio
+Develop AI solutions by using Azure data management services
+Pergunta 19
+Ignorado
+You are creating an Event Grid subscription to a custom webhook by using the Event Grid
+event schema. During subscription validation, the endpoint receives a
+`Microsoft.EventGrid.SubscriptionValidationEvent` containing
+`data.validationCode`.
+How should the synchronous validation handshake
+respond?
+Select ONE.
+Return HTTP 202 with an empty
+body and wait for normal events.
+Explicação
+Event Grid does not accept 202 as the synchronous
+validation response.
+Resposta
+correta
+Return HTTP 200 and include
+the received validation code in the expected validation response body.
+Explicação
+For synchronous validation, the webhook returns 200 OK
+with the validation code so Event Grid can verify endpoint ownership.
+Publish the validation code to
+Service Bus instead of responding to the HTTP request.
+Explicação
+The validation handshake is completed with the Event
+Grid webhook response, not through a separate message broker.
+Return HTTP 401 so Event Grid
+retries with credentials.
+Explicação
+A validation endpoint must successfully complete the
+ownership handshake rather than reject it.
+Explicação
+geral
+For the synchronous Event
+Grid webhook handshake, return 200 OK and echo the validation code in the expected
+response payload.
+Domínio
+Connect to and consume Azure services
+Pergunta 20
+Ignorado
+A tenant-filtered RAG query in PostgreSQL is:
+`SELECT id, content FROM chunks
+WHERE tenant_id = $1 ORDER BY embedding <=> $2 LIMIT 10;`
+The table is
+large. Which TWO indexes target the two major access needs in this query?
+Select
+TWO.
+A unique index on `content`.
+Explicação
+Uniqueness of content does not support the tenant
+predicate or vector nearest-neighbor ordering.
+A GIN full-text index on
+`content` only.
+Explicação
+This query does not perform full-text search on the
+content column.
+A B-tree index on the raw
+vector value.
+Explicação
+A normal B-tree is not the pgvector ANN index needed
+for vector-distance ordering.
+Seleção
+correta
+An HNSW or IVFFlat index on
+`embedding vector_cosine_ops`.
+Explicação
+The cosine-distance nearest-neighbor ordering can use
+a pgvector ANN index with the matching cosine operator class.
+Seleção
+correta
+A B-tree index on `tenant_id`.
+Explicação
+The equality metadata filter can benefit from a
+standard B-tree index on the tenant column.
+Explicação
+geral
+The query combines a scalar
+metadata filter and vector nearest-neighbor ordering. Index the metadata column
+appropriately and add the matching pgvector ANN index for the embedding distance.
+Domínio
+Develop AI solutions by using Azure data management services
+Pergunta 21
+Ignorado
+A small Azure Managed Redis index contains only a few thousand embeddings. The business
+requires exact nearest-neighbor results and accepts higher CPU cost in exchange for
+avoiding approximate recall loss.
+Which vector-index algorithm is the better
+fit?
+Select ONE.
+HNSW because every HNSW query
+is exact.
+Explicação
+HNSW is an approximate nearest-neighbor method and
+does not provide an exact-recall guarantee.
+A TAG index on the vector
+bytes.
+Explicação
+TAG indexes are for categorical metadata, not numeric
+vector-distance search.
+No vector field; sort vectors
+lexicographically as strings.
+Explicação
+Lexicographic string order does not represent vector
+similarity.
+Resposta
+correta
+FLAT
+Explicação
+A flat vector index performs exact brute-force
+comparisons and is appropriate when exact results are more important than ANN efficiency
+for a small search space.
+Explicação
+geral
+For a small search space with
+an exact-neighbor requirement, a flat vector search is more appropriate than an
+approximate HNSW index.
+Domínio
+Develop AI solutions by using Azure data management services
+Pergunta 22
+Ignorado
+An HTTP client is already automatically instrumented with OpenTelemetry. A developer also
+manually wraps every request in another client span with the same semantic operation,
+producing duplicate dependency spans.
+What is the best fix?
+Select ONE.
+Keep both spans and rename one
+to `duplicate` so Application Insights merges them.
+Explicação
+Renaming does not merge duplicate telemetry or remove
+the double-counted operation.
+Resposta
+correta
+Remove the redundant manual
+span or disable the overlapping auto-instrumentation so only one instrumentation
+layer creates the dependency span.
+Explicação
+Avoid overlapping instrumentation for the same
+operation because it creates duplicate spans and misleading telemetry.
+Create a new tracer provider
+for each HTTP request.
+Explicação
+Multiple providers per request do not solve duplicate
+instrumentation and add unnecessary overhead.
+Turn the dependency call into
+an App Configuration key.
+Explicação
+Configuration storage is unrelated to duplicate
+tracing instrumentation.
+Explicação
+geral
+Use one instrumentation layer
+per operation. Overlapping automatic and manual instrumentation of the same client call
+produces duplicate spans.
+Domínio
+Secure, monitor, troubleshoot Azure solutions
+Pergunta 23
+Ignorado
+A generated summary is cached in Azure Managed Redis as `summary:{documentId}`. The
+source document is updated successfully in the system of record, and the next request
+must not receive the stale cached summary.
+Which cache action best fits the
+cache-aside pattern?
+Select ONE.
+Disable expiration on the
+cache entry.
+Explicação
+Removing expiration makes stale data persist longer
+rather than invalidating it.
+Rename the source document but
+leave the existing cache key untouched.
+Explicação
+The stale cache entry remains addressable under the
+existing key.
+Extend the existing cache TTL
+so the old summary remains available longer.
+Explicação
+Extending the TTL increases the period during which
+stale content can be served.
+Resposta
+correta
+Delete or invalidate
+`summary:{documentId}` after the source update commits.
+Explicação
+Invalidating the cached value after the
+source-of-truth update ensures the next read misses the cache and recomputes or reloads
+the summary.
+Explicação
+geral
+In cache-aside, invalidate
+the affected key after the source update so subsequent reads rebuild the cache from
+current data.
+Domínio
+Develop AI solutions by using Azure data management services
+Pergunta 24
+Ignorado
+An App Service application has `staging` and `production` deployment slots. Each slot
+must keep its own `BACKEND_URL` when the slots are swapped.
+How should
+`BACKEND_URL` be configured?
+Select ONE.
+As a normal app setting in
+both slots so it swaps with the application content.
+Explicação
+Normal swappable app settings move during a slot swap,
+which would exchange the environment-specific endpoint values.
+As a custom domain binding
+because domain bindings are not swapped.
+Explicação
+A domain binding is not an application configuration
+value for the backend endpoint.
+Only as an environment
+variable inside the container image.
+Explicação
+That would make the image environment-specific and
+would not provide slot-specific configuration.
+Resposta
+correta
+As a deployment slot setting
+so it remains with its current slot.
+Explicação
+A deployment slot setting is sticky to the slot and is
+not swapped with the application content.
+Explicação
+geral
+Mark environment-specific App
+Service settings as deployment slot settings when they must remain with a slot during a
+swap.
+Domínio
+Develop containerized solutions on Azure
+Pergunta 25
+Ignorado
+An ACR multi-step task runs a security scanner in a `cmd` step. The scanner can fail with
+a nonzero exit code because of a transient network problem.
+The step should retry
+up to three times, wait 10 seconds between retries, and still fail the task if all
+attempts fail.
+Which TWO step properties should you configure?
+Select TWO.
+Seleção
+correta
+`retries: 3`
+Explicação
+`retries: 3` tells ACR Tasks to retry the container
+step after a nonzero exit code up to three times.
+`startDelay: 10`
+Explicação
+`startDelay: 10` delays the initial execution of the
+step rather than the interval between retries.
+`timeout: 10`
+Explicação
+`timeout: 10` limits how long an attempt may run; it
+does not configure the pause between retry attempts.
+Seleção
+correta
+`retryDelay: 10`
+Explicação
+`retryDelay: 10` adds a 10-second delay between retry
+attempts.
+`ignoreErrors: true`
+Explicação
+`ignoreErrors: true` would mark the step successful
+even after a final failure, which would defeat the required failure behavior.
+Explicação
+geral
+Use `retries` for the number
+of retry attempts and `retryDelay` for the interval between them. Leave `ignoreErrors`
+false so a step that still fails after its retries remains failed.
+Domínio
+Develop containerized solutions on Azure
+Pergunta 26
+Ignorado
+Event Grid event subjects look like `/models/{modelId}/files/{filename}`. A subscription
+should receive only events for model `m42` whose subject ends in `.json`.
+Which
+filtering combination is designed for this?
+Select ONE.
+`subjectBeginsWith =
+"*/m42/*"` and no suffix filter.
+Explicação
+Wildcard characters are not supported in the subject
+prefix filter.
+A Service Bus
+CorrelationFilter on the Event Grid subject.
+Explicação
+Event Grid subscription filters are configured in
+Event Grid; a Service Bus rule is not used to select Event Grid events before delivery.
+A numeric advanced filter
+against `subject`.
+Explicação
+The subject is a string path; numeric filtering is not
+appropriate for this requirement.
+Resposta
+correta
+`subjectBeginsWith =
+"/models/m42/"` and `subjectEndsWith = ".json"`
+Explicação
+Event Grid supports subject prefix and suffix filters
+that can be combined for this path pattern.
+Explicação
+geral
+Use Event Grid subject prefix
+and suffix filters for path-like subjects. Wildcards are not required or supported in
+these prefix/suffix values.
+Domínio
+Connect to and consume Azure services
+Pergunta 27
+Ignorado
+A Key Vault uses the Azure RBAC permission model. Two managed identities require
+different access:
+- `runtime-mi` must read secret values but must not create,
+update, or delete secrets.
+- `inventory-mi` must list secret metadata such as names
+and expiration dates but must not read secret values.
+Which TWO role assignments
+best implement least privilege?
+Select TWO.
+Assign **Key Vault Secrets
+Officer** to `runtime-mi`.
+Explicação
+Secrets Officer includes secret-management operations
+and is broader than the runtime requirement.
+Seleção
+correta
+Assign **Key Vault Secrets
+User** to `runtime-mi`.
+Explicação
+Secrets User allows the runtime identity to read
+secret contents without granting secret-management operations.
+Seleção
+correta
+Assign **Key Vault Reader** to
+`inventory-mi`.
+Explicação
+Key Vault Reader can read vault and object metadata
+but does not grant access to secret values.
+Assign **Key Vault Secrets
+User** to `inventory-mi`.
+Explicação
+This would allow the inventory identity to retrieve
+secret values, exceeding its metadata-only requirement.
+Assign **Owner** to both
+identities.
+Explicação
+Owner is broad management-plane access and is far
+beyond either least-privilege requirement.
+Explicação
+geral
+Separate value access from
+metadata-only access. Use Key Vault Secrets User for the runtime reader and Key Vault
+Reader for the metadata inventory identity.
+Domínio
+Secure, monitor, troubleshoot Azure solutions
+Pergunta 28
+Ignorado
+Custom Event Grid events contain a primitive string array such as:
+`data.tags =
+["finance", "urgent", "external"]`
+A subscription should match an event when ANY
+element of `data.tags` exactly equals `urgent`.
+Which TWO filter settings are
+required?
+Select TWO.
+Serialize the entire `data`
+object to a string and use `StringContains` against that serialization.
+Explicação
+Advanced filtering can target the structured event
+field directly; string-searching a serialized payload is unnecessary and less precise.
+Use a `NumberIn` advanced
+filter on `data.tags`.
+Explicação
+`NumberIn` is for numeric values and does not match a
+primitive string array containing `urgent`.
+Seleção
+correta
+Use a `StringIn` advanced
+filter on key `data.tags` with value `urgent`.
+Explicação
+`StringIn` performs exact string matching, and with
+array filtering enabled Event Grid checks the primitive array elements against the
+configured filter values.
+Seleção
+correta
+Set
+`enableAdvancedFilteringOnArrays` to `true`.
+Explicação
+Event Grid requires advanced filtering on arrays to be
+explicitly enabled before advanced filters are evaluated against primitive array
+elements.
+Set `subjectEndsWith` to
+`urgent`.
+Explicação
+The required value is in `data.tags`, not in the event
+subject.
+Explicação
+geral
+For a primitive array field,
+enable advanced filtering on arrays and apply the appropriate advanced filter to the
+array key. `StringIn` on `data.tags` matches when any array element equals the
+configured string.
+Domínio
+Connect to and consume Azure services
+Pergunta 29
+Ignorado
+Two custom Python services communicate over a home-grown HTTP client/server wrapper that
+is not auto-instrumented. Spans from the downstream service appear as separate traces
+even though both services use OpenTelemetry.
+Which TWO actions are required for
+manual W3C trace-context propagation?
+Select TWO.
+Send both services to the same
+Application Insights resource and rely on the backend to infer parentage.
+Explicação
+Using the same telemetry destination does not create
+trace parent-child relationships without context propagation.
+Generate a new random trace ID
+in the downstream service for every request.
+Explicação
+A new trace ID intentionally breaks continuity with
+the upstream trace.
+Seleção
+correta
+Extract the propagated trace
+context from incoming HTTP headers on the downstream service and create downstream
+spans with that context.
+Explicação
+The receiver must restore the incoming context so new
+spans continue the same distributed trace.
+Copy only the HTTP status code
+into a span attribute.
+Explicação
+Status metadata does not carry the W3C parent trace
+context across services.
+Seleção
+correta
+Inject the current trace
+context into the outgoing HTTP headers on the caller.
+Explicação
+The caller must serialize the active trace context
+into the transport carrier, typically HTTP headers.
+Explicação
+geral
+Manual propagation requires
+both sides: inject the current context into the outgoing carrier and extract it at the
+receiver before creating downstream spans.
+Domínio
+Secure, monitor, troubleshoot Azure solutions
+Pergunta 30
+Ignorado
+An AKS inference container is repeatedly restarted. `kubectl describe pod` shows `Last
+State: Terminated`, `Reason: OOMKilled`. The container has `resources.limits.memory:
+1Gi`, and metrics show normal peak usage around 1.4 GiB.
+Which change most
+directly addresses the observed failure?
+Select ONE.
+Lower the memory limit to 512
+MiB so the scheduler places the Pod faster.
+Explicação
+A lower limit makes OOM termination more likely and
+does not address the runtime memory requirement.
+Change the Service selector so
+fewer requests are sent to the Pod.
+Explicação
+The Pod is being killed for exceeding its memory
+limit; selector changes are not the direct resource fix described by the evidence.
+Resposta
+correta
+Increase the container memory
+limit to a justified value above its normal peak usage and continue monitoring.
+Explicação
+OOMKilled indicates the container exceeded its memory
+limit; a justified higher limit directly addresses that failure mode.
+Increase only the
+liveness-probe timeout.
+Explicação
+The termination reason is memory exhaustion, not a
+probe timeout.
+Explicação
+geral
+Use the observed OOMKilled
+state and measured working-set requirement to correct the container memory limit.
+Resource requests can also be reviewed separately for scheduling, but the immediate
+failure is the memory limit.
+Domínio
+Develop containerized solutions on Azure
+Pergunta 31
+Ignorado
+A diagnostic tool should list secret names, enabled state, and expiration dates from Key
+Vault, but it must not retrieve the secret values themselves.
+Which SDK operation
+best matches the requirement?
+Select ONE.
+Download the Key Vault access
+policy JSON and parse secret names from it.
+Explicação
+Access-control configuration does not contain the set
+of secret objects and their runtime metadata.
+Use
+`KeyClient.list_properties_of_keys()`.
+Explicação
+That lists cryptographic keys, not secret metadata.
+Resposta
+correta
+`SecretClient.list_properties_of_secrets()`
+Explicação
+Listing secret properties returns metadata for secrets
+without retrieving the secret values.
+Call `get_secret()` for every
+secret and discard the values after reading them.
+Explicação
+This unnecessarily retrieves sensitive values and
+violates the stated requirement.
+Explicação
+geral
+Use the secret-properties
+listing API when the application needs secret metadata but not secret contents.
+Domínio
+Secure, monitor, troubleshoot Azure solutions
+Pergunta 32
+Ignorado
+An AI API uses Azure Managed Redis to cache expensive generated summaries. When a cached
+summary expires, many concurrent requests can try to regenerate the same value at
+once.
+A worker should acquire a short-lived recomputation marker only if that
+marker does not already exist, and the marker must expire automatically after 30 seconds
+if the worker crashes.
+Which TWO `SET` modifiers implement that behavior in one
+command?
+Select TWO.
+Seleção
+correta
+`NX`
+Explicação
+`NX` makes the SET succeed only when the recomputation
+marker does not already exist, allowing one worker to claim the work.
+`KEEPTTL`
+Explicação
+`KEEPTTL` preserves an existing TTL; the requirement
+is to create a new 30-second expiration on the marker.
+`GET`
+Explicação
+`GET` can return the previous value during SET, but it
+does not provide the required create-if-absent condition or expiration by itself.
+Seleção
+correta
+`EX 30`
+Explicação
+`EX 30` assigns a 30-second expiration as part of the
+same SET command, preventing an abandoned marker from remaining indefinitely.
+`XX`
+Explicação
+`XX` updates a key only when it already exists, which
+is the opposite of the required first-worker claim behavior.
+Explicação
+geral
+A common single-command claim
+pattern is `SET NX EX 30`: `NX` acquires the marker only if absent and `EX 30` makes it
+self-expire.
+Domínio
+Develop AI solutions by using Azure data management services
+Pergunta 33
+Ignorado
+A Pod in namespace `ai-prod` references `secretKeyRef.name: model-credentials`. The only
+Secret named `model-credentials` exists in namespace `ai-dev`. The Pod fails to start
+because the Secret cannot be found.
+What is the most direct fix?
+Select
+ONE.
+Change the Pod ServiceAccount
+name to `ai-dev`.
+Explicação
+A ServiceAccount name does not change the namespace in
+which a Secret reference is resolved.
+Resposta
+correta
+Create an appropriate
+`model-credentials` Secret in `ai-prod` and reference it there.
+Explicação
+Kubernetes Secrets are namespaced, so the Pod must
+reference a Secret available in its own namespace.
+Add the label
+`namespace=ai-dev` to the Secret.
+Explicação
+Labels do not make a namespaced Secret available to
+Pods in another namespace.
+Expose the Secret through a
+Kubernetes Service of type ClusterIP.
+Explicação
+Services route network traffic and do not provide
+cross-namespace Secret lookup.
+Explicação
+geral
+A Pod resolves a normal
+Secret reference within its own namespace. Provide the required Secret in `ai-prod` or
+use a supported external secret mechanism designed for cross-environment secret
+delivery.
+Domínio
+Develop containerized solutions on Azure
+Pergunta 34
+Ignorado
+An ACR Task builds `api:prod` from a Dockerfile whose base image is
+`contoso/base:stable`. Base-image triggers are enabled and the task has already run
+successfully once so dependencies are tracked.
+Which change can trigger a rebuild
+through the base-image trigger without changing the task definition?
+Select ONE.
+Publishing a separate image
+only under the new tag `contoso/base:v2` while `stable` remains unchanged.
+Explicação
+A new unrelated tag is not the tracked base-image
+reference used by the Dockerfile.
+Resposta
+correta
+Publishing a new manifest
+under the existing `contoso/base:stable` tag.
+Explicação
+A stable base-image tag whose referenced image changes
+can trigger a dependent ACR Task.
+Adding a repository
+description in ACR.
+Explicação
+Repository metadata does not update the base-image
+manifest used by the task.
+Renaming the application image
+tag from `api:prod` to `api:release` without rebuilding.
+Explicação
+Changing the target application tag does not
+constitute an update to the tracked base image.
+Explicação
+geral
+ACR base-image triggers track
+the base image used by a prior task run. Updating the image behind the stable referenced
+tag can trigger the dependent rebuild.
+Domínio
+Develop containerized solutions on Azure
+Pergunta 35
+Ignorado
+A Service Bus topic subscription should receive messages where numeric application
+property `riskScore` is greater than 80 and string property `region` equals `eu`. Range
+comparison is required.
+Which filter type is appropriate?
+Select ONE.
+A CorrelationFilter only.
+Explicação
+Correlation filters are optimized for equality
+matching and do not express an arbitrary numeric range comparison such as greater than
+80.
+Resposta
+correta
+A SQL rule filter that
+expresses both predicates.
+Explicação
+SQL filters support logical expressions and
+comparisons such as a numeric greater-than predicate together with equality.
+A dead-letter reason filter.
+Explicação
+Dead-letter metadata is not the topic subscription
+filter mechanism for normal incoming message application properties.
+The default TrueFilter plus a
+second filter.
+Explicação
+Keeping the default TrueFilter would continue matching
+every message, defeating the restrictive subscription requirement.
+Explicação
+geral
+Use a Service Bus SQL filter
+when the subscription rule needs range comparisons or richer Boolean expressions than
+exact correlation matching.
+Domínio
+Connect to and consume Azure services
+Pergunta 36
+Ignorado
+A high-throughput Python change-feed worker needs to process a large Cosmos DB container
+in parallel. The team wants multiple workers to own disjoint ranges of partition-key
+values without each worker scanning the whole feed.
+Which pull-model capability
+is designed for this?
+Select ONE.
+Resposta
+correta
+Use feed ranges and assign
+different `feed_range` values to workers.
+Explicação
+Feed ranges represent disjoint ranges of partition-key
+values and can be used to parallelize pull-model change-feed processing.
+Use a different consistency
+level for each worker.
+Explicação
+Consistency level does not partition change-feed
+ownership among workers.
+Create one composite index per
+worker.
+Explicação
+Indexes affect query evaluation, not change-feed
+partition-range assignment.
+Give every worker the same
+continuation token and let Cosmos DB divide work automatically.
+Explicação
+The same continuation position does not assign
+disjoint ownership; workers could duplicate reads.
+Explicação
+geral
+Use Cosmos DB feed ranges
+when implementing pull-model parallelism across partition-key ranges.
+Domínio
+Develop AI solutions by using Azure data management services
+Pergunta 37
+Ignorado
+A developer places the literal Service Bus connection string directly in the `connection`
+argument of `@app.service_bus_queue_trigger(...)`. The Functions runtime cannot resolve
+the binding configuration correctly.
+What should the `connection` argument
+contain?
+Select ONE.
+A Key Vault secret version
+GUID only.
+Explicação
+A raw version GUID is not the Functions binding
+connection-setting name.
+The Function App hostname.
+Explicação
+The Function App hostname does not identify the
+Service Bus namespace credentials or identity-based configuration.
+Resposta
+correta
+The name of an app setting or
+setting collection that contains the Service Bus connection configuration.
+Explicação
+Functions binding decorators use the connection
+property as the configuration-setting name, not normally as the literal secret value.
+The queue name repeated a
+second time.
+Explicação
+Queue name and connection configuration are separate
+properties.
+Explicação
+geral
+For Azure Functions bindings,
+`connection` identifies the application setting or setting collection from which the
+runtime resolves the service connection configuration.
+Domínio
+Connect to and consume Azure services
+Pergunta 38
+Ignorado
+A release pipeline deploys a container image from ACR. The tag `api:prod` may be moved to
+a newer image after approval, but production must always run the exact image that was
+approved during the release review.
+What should the deployment
+reference?
+Select ONE.
+The mutable tag `api:prod` and
+rely on the node image cache.
+Explicação
+A mutable tag can later resolve to different image
+content and caching does not provide an approval guarantee.
+Resposta
+correta
+The approved image manifest by
+digest, such as `api@sha256:...`.
+Explicação
+A content digest identifies the exact image manifest
+and remains stable even if tags move.
+The newest tag returned by
+listing the repository at deployment time.
+Explicação
+Selecting the newest tag changes the artifact
+selection at deployment and does not preserve the approved image identity.
+The repository name without
+any tag.
+Explicação
+A repository name alone does not identify the exact
+approved image manifest.
+Explicação
+geral
+For deterministic deployment,
+reference the approved image by digest rather than a mutable tag.
+Domínio
+Develop containerized solutions on Azure
+Pergunta 39
+Ignorado
+A Python v2 Azure Function exposes `/api/admin/status`. The endpoint must require a
+Functions access key but does not require the host master key.
+Which route
+configuration is appropriate?
+Select ONE.
+`@app.route(route="admin/status", auth_level=func.AuthLevel.ANONYMOUS)`
+Explicação
+Anonymous requires no Functions key and does not
+satisfy the access-key requirement.
+Resposta
+correta
+`@app.route(route="admin/status", auth_level=func.AuthLevel.FUNCTION)`
+Explicação
+Function authorization level requires a function or
+host key and is less privileged than the admin/master-key level.
+`@app.route(route="admin/status", auth_level=func.AuthLevel.ADMIN)`
+Explicação
+Admin requires the master key, which is stronger than
+the stated requirement.
+`@app.timer_trigger(schedule="admin/status", arg_name="req")`
+Explicação
+A timer trigger does not define an HTTP route or HTTP
+authorization level.
+Explicação
+geral
+Use `AuthLevel.FUNCTION` when
+the HTTP-triggered Function should require a Functions key without requiring the host
+master key.
+Domínio
+Connect to and consume Azure services
+Pergunta 40
+Ignorado
+A producer sends many small Service Bus messages. It should pack as many messages as
+safely possible into each SDK batch without manually calculating protocol
+overhead.
+Which Python SDK pattern is best?
+Select ONE.
+Resposta
+correta
+Create a batch with
+`sender.create_message_batch()` and add messages until `add_message` raises
+`MessageSizeExceededError`, then send the current batch.
+Explicação
+The SDK-created batch knows the allowed encoded size
+and `add_message` accounts for message overhead when enforcing the batch limit.
+Instantiate
+`ServiceBusMessageBatch` directly with no sender and ignore its size.
+Explicação
+The documented pattern is to create the batch from the
+sender so the maximum size is aligned with the entity/client.
+Concatenate all message bodies
+into one string and send it regardless of encoded size.
+Explicação
+This bypasses message boundaries and can still exceed
+Service Bus message-size limits.
+Set an arbitrary 1 MB Python
+list limit and assume it equals the broker batch limit.
+Explicação
+Application object size is not the same as the encoded
+Service Bus batch size.
+Explicação
+geral
+Use the sender-created
+`ServiceBusMessageBatch` and let `add_message` enforce the encoded batch-size limit.
+Domínio
+Connect to and consume Azure services
+Pergunta 41
+Ignorado
+A Service Bus receiver uses Peek-Lock with a 60-second lock and `prefetch_count=1000`.
+The worker processes only about five messages per second. Some messages sit in the
+prefetch cache so long that their locks expire, and a few individual message handlers
+can also take longer than 60 seconds. Delivery semantics must remain
+Peek-Lock.
+Which TWO changes directly address these two lock-expiration
+risks?
+Select TWO.
+Switch the receiver to
+ReceiveAndDelete.
+Explicação
+ReceiveAndDelete avoids locks by changing delivery
+semantics and can lose messages if processing fails, violating the requirement.
+Set `maxDeliveryCount` to 1.
+Explicação
+Delivery count controls dead-letter behavior after
+delivery attempts; it does not keep a current message lock valid.
+Seleção
+correta
+Reduce prefetch to a volume
+the worker can normally drain within the lock interval.
+Explicação
+Prefetched messages are already locked, so bounding
+the cache to realistic processing capacity reduces lock aging before processing begins.
+Seleção
+correta
+Use automatic lock renewal for
+messages that are actively being processed and may exceed the initial lock duration.
+Explicação
+Lock renewal addresses long-running handlers after a
+message is being processed while preserving Peek-Lock settlement semantics.
+Increase prefetch further so
+more locked messages are always waiting locally.
+Explicação
+A larger cache makes more messages age under lock
+before the worker reaches them.
+Explicação
+geral
+Control both phases of lock
+exposure: size prefetch to the worker throughput and lock interval, and renew locks for
+messages whose active processing can legitimately exceed the initial lock duration.
+Domínio
+Connect to and consume Azure services
+Pergunta 42
+Ignorado
+You need a 5-minute time series of failed incoming requests grouped by HTTP result code
+for the last hour. `Success` is Boolean.
+Which KQL query best matches the
+requirement?
+Select ONE.
+Resposta
+correta
+`AppRequests | where
+TimeGenerated > ago(1h) and Success == false | summarize Failures=sum(ItemCount)
+by ResultCode, bin(TimeGenerated, 5m) | render timechart`
+Explicação
+This selects failed incoming requests, uses
+sampling-aware counts, groups by result code and 5-minute time bins, and renders the
+requested time series.
+`AppDependencies | where
+TimeGenerated > ago(1h) and Success == false | summarize Failures=sum(ItemCount)
+by ResultCode`
+Explicação
+AppDependencies is outbound dependency telemetry and
+does not answer the incoming-request requirement.
+`AppRequests | where
+TimeGenerated > ago(1h) | summarize Failures=avg(DurationMs) by
+bin(TimeGenerated, 5m)`
+Explicação
+Average duration is not a count of failed requests and
+does not group by result code.
+`AppRequests | where
+ResultCode == "200" | summarize Failures=count()`
+Explicação
+HTTP 200 is normally successful and the query lacks
+the required time window and time series.
+Explicação
+geral
+Filter failed `AppRequests`,
+aggregate the sampling-aware request count by result code and 5-minute bins, then render
+a time chart.
+Domínio
+Secure, monitor, troubleshoot Azure solutions
+Pergunta 43
+Ignorado
+A troubleshooting query needs to find failed requests during the last hour and show the
+exception types correlated with those request operations. `AppRequests` and
+`AppExceptions` share `OperationId`.
+Which query pattern is
+appropriate?
+Select ONE.
+Join on `ResultCode` because
+exceptions and requests use the same HTTP code.
+Explicação
+Exception correlation is based on operation
+identifiers, not result-code equality.
+Resposta
+correta
+Filter failed `AppRequests`,
+inner join `AppExceptions` on `OperationId`, then project the request and exception
+fields.
+Explicação
+OperationId correlation plus an inner join connects
+exceptions to the failed request operations that actually have matching exception
+telemetry.
+Union the two tables and sort
+by `DurationMs` without a correlation key.
+Explicação
+Union appends rows from both tables but does not
+establish which exception belongs to which request.
+Join on `ItemCount` because
+sampled rows with the same weight belong to one operation.
+Explicação
+ItemCount is a sampling weight, not a
+distributed-trace correlation identifier.
+Explicação
+geral
+Correlate failed requests
+with their exception telemetry by joining the relevant tables on `OperationId`.
+Domínio
+Secure, monitor, troubleshoot Azure solutions
+Pergunta 44
+Ignorado
+A Deployment reads `MODEL_NAME` from a ConfigMap by using
+`env.valueFrom.configMapKeyRef`. The ConfigMap is updated from `v1` to `v2`, but the
+running application processes still report `v1`.
+What should you do to make the
+Pods use the new value?
+Select ONE.
+Add a second key with the same
+name to the ConfigMap.
+Explicação
+A ConfigMap cannot contain duplicate keys, and it
+would not update the already running process environment anyway.
+Wait for the kubelet to
+rewrite the environment variable inside the already running process.
+Explicação
+Kubernetes does not mutate a running process
+environment variable when the referenced ConfigMap changes.
+Change the Service from
+ClusterIP to LoadBalancer.
+Explicação
+Service type affects networking, not
+environment-variable refresh.
+Resposta
+correta
+Restart or roll out the Pods
+so the environment variable is populated again from the updated ConfigMap.
+Explicação
+Environment variables sourced from a ConfigMap are
+resolved when the container starts; replacing the Pods reloads the value.
+Explicação
+geral
+ConfigMap-backed environment
+variables are not updated in place inside a running process. Restart or roll out the
+Pods to reload them.
+Domínio
+Develop containerized solutions on Azure
+Pergunta 45
+Ignorado
+Azure App Configuration stores the same key `Model:Endpoint` with labels `dev` and
+`prod`. A production Python service must load only the production value.
+Which
+provider selection is appropriate?
+Select ONE.
+Use a Key Vault version ID as
+the App Configuration label.
+Explicação
+App Configuration labels can be used directly for
+environments; a Key Vault version ID is unrelated to selecting this setting.
+Load all labels and choose the
+lexicographically greatest label.
+Explicação
+Labels are environment selectors, not version strings
+that should be sorted to determine the active value.
+Resposta
+correta
+Use
+`SettingSelector(key_filter="Model:Endpoint", label_filter="prod")`.
+Explicação
+A label filter selects the desired labeled setting
+while keeping the same logical key name.
+Rename the production key to
+include the secret value.
+Explicação
+Changing key names is unnecessary and mixing a value
+into the key is not a configuration-selection mechanism.
+Explicação
+geral
+Use App Configuration labels
+to maintain environment-specific values under the same key and select the intended label
+in the provider.
+Domínio
+Secure, monitor, troubleshoot Azure solutions
+Pergunta 46
+Ignorado
+Key Vault secret `ModelApiKey` has a specific version that is known to be compromised.
+Security wants to disable that existing version immediately without creating a new
+secret value and without deleting the entire secret.
+Which Python SDK operation
+best matches the requirement?
+Select ONE.
+`secret_client.begin_delete_secret("ModelApiKey")`
+Explicação
+`begin_delete_secret` starts deletion of the secret
+rather than disabling only one existing version.
+`secret_client.list_properties_of_secret_versions("ModelApiKey")` and ignore the
+compromised version only in local code
+Explicação
+Listing versions is read-only metadata access and does
+not change whether Key Vault permits the compromised version to be retrieved.
+Resposta
+correta
+`secret_client.update_secret_properties("ModelApiKey", compromised_version,
+enabled=False)`
+Explicação
+`update_secret_properties` changes metadata for the
+specified existing version, including its enabled state, without changing the secret
+value.
+`secret_client.set_secret("ModelApiKey", current_value, enabled=False)`
+Explicação
+`set_secret` sets a value and creates a new version
+when the secret name already exists; it does not disable the specified compromised
+version.
+Explicação
+geral
+Use
+`update_secret_properties` with the specific version and `enabled=False` to disable an
+existing secret version without changing its value or deleting the entire secret.
+Domínio
+Secure, monitor, troubleshoot Azure solutions
+Pergunta 47
+Ignorado
+A Cosmos DB query must sort tickets by `tenantId` ascending and, within each tenant, by
+`createdAt` descending:
+`SELECT * FROM c ORDER BY c.tenantId ASC, c.createdAt
+DESC`
+Which composite index matches the query order?
+Select ONE.
+`tenantId ASC, createdAt ASC`
+Explicação
+Only one sort direction matches; composite ORDER BY
+support requires matching directions or the exact opposite direction on all paths.
+`createdAt DESC, tenantId ASC`
+Explicação
+The property sequence differs from the ORDER BY
+sequence, so it does not match this query.
+Resposta
+correta
+`tenantId ASC, createdAt DESC`
+Explicação
+The composite paths and sort directions match the
+two-property ORDER BY exactly.
+A range index on `createdAt`
+only.
+Explicação
+An ORDER BY on two properties requires an appropriate
+composite index rather than only a single-property range index.
+Explicação
+geral
+Multi-property ORDER BY
+queries require a composite index whose property sequence and sort direction align with
+the query.
+Domínio
+Develop AI solutions by using Azure data management services
+Pergunta 48
+Ignorado
+A distributed system wants to sample approximately 10% of new traces while respecting an
+upstream sampling decision for child spans. Which OpenTelemetry sampler configuration
+best matches that behavior?
+Select ONE.
+AlwaysOff on roots and
+AlwaysOn on all children.
+Explicação
+Unsampled root traces would not provide the intended
+approximately 10% root-trace sample.
+Resposta
+correta
+A parent-based sampler whose
+root sampler uses a 0.10 trace-ID ratio.
+Explicação
+Parent-based sampling preserves the parent decision
+for child spans while applying the ratio sampler to root traces.
+AlwaysOn for every span and
+discard 90% of exported spans independently afterward.
+Explicação
+Independent post-hoc span dropping can break trace
+completeness and does not express the requested parent-aware sampling behavior.
+Create a separate random
+sampler for every child span with no parent awareness.
+Explicação
+Independent child decisions can fragment traces and
+ignore the upstream sampled flag.
+Explicação
+geral
+Use parent-based sampling
+with a probability/trace-ID ratio sampler for root spans when child spans should follow
+the established parent sampling decision.
+Domínio
+Secure, monitor, troubleshoot Azure solutions
+Pergunta 49
+Ignorado
+A Container App revision reads `API_KEY` from an app-level Container Apps secret through
+an environment variable. An operator manually updates the stored secret value. The
+application must begin using the new value immediately, without changing application
+code.
+Which TWO actions can make the running workload pick up the changed
+secret?
+Select TWO.
+Seleção
+correta
+Restart the existing revision
+that references the secret.
+Explicação
+Restarting the revision recreates its replicas so the
+environment variable is populated from the updated secret.
+Only change the secret value;
+existing running replicas automatically replace their environment variable in place.
+Explicação
+Updating an app-level secret does not automatically
+update environment variables in already running revision replicas.
+Add a traffic label to the
+existing revision without restarting it.
+Explicação
+A label changes routing, not the process environment
+of already running replicas.
+Change the ingress target
+port.
+Explicação
+Ingress routing does not cause a secret-backed
+environment variable to refresh.
+Seleção
+correta
+Deploy a new revision that
+references the same secret.
+Explicação
+A new revision starts new replicas and resolves the
+current secret value.
+Explicação
+geral
+Updating a Container Apps
+secret does not automatically affect existing revisions. Restart the existing revision
+or deploy a new revision so replicas resolve the updated secret.
+Domínio
+Develop containerized solutions on Azure
+Pergunta 50
+Ignorado
+Application traces store custom property `model` in the dynamic `Properties` column of
+`AppTraces`. You need counts by model name for the last hour.
+Which KQL query is
+appropriate?
+Select ONE.
+`AppTraces | where
+TimeGenerated > ago(1h) | summarize Traces=sum(ItemCount) by Properties`
+Explicação
+Grouping by the entire dynamic property bag does not
+specifically extract the requested model field.
+Resposta
+correta
+`AppTraces | where
+TimeGenerated > ago(1h) | extend Model=tostring(Properties["model"]) | summarize
+Traces=sum(ItemCount) by Model`
+Explicação
+The query converts the dynamic custom property to a
+string and groups sampling-aware trace counts by that value.
+`AppRequests | extend
+Model=DurationMs | summarize count() by Model`
+Explicação
+Request duration is unrelated to the custom trace
+property.
+`AppTraces | project
+Model=OperationId | summarize count() by Model`
+Explicação
+OperationId identifies trace correlation, not the
+application-defined model property.
+Explicação
+geral
+Use KQL dynamic-property
+access and `tostring` to extract a custom AppTraces property before grouping or
+filtering on it.
+Domínio
+Secure, monitor, troubleshoot Azure solutions
+Pergunta 51
+Ignorado
+A release requires an immutable set of App Configuration key-values that was approved
+yesterday. Later edits to the live configuration store must not change what this release
+loads.
+Which feature best fits the requirement?
+Select ONE.
+Load all unlabeled settings on
+every request.
+Explicação
+That reads the current mutable state of the store
+rather than the approved point-in-time set.
+Resposta
+correta
+Load the approved App
+Configuration snapshot by `snapshot_name`.
+Explicação
+A snapshot captures a point-in-time set of
+configuration settings that can be loaded as an immutable release configuration.
+Use a wildcard key filter
+without a snapshot.
+Explicação
+A wildcard selects keys but does not freeze their
+values against future edits.
+Enable feature flag refresh
+every 30 seconds.
+Explicação
+Dynamic refresh intentionally follows current changes
+and is the opposite of an immutable release snapshot.
+Explicação
+geral
+Use an App Configuration
+snapshot when a release must consume an approved point-in-time configuration set rather
+than mutable live values.
+Domínio
+Secure, monitor, troubleshoot Azure solutions
+Pergunta 52
+Ignorado
+An AKS Deployment must run a database schema check before the main API container starts.
+If the check fails, the API must not start in that Pod.
+Which manifest feature is
+designed for this requirement?
+Select ONE.
+Resposta
+correta
+An init container that
+performs the schema check.
+Explicação
+Init containers run to completion before regular
+application containers start, so a failing check blocks API startup.
+A sidecar container with the
+same restart policy as the API.
+Explicação
+A sidecar runs alongside the application and does not
+inherently gate startup of the main container on successful completion.
+A readiness probe on the
+Kubernetes Service object.
+Explicação
+Readiness probes are defined on containers/Pods, not
+on the Service object, and they do not perform a one-time startup prerequisite step.
+A second Service selector
+dedicated to the database.
+Explicação
+Service selectors control Pod routing and do not
+execute prerequisite logic before container startup.
+Explicação
+geral
+Use an init container for
+prerequisite work that must finish successfully before the main application container
+starts.
+Domínio
+Develop containerized solutions on Azure
+Pergunta 53
+Ignorado
+A Cosmos DB vector workload has 384-dimensional embeddings and a relatively small
+candidate set. The business requires exact nearest-neighbor recall rather than
+approximate results, and the dimension count is within the supported limit.
+Which
+vector index type best fits this requirement?
+Select ONE.
+Resposta
+correta
+`flat`
+Explicação
+Flat performs brute-force vector search through the
+index and provides exact recall, and 384 dimensions are within its supported maximum.
+`diskANN`
+Explicação
+DiskANN is an approximate nearest-neighbor index
+optimized for scale and efficiency, not guaranteed exact recall.
+`quantizedFlat`
+Explicação
+QuantizedFlat compresses vectors and trades a small
+amount of accuracy for efficiency, so it does not provide the exact-recall guarantee
+requested.
+A scalar composite index on
+the embedding array.
+Explicação
+A scalar composite index does not implement Cosmos DB
+vector-distance search.
+Explicação
+geral
+For exact recall on a
+supported low-dimensional vector path, the `flat` vector index is the appropriate
+choice.
+Domínio
+Develop AI solutions by using Azure data management services
+Pergunta 54
+Ignorado
+A Python v2 Azure Function consumes messages from a Service Bus queue named `workflows`.
+The queue requires sessions and publishers set `SessionId` so related workflow messages
+are processed under the same session.
+Which trigger configuration is required to
+tell the Functions binding that the entity is session-enabled?
+Select ONE.
+`@app.route(route="workflows",
+auth_level=func.AuthLevel.FUNCTION)`
+Explicação
+An HTTP route does not consume messages from a Service
+Bus session-enabled queue.
+Resposta
+correta
+`@app.service_bus_queue_trigger(arg_name="msg", queue_name="workflows",
+connection="ServiceBusConnection", is_sessions_enabled=True)`
+Explicação
+`is_sessions_enabled=True` configures the Service Bus
+trigger for a session-aware queue or subscription.
+`@app.queue_trigger(arg_name="msg", queue_name="workflows",
+connection="ServiceBusConnection")`
+Explicação
+`queue_trigger` is the Azure Queue Storage trigger
+rather than the Service Bus queue trigger.
+`@app.service_bus_queue_trigger(arg_name="msg", queue_name="workflows",
+connection="ServiceBusConnection", cardinality="many")`
+Explicação
+Batch cardinality controls whether multiple messages
+can be delivered to an invocation; it does not enable Service Bus sessions.
+Explicação
+geral
+For a Service Bus entity that
+requires sessions, configure the Python v2 Service Bus trigger with
+`is_sessions_enabled=True` and use the normal connection-setting name for the Service
+Bus connection.
+Domínio
+Connect to and consume Azure services
+Pergunta 55
+Ignorado
+Operations wants a time chart showing the sampling-aware number of incoming requests
+every 10 minutes during the last 6 hours. `ItemCount` represents how many original
+request telemetry items each retained row stands for.
+Which KQL query is most
+appropriate?
+Select ONE.
+Resposta
+correta
+`AppRequests | where
+TimeGenerated > ago(6h) | summarize Requests=sum(ItemCount) by bin(TimeGenerated,
+10m) | render timechart`
+Explicação
+Summing ItemCount makes the count sampling-aware, and
+binning TimeGenerated creates the required 10-minute time series.
+`AppRequests | where
+TimeGenerated > ago(6h) | summarize Requests=count() by OperationName`
+Explicação
+This neither uses the requested time bins nor accounts
+for sampling weights.
+`AppRequests | where
+TimeGenerated > ago(6h) | summarize Requests=avg(DurationMs) by
+bin(TimeGenerated, 10m) | render timechart`
+Explicação
+Average duration is a latency metric, not request
+count.
+`AppDependencies | where
+TimeGenerated > ago(6h) | summarize Requests=sum(ItemCount) by bin(TimeGenerated,
+10m)`
+Explicação
+AppDependencies contains outbound dependency
+telemetry, not incoming server requests.
+Explicação
+geral
+For sampled Application
+Insights request telemetry, sum `ItemCount` in time bins and render the resulting series
+as a time chart.
+Domínio
+Secure, monitor, troubleshoot Azure solutions
+Pergunta 56
+Ignorado
+A telemetry pipeline uses Service Bus for low-value, high-volume status samples. The
+business explicitly accepts losing a sample if the receiver crashes after receiving it,
+and it wants to avoid settlement and redelivery overhead.
+Which receive mode best
+matches this requirement?
+Select ONE.
+Session receive
+Explicação
+Sessions group ordered messages but do not by
+themselves provide the requested at-most-once receive semantics.
+Deferred receive
+Explicação
+Deferral keeps a message in the queue for later
+retrieval and is unrelated to removing settlement overhead.
+Resposta
+correta
+ReceiveAndDelete
+Explicação
+ReceiveAndDelete removes the message as it is
+received, providing at-most-once behavior with the acknowledged risk of loss on receiver
+failure.
+Peek-Lock
+Explicação
+Peek-Lock is designed for reliable processing with
+settlement and possible redelivery, which is more than the stated at-most-once
+requirement needs.
+Explicação
+geral
+ReceiveAndDelete is
+appropriate only when at-most-once processing and possible loss on receiver failure are
+explicitly acceptable.
+Domínio
+Connect to and consume Azure services
+Pergunta 57
+Ignorado
+A Service Bus queue should automatically move messages to its dead-letter subqueue when
+their TTL expires, so operations can inspect expired work instead of silently losing it
+from the active queue.
+Which queue configuration is required in addition to
+setting TTL?
+Select ONE.
+Resposta
+correta
+Enable dead-lettering on
+message expiration for the queue.
+Explicação
+This option causes expired messages to be moved to the
+entity DLQ.
+Enable duplicate detection.
+Explicação
+Duplicate detection handles repeated message IDs and
+does not control expiration handling.
+Enable sessions.
+Explicação
+Sessions provide ordered grouped processing and do not
+determine what happens when TTL expires.
+Set the lock duration equal to
+the TTL.
+Explicação
+Message lock duration and message TTL are different
+concepts; equal values do not automatically dead-letter expired messages.
+Explicação
+geral
+Enable dead-lettering on
+message expiration when expired Service Bus messages must be retained in the DLQ for
+inspection.
+Domínio
+Connect to and consume Azure services
+Pergunta 58
+Ignorado
+A Cosmos DB vector policy is being defined for `/embedding`. The embedding model produces
+256 signed 8-bit integer values for every item, and dot-product distance is
+required.
+Which vector-policy definition is aligned with the stored
+data?
+Select ONE.
+Resposta
+correta
+`dataType: int8`, `dimensions:
+256`, `distanceFunction: dotproduct`
+Explicação
+The policy matches the vector element type, fixed
+dimensionality, and required distance function.
+`dataType: int8`, `dimensions:
+128`, `distanceFunction: dotproduct`
+Explicação
+The data type and metric match, but the dimensionality
+is wrong.
+`dataType: float32`,
+`dimensions: 1536`, `distanceFunction: cosine`
+Explicação
+All three settings conflict with the stored vector
+representation and required metric.
+`dataType: uint8`,
+`dimensions: 256`, `distanceFunction: cosine`
+Explicação
+The signed vector type and distance function do not
+match the stated data and requirement.
+Explicação
+geral
+The Cosmos vector policy must
+describe the actual vector path consistently: data type, dimension count, and distance
+function must match the stored embeddings and retrieval design.
+Domínio
+Develop AI solutions by using Azure data management services
+Pergunta 59
+Ignorado
+A system topic emits several Azure resource event types. Your subscriber needs only
+`Microsoft.Storage.BlobCreated` and `Microsoft.Storage.BlobDeleted` events and does not
+need to filter on data properties.
+Which Event Grid subscription setting is the
+simplest fit?
+Select ONE.
+Resposta
+correta
+Set `includedEventTypes` to
+the two required event types.
+Explicação
+Included event types directly restrict delivery to the
+named event types.
+Set `subjectBeginsWith` to the
+event type names.
+Explicação
+The event type and subject are separate fields;
+subject-prefix filtering is not the direct tool for event-type selection.
+Create a dead-letter
+destination for each unwanted event type.
+Explicação
+Dead-lettering handles delivery failure, not routine
+filtering of unwanted event types.
+Use two numeric advanced
+filters.
+Explicação
+Numeric filters are unnecessary because the selection
+is based only on event type names.
+Explicação
+geral
+Use `includedEventTypes` when
+the requirement is simply to subscribe to a defined subset of Event Grid event types.
+Domínio
+Connect to and consume Azure services
+Pergunta 60
+Ignorado
+An Azure Managed Redis vector index was built for 768-dimensional embeddings. The
+application is being upgraded to a model that produces 1,536-dimensional embeddings, and
+the new vectors must be compared consistently with documents generated by the new
+model.
+What is the best migration approach?
+Select ONE.
+Resposta
+correta
+Create a new vector
+index/schema for 1,536-dimensional embeddings, regenerate or re-index the document
+embeddings with the new model, validate it, and then cut traffic over.
+Explicação
+Vector schema dimensions must match the vectors being
+indexed and queried. A parallel 1,536-dimensional index with re-embedded documents
+provides a consistent migration path and allows validation before cutover.
+Keep the existing vector field
+and change only the distance metric from COSINE to L2; the dimension mismatch will
+then be ignored.
+Explicação
+Changing the distance metric does not reconcile
+vectors whose dimensions do not match the vector index schema.
+Keep the 768-dimension index
+and silently truncate every 1,536-dimension query vector to 768 elements.
+Explicação
+Truncating vectors changes their semantic
+representation and does not preserve the embedding model's intended 1,536-dimensional
+search space.
+Base64-encode the
+1,536-dimensional vectors so they fit the existing 768-dimension vector schema.
+Explicação
+Encoding the same values as text or Base64 changes
+serialization, not the vector dimension expected by the search index.
+Explicação
+geral
+Treat an embedding-model
+dimension change as an index/schema migration. Build a compatible 1,536-dimensional
+vector index, repopulate it with embeddings from the new model, validate retrieval
+quality, and then switch traffic.
+Domínio
+Develop AI solutions by using Azure data management services
+Voltar para a visão geral do resultado
+Rolar até o topo
