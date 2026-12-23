@@ -1,0 +1,2319 @@
+============================================================
+Questão 1: Instalação de dependências Python via remote build no Azure Functions
+Domínio: Connect to and consume Azure services
+
+Enunciado:
+Um app Python Azure Functions roda no Linux Elastic Premium. O pipeline de CI cria um ZIP contendo o código-fonte da aplicação e `requirements.txt`, mas não inclui os pacotes de terceiros instalados.
+
+Você quer que o Azure instale as dependências Python no ambiente de build Linux da plataforma durante o deploy do ZIP. O app não usa `WEBSITE_RUN_FROM_PACKAGE`.
+
+Qual configuração você deve usar?
+
+Selecione UMA.
+
+Alternativas:
+  A. Definir apenas `PYTHON_ISOLATE_WORKER_DEPENDENCIES=1` antes do deploy do ZIP.
+  B. Definir `SCM_DO_BUILD_DURING_DEPLOYMENT=true` e `ENABLE_ORYX_BUILD=true` antes do deploy do ZIP. [CORRETA]
+  C. Adicionar os nomes dos pacotes Python à seção `extensionBundle` do `host.json`.
+  D. Definir `WEBSITE_RUN_FROM_PACKAGE=1` e deixar as configurações de remote build desabilitadas.
+
+Explicações:
+  A. Incorreta. `PYTHON_ISOLATE_WORKER_DEPENDENCIES` afeta a resolução de dependências do Python worker; ele não solicita um remote build do Oryx que instale pacotes a partir do `requirements.txt`.
+  B. Correta. Essas configurações solicitam um remote build Linux para que o Oryx instale as dependências declaradas no `requirements.txt` em um ambiente compatível com o runtime do Functions.
+  C. Incorreta. O extension bundle fornece extensões de binding do Functions; ele não substitui a instalação de pacotes Python a partir do `requirements.txt`.
+  D. Incorreta. Rodar diretamente do pacote enviado não instala, por si só, dependências ausentes no pacote.
+
+Glossário:
+  - Azure Functions: serviço serverless de computação do Azure.
+  - Linux Elastic Premium: plano de hospedagem do Functions com scaling elástico.
+  - remote build: build executado no ambiente do Azure durante o deploy.
+  - Oryx: sistema de build usado pelo App Service/Functions para instalar dependências.
+  - ZIP deployment: método de deploy que envia a aplicação como arquivo ZIP.
+  - requirements.txt: arquivo que declara dependências Python.
+
+Explicação Geral:
+  Para um Python Function App no Linux Elastic Premium que precisa que o Azure instale dependências durante o deploy, habilite o remote build com SCM_DO_BUILD_DURING_DEPLOYMENT=true e ENABLE_ORYX_BUILD=true.
+  Não combine esse cenário com WEBSITE_RUN_FROM_PACKAGE.
+
+No Mundo Real:
+  Um pipeline que envia apenas o código-fonte sem dependências instaladas precisa do remote build.
+  O Oryx instala os pacotes do requirements.txt no ambiente Linux compatível com o runtime.
+
+============================================================
+Questão 2: Montagem de volume Azure Files no Container Apps
+Domínio: Develop containerized solutions on Azure
+
+Enunciado:
+Um Container App usa um volume Azure Files chamado `models-volume`. O volume está declarado corretamente no nível do template do app, mas a aplicação ainda grava no filesystem local.
+
+Qual configuração no nível do container é necessária para expor esse volume em `/models`?
+
+Selecione UMA.
+
+Alternativas:
+  A. Definir a tag da imagem do container como `models-volume`.
+  B. Adicionar `models-volume` como nome de regra de escala KEDA.
+  C. Adicionar uma entrada `volumeMounts` com `volumeName: models-volume` e `mountPath: /models` ao container da aplicação. [CORRETA]
+  D. Definir a target port do ingress do Container Apps como `/models`.
+
+Explicações:
+  A. Incorreta. O nome da imagem não tem relação com a montagem de um volume declarado.
+  B. Incorreta. Nomes de regras de escala configuram triggers de autoscaling, não mounts de filesystem.
+  C. Correta. A declaração de volume no nível do app torna o storage disponível ao template, enquanto o volumeMount do container o mapeia para um caminho no filesystem.
+  D. Incorreta. Target ports de ingress são portas numéricas de rede, não caminhos de mount de volume.
+
+Glossário:
+  - Container Apps: serviço serverless gerenciado para containers.
+  - volumeMounts: configuração que mapeia um volume para um caminho no container.
+  - Azure Files: serviço de file shares gerenciado do Azure.
+  - KEDA: Kubernetes Event-driven Autoscaling.
+  - ingress: componente que expõe o app à rede.
+
+Explicação Geral:
+  Um volume do Container Apps precisa ser referenciado pelo container específico através de volumeMounts para ficar acessível no caminho de mount desejado.
+
+No Mundo Real:
+  Modelos de IA armazenados em Azure Files podem ser montados em /models para uso por múltiplas réplicas.
+  O volumeMount garante que o container acesse o compartilhamento de arquivos.
+
+============================================================
+Questão 3: Habilitação da extensão pgvector no PostgreSQL
+Domínio: Develop AI solutions by using Azure data management services
+
+Enunciado:
+Um novo servidor Azure Database for PostgreSQL tem o pgvector instalado no nível da plataforma, mas um banco de dados retorna `type "vector" does not exist` ao criar uma tabela com coluna vector.
+
+Qual ação no nível do banco de dados é necessária?
+
+Selecione UMA.
+
+Alternativas:
+  A. Criar um índice HNSW antes de criar a tabela.
+  B. Executar `CREATE TYPE vector AS TEXT;`.
+  C. Executar `CREATE EXTENSION vector;` no banco de dados alvo, usando uma conta com privilégios suficientes. [CORRETA]
+  D. Definir `shared_buffers` como 25% da RAM.
+
+Explicações:
+  A. Incorreta. Um índice não pode ser criado em uma coluna vector até que o tipo pgvector esteja disponível e a tabela exista.
+  B. Incorreta. Um tipo text definido pelo usuário não forneceria operadores de distância do pgvector nem suporte a índices ANN.
+  C. Correta. A extensão pgvector precisa ser habilitada no banco de dados antes que os tipos e operadores vector estejam disponíveis nele.
+  D. Incorreta. Tuning de memória pode afetar performance, mas não instala nem habilita a extensão vector em um banco de dados.
+
+Glossário:
+  - pgvector: extensão do PostgreSQL para armazenar e buscar vetores.
+  - CREATE EXTENSION: comando SQL que habilita uma extensão em um banco.
+  - vector: tipo de dados do pgvector para embeddings.
+  - HNSW: algoritmo de índice ANN.
+  - shared_buffers: parâmetro de memória do PostgreSQL.
+
+Explicação Geral:
+  Habilite a extensão pgvector em cada banco de dados que precisa dos tipos e operadores vector usando CREATE EXTENSION vector.
+
+No Mundo Real:
+  Uma aplicação que armazena embeddings precisa habilitar pgvector no banco antes de criar tabelas com colunas vector.
+  O comando CREATE EXTENSION vector é necessário uma vez por banco de dados.
+
+============================================================
+Questão 4: Versionamento de secret no Key Vault para rollback
+Domínio: Secure, monitor, troubleshoot Azure solutions
+
+Enunciado:
+Um serviço rotaciona o secret `PartnerToken` gravando um novo valor sob o mesmo nome de secret. A equipe quer que o Key Vault retenha o histórico de versões para que uma versão anterior ainda possa ser referenciada para rollback.
+
+Qual operação melhor corresponde a esse design?
+
+Selecione UMA.
+
+Alternativas:
+  A. Criar um novo recurso Key Vault para cada valor de token.
+  B. Chamar `set_secret("PartnerToken", new_value)` usando o nome de secret existente, criando uma nova versão. [CORRETA]
+  C. Sobrescrever o valor na memória da aplicação sem atualizar o Key Vault.
+  D. Armazenar o novo token como uma tag do Key Vault no secret antigo.
+
+Explicações:
+  A. Incorreta. Um vault separado por rotação é desnecessário e contraria o versionamento normal de secrets.
+  B. Correta. Definir um novo valor para um nome de secret existente cria uma nova versão do secret, preservando o histórico de versões de acordo com o comportamento e os controles de retenção do Key Vault.
+  C. Incorreta. Isso não rotaciona o secret gerenciado centralmente e não fornece histórico de versões no Key Vault.
+  D. Incorreta. Tags são metadados e não versões de valor de secret.
+
+Glossário:
+  - Key Vault: serviço do Azure para armazenar secrets, chaves e certificados.
+  - secret version: versão de um secret criada a cada novo valor.
+  - set_secret: operação do SDK que define um valor de secret.
+  - secret rotation: processo de troca periódica de secrets.
+  - rollback: retorno a uma versão anterior.
+
+Explicação Geral:
+  Rotacione um valor de secret sob o mesmo nome de secret do Key Vault para criar uma nova versão, preservando versões anteriores para rollback controlado.
+
+No Mundo Real:
+  Uma equipe pode referenciar uma versão anterior do secret se a nova versão causar problemas.
+  O histórico de versões do Key Vault permite rollback seguro.
+
+============================================================
+Questão 5: Publicação de imagem multi-arquitetura no ACR
+Domínio: Develop containerized solutions on Azure
+
+Enunciado:
+Um registry deve publicar uma tag `inference:2026.09` que clientes possam puxar de máquinas `linux/amd64` ou `linux/arm64`. O build produz uma imagem separada para cada arquitetura.
+
+Quais DUAS ações são necessárias para publicar uma imagem multi-arquitetura sob a tag única?
+
+Selecione DUAS.
+
+Alternativas:
+  A. Enviar os manifests de imagem específicos de cada arquitetura para o registry. [CORRETA]
+  B. Mesclar os dois Dockerfiles em um único arquivo de texto antes de enviar qualquer imagem.
+  C. Armazenar ambos os root filesystems em uma camada de container e selecionar a arquitetura com uma variável de ambiente em runtime.
+  D. Configurar dois registros DNS para o login server do ACR, um por arquitetura de CPU.
+  E. Criar e enviar uma manifest list ou OCI image index que referencie os manifests amd64 e arm64. [CORRETA]
+
+Explicações:
+  A. Correta. As imagens individuais de cada arquitetura precisam existir no registry para que o índice multi-arquitetura possa referenciar seus manifests.
+  B. Incorreta. Um único Dockerfile não é necessário; a publicação multi-arquitetura é representada por uma manifest list/index, não pela concatenação de arquivos de build.
+  C. Incorreta. Uma imagem multi-arquitetura usa manifests de plataforma separados; ela não combina root filesystems incompatíveis em uma camada.
+  D. Incorreta. A seleção de arquitetura é feita a partir da manifest list da imagem pelo cliente de container, não via DNS.
+  E. Correta. A manifest list ou image index mapeia a tag única para os manifests específicos de plataforma.
+
+Glossário:
+  - ACR: Azure Container Registry.
+  - manifest list: estrutura que agrupa manifests de múltiplas arquiteturas.
+  - OCI image index: equivalente OCI da manifest list.
+  - multi-architecture image: imagem que suporta múltiplas arquiteturas de CPU.
+  - linux/amd64: arquitetura x86_64.
+  - linux/arm64: arquitetura ARM 64-bit.
+
+Explicação Geral:
+  Publique os manifests específicos de plataforma e depois publique uma manifest list ou OCI image index que os referencie. O cliente de container seleciona a plataforma correspondente automaticamente.
+
+No Mundo Real:
+  Uma imagem que precisa rodar em servidores x86 e ARM pode ser publicada como multi-arquitetura.
+  O cliente Docker seleciona automaticamente o manifest correto para sua plataforma.
+
+============================================================
+Questão 6: Startup timeout de container Linux no App Service
+Domínio: Develop containerized solutions on Azure
+
+Enunciado:
+Um container customizado Linux no App Service precisa de cerca de 7 minutos para carregar um modelo grande antes de poder responder a requisições HTTP. O container está saudável após a inicialização, mas o App Service desiste durante o startup no timeout padrão e o reinicia repetidamente.
+
+Qual app setting aborda diretamente esse requisito de tempo de startup?
+
+Selecione UMA.
+
+Alternativas:
+  A. Definir `WEBSITES_PORT` como 420 segundos.
+  B. Aumentar o timeout de requisição HTTP apenas na aplicação cliente.
+  C. Definir `SCM_DO_BUILD_DURING_DEPLOYMENT` como `420`.
+  D. Aumentar `WEBSITES_CONTAINER_START_TIME_LIMIT` para um valor que cubra o período de inicialização esperado. [CORRETA]
+
+Explicações:
+  A. Incorreta. WEBSITES_PORT especifica uma porta de escuta em cenários clássicos de container customizado, não uma duração de startup.
+  B. Incorreta. A plataforma está encerrando a tentativa de startup antes de servir tráfego do usuário; alterar um timeout de cliente não muda o limite de startup do App Service.
+  C. Incorreta. Essa setting está relacionada ao comportamento de build do deployment e não é o timeout de startup do container em runtime.
+  D. Correta. Essa setting controla quanto tempo o App Service espera o container Linux ficar pronto durante o startup.
+
+Glossário:
+  - App Service: serviço PaaS do Azure para hospedar aplicações web.
+  - WEBSITES_CONTAINER_START_TIME_LIMIT: setting que define o tempo máximo de startup de container Linux.
+  - WEBSITES_PORT: setting que define a porta de escuta do container.
+  - startup timeout: tempo máximo de espera pela inicialização.
+  - custom container: container fornecido pelo usuário.
+
+Explicação Geral:
+  Aumente WEBSITES_CONTAINER_START_TIME_LIMIT quando um container Linux do App Service legitimamente precisa de mais tempo que a janela padrão de startup para ficar pronto.
+
+No Mundo Real:
+  Um container que carrega um modelo de IA grande na inicialização pode precisar de mais de 7 minutos.
+  Aumentar o start time limit evita restarts prematuros.
+
+============================================================
+Questão 7: Parâmetro EF_CONSTRUCTION do índice HNSW no Redis
+Domínio: Develop AI solutions by using Azure data management services
+
+Enunciado:
+Uma equipe está criando um novo índice vetorial HNSW no Redis. Benchmarks mostram que o grafo construído com as configurações atuais tem recall menor que o necessário. A equipe pode aceitar um build de índice mais lento e caro e não quer alterar o `EF_RUNTIME` de query-time.
+
+Qual parâmetro de construção do índice deve ser aumentado?
+
+Selecione UMA.
+
+Alternativas:
+  A. Aumentar o TTL de chave usado para documentos indexados.
+  B. Diminuir o `DIM` do campo vector enquanto continua armazenando os mesmos embeddings.
+  C. Aumentar `EF_CONSTRUCTION`. [CORRETA]
+  D. Diminuir `M` para zero para que o grafo não armazene links de vizinhos.
+
+Explicações:
+  A. Incorreta. Expiração controla o tempo de vida dos dados e não melhora a qualidade de construção do grafo HNSW.
+  B. Incorreta. As dimensões configuradas devem corresponder aos vetores armazenados/consultados; alterar DIM não é um mecanismo de tuning de qualidade do grafo.
+  C. Correta. Um EF_CONSTRUCTION maior considera mais vizinhos candidatos ao construir o grafo HNSW, o que pode melhorar a qualidade/recall do índice ao custo de mais trabalho de indexação.
+  D. Incorreta. HNSW depende de conexões do grafo; removê-las não melhoraria a qualidade do índice.
+
+Glossário:
+  - RediSearch: módulo do Redis que fornece busca vetorial.
+  - HNSW: Hierarchical Navigable Small World, algoritmo de índice ANN.
+  - EF_CONSTRUCTION: parâmetro de construção do índice HNSW.
+  - EF_RUNTIME: parâmetro de busca em query-time do HNSW.
+  - recall: proporção de vizinhos verdadeiros recuperados.
+  - M: número máximo de conexões por nó no grafo HNSW.
+
+Explicação Geral:
+  `EF_CONSTRUCTION` é um parâmetro de construção do índice HNSW. Aumentá-lo pode melhorar a qualidade do grafo e o recall, com maior tempo de build e custo de recursos; `EF_RUNTIME` é o trade-off separado de query-time.
+
+No Mundo Real:
+  Uma equipe que precisa de maior recall em busca vetorial pode aumentar EF_CONSTRUCTION.
+  O custo é um build de índice mais longo.
+
+============================================================
+Questão 8: Idempotência e ordenação em consumer do Event Grid
+Domínio: Connect to and consume Azure services
+
+Enunciado:
+Um consumer do Event Grid atualiza uma projeção em um banco de dados. Durante testes de failover, eventos podem chegar mais de uma vez e fora de ordem. O negócio exige uma projeção final correta.
+
+Qual design de consumer é mais defensável?
+
+Selecione UMA.
+
+Alternativas:
+  A. Usar o event ID como timestamp e ordenar lexicograficamente.
+  B. Desabilitar retries para que duplicatas não ocorram.
+  C. Assumir que o Event Grid preserva a ordem global dos eventos e processa cada entrega exactly-once.
+  D. Tornar o tratamento de eventos idempotente e usar informações de versão/sequência no nível da aplicação onde a ordenação importa. [CORRETA]
+
+Explicações:
+  A. Incorreta. Um identificador de evento não é automaticamente uma sequência de ordenação de negócio.
+  B. Incorreta. Desabilitar retries sacrifica confiabilidade e ainda não estabelece uma garantia de ordenação.
+  C. Incorreta. Confiar em entrega global ordenada e exactly-once cria risco de correção durante retries e entrega distribuída.
+  D. Correta. A entrega do Event Grid não deve ser tratada como um stream exactly-once ordenado; o consumer deve tolerar duplicatas e lidar explicitamente com requisitos de ordenação.
+
+Glossário:
+  - Event Grid: serviço de roteamento de eventos do Azure.
+  - idempotência: propriedade de uma operação que pode ser executada múltiplas vezes sem efeitos colaterais adicionais.
+  - exactly-once: garantia de que uma operação é executada exatamente uma vez.
+  - failover: mudança para um sistema de backup.
+  - projeção: visão derivada dos dados.
+
+Explicação Geral:
+  Construa consumers do Event Grid para tolerar entrega duplicada e inclua informações de sequência/versão de negócio quando o estado final depende da ordem dos eventos.
+
+No Mundo Real:
+  Uma projeção de banco de dados pode receber o mesmo evento duas vezes durante failover.
+  A idempotência garante que a projeção permaneça correta.
+
+============================================================
+Questão 9: Node affinity e tolerations para pods GPU no AKS
+Domínio: Develop containerized solutions on Azure
+
+Enunciado:
+Um node pool do AKS está rotulado `workload=gpu` e com taint `sku=gpu:NoSchedule`. Apenas o Deployment de embedding deve rodar nesses nodes, e seus Pods devem poder agendar apesar do taint.
+
+Quais DUAS configurações de Pod-spec são necessárias?
+
+Selecione DUAS.
+
+Alternativas:
+  A. Definir `imagePullPolicy: Never`.
+  B. Adicionar um node selector ou node affinity correspondendo a `workload=gpu`. [CORRETA]
+  C. Definir `restartPolicy: Never` no Deployment.
+  D. Adicionar uma toleration correspondendo ao taint `sku=gpu:NoSchedule`. [CORRETA]
+  E. Adicionar um Service selector correspondendo a `sku=gpu`.
+
+Explicações:
+  A. Incorreta. Image pull policy não afeta taints, tolerations ou posicionamento de nodes do Kubernetes.
+  B. Correta. Um selector ou required node affinity restringe os Pods aos nodes rotulados como GPU.
+  C. Incorreta. Pods de Deployment usam o comportamento de restart apropriado para workloads de longa duração; restart policy não resolve seleção de node nem admissão de taint.
+  D. Correta. A toleration permite que esses Pods sejam agendados em nodes que carregam o taint NoSchedule.
+  E. Incorreta. Um Service selector controla quais Pods recebem tráfego do Service; ele não seleciona nodes para agendamento.
+
+Glossário:
+  - AKS: Azure Kubernetes Service.
+  - taint: marcação de node que impede agendamento de Pods sem toleration.
+  - toleration: configuração de Pod que permite agendar em nodes com taint.
+  - node affinity: regra que restringe Pods a nodes com determinados labels.
+  - NoSchedule: efeito de taint que impede agendamento.
+
+Explicação Geral:
+  Use seleção de node para direcionar ao pool desejado e uma toleration correspondente para permitir agendamento nos nodes com taint.
+
+No Mundo Real:
+  Pods que usam GPU devem ser agendados apenas em nodes GPU.
+  A toleration permite que os Pods corretos ignorem o taint do pool GPU.
+
+============================================================
+Questão 10: Representação halfvec para embeddings de 3072 dimensões
+Domínio: Develop AI solutions by using Azure data management services
+
+Enunciado:
+Uma tabela PostgreSQL deve armazenar embeddings de 3.072 dimensões e suportar um índice HNSW direto. A equipe pode aceitar armazenamento de meia precisão e um trade-off modesto de acurácia para reduzir o working set. A versão instalada do pgvector suporta `halfvec`.
+
+Qual representação melhor atende ao requisito?
+
+Selecione UMA.
+
+Alternativas:
+  A. Armazenar os embeddings como `halfvec(3072)` e construir o índice HNSW com a operator class halfvec correspondente. [CORRETA]
+  B. Armazenar os embeddings como `vector(3072)` e assumir que o limite de dimensão do HNSW direto para vector não se aplica.
+  C. Dividir cada embedding em duas linhas não relacionadas e ordenar apenas pela primeira metade.
+  D. Armazenar os embeddings como `text` e usar um índice B-tree.
+
+Explicações:
+  A. Correta. halfvec suporta dimensões indexadas mais altas que o tipo vector e reduz o working set usando meia precisão.
+  B. Incorreta. A indexação HNSW direta do tipo vector tem um limite de dimensão menor que 3.072.
+  C. Incorreta. Ranquear apenas parte do embedding altera o problema de similaridade e não preserva a busca de 3.072 dimensões pretendida.
+  D. Incorreta. Armazenamento em texto e uma B-tree não fornecem semântica de busca nearest-neighbor do pgvector.
+
+Glossário:
+  - halfvec: tipo pgvector de meia precisão.
+  - HNSW: algoritmo de índice ANN.
+  - operator class: classe que define operadores suportados por um índice.
+  - working set: conjunto de dados ativamente usados.
+  - recall: proporção de vizinhos verdadeiros recuperados.
+
+Explicação Geral:
+  Onde a versão instalada do pgvector suporta, `halfvec` pode fornecer um working set menor e suportar indexação HNSW para um embedding de 3.072 dimensões com um trade-off de precisão.
+
+No Mundo Real:
+  Embeddings de alta dimensionalidade podem usar halfvec para reduzir uso de memória.
+  O índice HNSW em halfvec permite busca eficiente.
+
+============================================================
+Questão 11: Remoção de chave grande com UNLINK no Redis
+Domínio: Develop AI solutions by using Azure data management services
+
+Enunciado:
+Um cache Redis contém um valor de artefato gerado de 500 MB. Quando o artefato é invalidado, deletá-lo sincronamente causa latência perceptível na requisição que realiza a exclusão. A aplicação não precisa que a memória seja recuperada antes do comando de delete retornar.
+
+Qual comando Redis é o melhor encaixe?
+
+Selecione UMA.
+
+Alternativas:
+  A. Usar `PERSIST` antes de deletar a chave.
+  B. Usar `UNLINK` para que a remoção da chave seja destacada e a memória possa ser recuperada assincronamente. [CORRETA]
+  C. Usar `SCAN` até a chave expirar naturalmente.
+  D. Usar `GETDEL` para que o valor inteiro de 500 MB seja retornado à aplicação antes da exclusão.
+
+Explicações:
+  A. Incorreta. PERSIST remove a expiração e manteria a chave indefinidamente em vez de reduzir a latência de exclusão.
+  B. Correta. UNLINK remove a chave do keyspace e realiza a recuperação de memória potencialmente cara de forma assíncrona.
+  C. Incorreta. SCAN descobre chaves mas não invalida esta chave conhecida e esperar pela expiração viola o requisito de invalidação explícita.
+  D. Incorreta. Retornar um valor grande adiciona trabalho de transferência e alocação desnecessário para pura invalidação.
+
+Glossário:
+  - Redis: banco de dados em memória usado como cache.
+  - UNLINK: comando Redis que remove chave de forma assíncrona.
+  - PERSIST: comando que remove a expiração de uma chave.
+  - GETDEL: comando que retorna e deleta uma chave.
+  - SCAN: comando que itera sobre chaves.
+
+Explicação Geral:
+  Use `UNLINK` para chaves muito grandes quando a exclusão deve retornar rapidamente e a recuperação assíncrona de memória é aceitável.
+
+No Mundo Real:
+  Artefatos gerados grandes em cache podem ser invalidados sem bloquear a requisição.
+  UNLINK libera a memória em background.
+
+============================================================
+Questão 12: I/O assíncrono em Python Function HTTP
+Domínio: Connect to and consume Azure services
+
+Enunciado:
+Uma Python Function disparada por HTTP passa a maior parte do tempo aguardando várias chamadas HTTP independentes. O código atual usa a biblioteca síncrona `requests` dentro da função, limitando a concorrência útil dentro do Python worker.
+
+Qual mudança de implementação é mais apropriada?
+
+Selecione UMA.
+
+Alternativas:
+  A. Aumentar `EF_RUNTIME` do HNSW.
+  B. Envolver chamadas `requests.get()` síncronas em um `async def` sem alterar o cliente HTTP.
+  C. Definir o modo de recebimento do Service Bus como ReceiveAndDelete.
+  D. Implementar a Function como `async def` e usar um cliente HTTP assíncrono não bloqueante para o I/O aguardado. [CORRETA]
+
+Explicações:
+  A. Incorreta. Tuning de busca vetorial não tem relação com concorrência de I/O em Python Functions.
+  B. Incorreta. Chamadas bloqueantes ainda bloqueiam o event loop mesmo se a função ao redor for declarada async.
+  C. Incorreta. A função é disparada por HTTP, então o modo de settlement do Service Bus não aborda seu gargalo de cliente HTTP.
+  D. Correta. Para trabalho I/O-bound, código async pode permitir que o Python worker progrida em outro trabalho enquanto aguarda operações de rede, desde que as bibliotecas usadas sejam realmente assíncronas.
+
+Glossário:
+  - async def: sintaxe Python para funções assíncronas.
+  - event loop: loop de eventos do asyncio.
+  - I/O-bound: workload limitado por operações de entrada/saída.
+  - requests: biblioteca HTTP síncrona do Python.
+  - aiohttp/httpx: bibliotecas HTTP assíncronas do Python.
+
+Explicação Geral:
+  Use I/O verdadeiramente assíncrono para uma Python Function I/O-bound; declarar async sozinho é insuficiente se as operações do cliente subjacente ainda bloqueiam.
+
+No Mundo Real:
+  Uma função que faz várias chamadas HTTP pode se beneficiar de async para melhorar throughput.
+  O cliente HTTP deve ser assíncrono para não bloquear o event loop.
+
+============================================================
+Questão 13: Leitura de route params no Python v2 Functions
+Domínio: Connect to and consume Azure services
+
+Enunciado:
+Uma API Python v2 do Azure Functions expõe `GET /api/models/{model_id}` usando:
+
+`@app.route(route="models/{model_id}", methods=["GET"])`
+
+A função deve ler `model_id` do path da URL, não da query string nem do corpo da requisição.
+
+Qual implementação está correta?
+
+Selecione UMA.
+
+Alternativas:
+  A. Ler `model_id = req.params.get("model_id")`.
+  B. Adicionar `model_id` como segundo argumento obrigatório da função ao lado de `req` e deixar o runtime preenchê-lo automaticamente.
+  C. Ler `model_id = req.route_params.get("model_id")` do objeto `HttpRequest`. [CORRETA]
+  D. Ler `model_id = req.get_json()["model_id"]`.
+
+Explicações:
+  A. Incorreta. `req.params` contém parâmetros de query string, não valores capturados do path da rota.
+  B. Incorreta. No modelo Python v2, parâmetros de rota devem ser lidos de `req.route_params` em vez de adicionados como argumentos extras da função.
+  C. Correta. No modelo de programação Python v2, valores capturados por um template de rota HTTP ficam disponíveis através de `HttpRequest.route_params`.
+  D. Incorreta. O corpo da requisição é independente do segmento de rota `{model_id}` e uma requisição GET não precisa carregar esse valor em JSON.
+
+Glossário:
+  - Python v2: modelo de programação de Functions baseado em decorators.
+  - route_params: dicionário com parâmetros extraídos da rota.
+  - HttpRequest: objeto que representa uma requisição HTTP.
+  - query string: parâmetros após ? na URL.
+  - route template: template que define segmentos variáveis da rota.
+
+Explicação Geral:
+  Defina o placeholder da rota no decorator e leia seu valor capturado de `req.route_params` na Python v2 Function.
+
+No Mundo Real:
+  Uma API REST que expõe recursos por ID usa route params para capturar o identificador.
+  O acesso correto é via req.route_params no modelo v2.
+
+============================================================
+Questão 14: Spans aninhados com start_as_current_span
+Domínio: Secure, monitor, troubleshoot Azure solutions
+
+Enunciado:
+Uma operação Python OpenTelemetry cria um span pai para uma requisição e depois realiza uma chamada de embedding aninhada. O desenvolvedor quer que o span de embedding se torne filho do span de requisição automaticamente e quer que ambos os spans terminem quando seus blocos `with` saírem.
+
+Qual padrão é mais apropriado?
+
+Selecione UMA.
+
+Alternativas:
+  A. Usar blocos `with tracer.start_as_current_span(...)` aninhados:
+
+`with tracer.start_as_current_span("request"):`
+` with tracer.start_as_current_span("embed"):`
+` ...` [CORRETA]
+  B. Criar ambos os spans com `tracer.start_span()` e nunca anexar nenhum span ao contexto atual.
+  C. Reutilizar o mesmo span ID para a requisição e a operação de embedding.
+  D. Criar o span de embedding em um segundo `TracerProvider` para que ele não veja o contexto da requisição.
+
+Explicações:
+  A. Correta. `start_as_current_span` torna o pai current dentro de seu bloco; o span aninhado portanto o usa como pai, e os context managers encerram/restauram spans automaticamente.
+  B. Incorreta. `start_span()` pode criar spans sem torná-los current, então o aninhamento automático através do contexto atual não é estabelecido por esse padrão.
+  C. Incorreta. Spans pai e filho requerem span IDs distintos; reutilizar um ID quebra a semântica de trace.
+  D. Incorreta. Um provider/contexto não relacionado não cria o relacionamento automático pai-filho desejado.
+
+Glossário:
+  - OpenTelemetry: padrão aberto para observabilidade.
+  - span: unidade de trabalho em um trace.
+  - start_as_current_span: context manager que torna o span current.
+  - TracerProvider: provedor de tracer do OpenTelemetry.
+  - parent-child: relacionamento entre spans.
+
+Explicação Geral:
+  Use `start_as_current_span` quando trabalho aninhado comum deve herdar o span atual como seu pai. Blocos aninhados de context manager estabelecem o relacionamento pai-filho e fecham spans à medida que cada bloco sai.
+
+No Mundo Real:
+  Uma requisição que chama um serviço de embedding pode ter spans aninhados.
+  O span de embedding aparece como filho do span de requisição no trace.
+
+============================================================
+Questão 15: Span kinds de messaging no OpenTelemetry
+Domínio: Secure, monitor, troubleshoot Azure solutions
+
+Enunciado:
+Um wrapper customizado de messaging OpenTelemetry cria um span ao publicar uma mensagem do Service Bus e outro span quando um worker a consome. A equipe quer que os span kinds reflitam semântica de messaging em vez de trabalho local comum.
+
+Qual pareamento é mais apropriado?
+
+Selecione UMA.
+
+Alternativas:
+  A. Usar `SpanKind.PRODUCER` para a operação de envio e `SpanKind.CONSUMER` para a operação de recebimento/processamento. [CORRETA]
+  B. Usar `SpanKind.SERVER` para a operação de envio e `SpanKind.CLIENT` para o consumer.
+  C. Usar `SpanKind.INTERNAL` para ambos porque mensagens cruzam uma rede.
+  D. Não usar span kind e codificar `producer` no trace ID.
+
+Explicações:
+  A. Correta. Producer e Consumer são os span kinds do OpenTelemetry destinados a descrever os dois lados de operações de messaging.
+  B. Incorreta. Client/Server são primariamente semânticas de RPC request/response e invertem os papéis de messaging pretendidos aqui.
+  C. Incorreta. INTERNAL descreve trabalho dentro de um processo; usar kinds específicos de messaging torna a semântica da operação mais clara.
+  D. Incorreta. Trace IDs identificam traces e não devem codificar papéis de operação.
+
+Glossário:
+  - SpanKind: enumeração que define o tipo de span no OpenTelemetry.
+  - PRODUCER: span kind para operações de envio de mensagem.
+  - CONSUMER: span kind para operações de recebimento de mensagem.
+  - Service Bus: serviço de mensageria do Azure.
+  - messaging semantics: semântica de operações de mensageria.
+
+Explicação Geral:
+  Use span kinds semânticos de messaging: PRODUCER ao publicar e CONSUMER ao receber/processar uma mensagem.
+
+No Mundo Real:
+  Um trace distribuído de messaging mostra claramente quem produziu e quem consumiu a mensagem.
+  Os span kinds corretos melhoram a análise de traces.
+
+============================================================
+Questão 16: Representação binária de vetores FLOAT32 no RediSearch
+Domínio: Develop AI solutions by using Azure data management services
+
+Enunciado:
+Um índice Redis Search é definido `ON HASH` com um campo vector `embedding` do tipo `FLOAT32` e `DIM 384`. Uma aplicação Python usa NumPy e redis-py.
+
+Quais DUAS representações são apropriadas ao armazenar um vetor no hash e fornecer um parâmetro de query vector?
+
+Selecione DUAS.
+
+Alternativas:
+  A. Base64-encodar os bytes FLOAT32 e enviar o texto base64 diretamente como parâmetro vector sem decodificá-lo.
+  B. Serializar o vetor como string UTF-8 separada por vírgulas, como `"0.1,0.2,..."`.
+  C. Armazenar o vetor como uma lista Python de 384 floats diretamente no campo HASH.
+  D. Fornecer o embedding de query como a mesma representação de bytes FLOAT32 no valor `PARAMS` usado pela query vector. [CORRETA]
+  E. Converter o vetor NumPy para `np.float32` e passar `vector.tobytes()` para o campo hash. [CORRETA]
+
+Explicações:
+  A. Incorreta. Texto base64 altera a representação de bytes e não é interpretado como o vetor FLOAT32 configurado a menos que a aplicação o decodifique primeiro.
+  B. Incorreta. Uma representação em texto não corresponde ao layout binário FLOAT32 esperado pelo campo vector do HASH.
+  C. Incorreta. Representações list/array são apropriadas para armazenamento JSON de vetores, não para um campo vector de HASH que espera o vetor binário codificado.
+  D. Correta. O parâmetro de query para uma busca vector FLOAT32 baseada em HASH deve usar a representação binária correspondente e a dimensionalidade.
+  E. Correta. Para campos vector de HASH do Redis, o vetor é armazenado como sua representação binária correspondente ao tipo de elemento configurado.
+
+Glossário:
+  - RediSearch: módulo do Redis para busca vetorial.
+  - FLOAT32: tipo de ponto flutuante de 32 bits.
+  - tobytes(): método NumPy que converte array para bytes.
+  - HASH: tipo de dados Redis que mapeia campos para valores.
+  - PARAMS: parâmetros de query do RediSearch.
+
+Explicação Geral:
+  Para campos vector do Redis Search armazenados em HASHes, codifique tanto os vetores armazenados quanto os de query como dados binários correspondentes ao tipo de vetor declarado e às dimensões, como NumPy FLOAT32 `.tobytes()`.
+
+No Mundo Real:
+  Uma aplicação Python que indexa embeddings no Redis deve usar a representação binária correta.
+  Isso garante compatibilidade com o índice RediSearch.
+
+============================================================
+Questão 17: Restrição de delete em imagem do ACR
+Domínio: Develop containerized solutions on Azure
+
+Enunciado:
+Uma imagem de produção `api:2026.09` no Azure Container Registry deve permanecer pullable e sua tag pode ser atualizada se um rebuild de emergência for aprovado. No entanto, operadores não devem poder deletar essa imagem acidentalmente.
+
+Qual configuração de atributo de repositório melhor corresponde ao requisito?
+
+Selecione UMA.
+
+Alternativas:
+  A. Definir `--read-enabled false --write-enabled true` para a imagem.
+  B. Definir `--list-enabled false --delete-enabled true` para a imagem.
+  C. Definir `--write-enabled false --delete-enabled true` para a imagem.
+  D. Definir `--delete-enabled false --write-enabled true` para a imagem. [CORRETA]
+
+Explicações:
+  A. Incorreta. Desabilitar leituras impediria clientes de puxar a imagem de produção, violando o requisito.
+  B. Incorreta. Ocultar a imagem de operações de listagem não a protege de exclusão.
+  C. Incorreta. Definir `writeEnabled=false` bloqueia atualizações de imagem e também impede exclusão. Portanto, falha no requisito de permitir uma atualização de emergência aprovada.
+  D. Correta. Isso mantém a imagem gravável/atualizável enquanto previne exclusão através dos atributos de repositório do ACR.
+
+Glossário:
+  - ACR: Azure Container Registry.
+  - repository attributes: configurações de proteção de imagem no ACR.
+  - delete-enabled: atributo que permite ou bloqueia exclusão.
+  - write-enabled: atributo que permite ou bloqueia atualização.
+  - pullable: capacidade de ser baixada por clientes.
+
+Explicação Geral:
+  Use atributos de repositório/imagem do ACR para separar proteção contra exclusão do comportamento de atualização. `deleteEnabled=false` previne exclusão enquanto `writeEnabled=true` ainda permite atualizações aprovadas.
+
+No Mundo Real:
+  Imagens de produção podem ser protegidas contra exclusão acidental mantendo a capacidade de atualização.
+  Os atributos do ACR garantem essa proteção.
+
+============================================================
+Questão 18: Batching de saída em subscription do Event Grid
+Domínio: Connect to and consume Azure services
+
+Enunciado:
+Uma subscription do Event Grid de alto throughput entrega para um webhook HTTPS. O endpoint é mais eficiente quando recebe arrays de eventos em vez de uma requisição HTTP por evento. O comportamento do publisher não deve mudar.
+
+Qual recurso do Event Grid deve ser configurado?
+
+Selecione UMA.
+
+Alternativas:
+  A. Habilitar output batching na subscription de evento para o destino webhook. [CORRETA]
+  B. Substituir o webhook por um CNAME DNS que contenha `batch`.
+  C. Aumentar o batch size do ACR Task.
+  D. Habilitar sessions do Service Bus no tópico do Event Grid.
+
+Explicações:
+  A. Correta. O Event Grid pode agrupar eventos para entrega via webhook no nível da subscription, reduzindo overhead de requisições HTTP sem exigir que o publisher envie de forma diferente.
+  B. Incorreta. Nomenclatura DNS não altera o comportamento de batching de entrega do Event Grid.
+  C. Incorreta. Batching de build de container não tem relação com entrega do Event Grid.
+  D. Incorreta. Sessions do Service Bus não são um mecanismo de batching de webhook do Event Grid.
+
+Glossário:
+  - Event Grid: serviço de roteamento de eventos do Azure.
+  - output batching: agrupamento de eventos para entrega.
+  - webhook: endpoint HTTP que recebe eventos.
+  - subscription: entidade que recebe eventos de um tópico.
+  - publisher: componente que envia eventos.
+
+Explicação Geral:
+  Configure output batching do Event Grid na subscription de evento webhook quando a eficiência HTTP do subscriber se beneficia de receber múltiplos eventos por entrega.
+
+No Mundo Real:
+  Um webhook que processa eventos em lote reduz overhead de rede.
+  O output batching do Event Grid agrupa eventos automaticamente.
+
+============================================================
+Questão 19: Preservação de TTL com SET KEEPTTL no Redis
+Domínio: Develop AI solutions by using Azure data management services
+
+Enunciado:
+Um valor em cache Redis ainda tem 12 minutos restantes de TTL. A aplicação recalculou o payload e deve substituir o valor preservando exatamente o deadline de expiração existente da chave; não deve remover nem resetar o TTL.
+
+Qual padrão de comando Redis melhor corresponde ao requisito?
+
+Selecione UMA.
+
+Alternativas:
+  A. Usar `SET cache:item new_value KEEPTTL`. [CORRETA]
+  B. Usar `SET cache:item new_value` simples.
+  C. Executar `PERSIST cache:item` e depois `SET cache:item new_value`.
+  D. Usar `SET cache:item new_value EX 900`.
+
+Explicações:
+  A. Correta. A opção KEEPTTL substitui o valor preservando o time to live existente da chave.
+  B. Incorreta. Um SET normal substitui o valor e descarta o TTL existente a menos que uma opção de preservação de expiração seja usada.
+  C. Incorreta. PERSIST remove a expiração, o que viola o requisito de reter o TTL existente.
+  D. Incorreta. EX estabelece uma nova expiração de 15 minutos e portanto reseta o deadline existente em vez de preservá-lo exatamente.
+
+Glossário:
+  - TTL: Time To Live, tempo de vida de uma chave.
+  - KEEPTTL: opção do SET que preserva o TTL existente.
+  - PERSIST: comando que remove a expiração.
+  - EX: opção do SET que define expiração em segundos.
+  - deadline: momento exato de expiração.
+
+Explicação Geral:
+  Use SET com KEEPTTL quando atualizar um valor em cache não deve alterar o deadline de expiração existente da chave.
+
+No Mundo Real:
+  Uma aplicação que atualiza o valor de um cache sem resetar o TTL usa KEEPTTL.
+  Isso preserva a política de expiração original.
+
+============================================================
+Questão 20: Computed property indexada no Cosmos DB
+Domínio: Develop AI solutions by using Azure data management services
+
+Enunciado:
+Uma query do Cosmos DB filtra repetidamente com `UPPER(c.sku) = @sku`. As métricas de query mostram um scan custoso porque o resultado da função não está sendo servido eficientemente pelo índice escalar existente. A aplicação pode alterar o schema do container e a configuração de indexação.
+
+Qual design melhor melhora esse padrão de acesso sem exigir que os callers escaneiem todos os itens?
+
+Selecione UMA.
+
+Alternativas:
+  A. Aumentar o tamanho do session consistency token.
+  B. Habilitar o modo all-versions-and-deletes do change feed.
+  C. Criar uma computed property indexada que armazene a expressão normalizada e consultar essa propriedade. [CORRETA]
+  D. Mover o vetor de embedding para um cache Redis.
+
+Explicações:
+  A. Incorreta. Session tokens relacionam-se a consistência e não otimizam um predicado baseado em expressão.
+  B. Incorreta. Change feed captura mutações e não torna uma expressão escalar em um filtro indexável.
+  C. Correta. Computed properties podem materializar uma expressão para indexação, permitindo que uma query vise o valor normalizado em vez de calculá-lo em todos os itens em query-time.
+  D. Incorreta. Um cache vetorial não aborda o filtro escalar do Cosmos DB e adicionaria outra preocupação de gerenciamento de dados.
+
+Glossário:
+  - Cosmos DB: banco de dados NoSQL distribuído do Azure.
+  - computed property: propriedade calculada e indexada no Cosmos DB.
+  - indexação: processo de criar índices para acelerar consultas.
+  - scan: varredura completa de itens.
+  - UPPER(): função SQL que converte para maiúsculas.
+
+Explicação Geral:
+  Quando uma expressão repetida impede o uso eficiente do índice, uma computed property indexada pode persistir a expressão normalizada e tornar a query index-friendly.
+
+No Mundo Real:
+  Uma query que usa UPPER(sku) pode se beneficiar de uma computed property que armazena o valor em maiúsculas.
+  O índice na computed property acelera a consulta.
+
+============================================================
+Questão 21: Série temporal regular com make-series no KQL
+Domínio: Secure, monitor, troubleshoot Azure solutions
+
+Enunciado:
+Operations precisa de uma série temporal regular de contagem de requisições a cada 5 minutos nas últimas duas horas, incluindo bins com zero requisições para que a lógica downstream de anomalias receba pontos igualmente espaçados.
+
+Qual operador KQL é projetado para criar essa série regular diretamente?
+
+Selecione UMA.
+
+Alternativas:
+  A. Usar `distinct TimeGenerated`.
+  B. Usar `mv-expand TimeGenerated`.
+  C. Usar `top 5 by TimeGenerated`.
+  D. Usar `make-series` com um step de 5 minutos e um valor default para bins vazios. [CORRETA]
+
+Explicações:
+  A. Incorreta. distinct mantém timestamps observados e não gera intervalos ausentes.
+  B. Incorreta. mv-expand desaninha arrays dinâmicos; ele não constrói uma série temporal a partir de linhas de evento.
+  C. Incorreta. top seleciona linhas por ordem de classificação e não cria bins de tempo regulares.
+  D. Correta. make-series constrói uma série temporal dinâmica regularmente espaçada e pode representar intervalos vazios com um valor default.
+
+Glossário:
+  - KQL: Kusto Query Language.
+  - make-series: operador KQL que cria séries temporais regulares.
+  - bin: intervalo de tempo para agrupamento.
+  - step: intervalo entre pontos da série.
+  - série temporal: sequência de valores ao longo do tempo.
+
+Explicação Geral:
+  Use `make-series` quando a análise downstream precisa de uma série temporal uniformemente espaçada incluindo intervalos vazios, em vez de apenas bins que têm linhas de origem.
+
+No Mundo Real:
+  Uma série temporal regular permite detecção de anomalias com pontos igualmente espaçados.
+  make-series preenche bins vazios com um valor default.
+
+============================================================
+Questão 22: Armazenamento persistente compartilhado no Container Apps
+Domínio: Develop containerized solutions on Azure
+
+Enunciado:
+Um Azure Container App grava artefatos de modelo gerados em `/models`. Os arquivos devem sobreviver à substituição de réplicas e ser visíveis para outras réplicas do mesmo app. Storage efêmero local não é aceitável.
+
+Qual design de storage melhor satisfaz o requisito?
+
+Selecione UMA.
+
+Alternativas:
+  A. Gravar os arquivos na camada gravável do container e definir `minReplicas` como 2.
+  B. Armazenar os arquivos em `/tmp` e habilitar sticky sessions.
+  C. Vincular um compartilhamento Azure Files ao ambiente do Container Apps e montá-lo no app com uma entrada `volumes` e uma entrada `volumeMounts` correspondente. [CORRETA]
+  D. Usar um volume `emptyDir` sem limite de tamanho.
+
+Explicações:
+  A. Incorreta. A camada gravável do container é efêmera e não é compartilhada entre réplicas.
+  B. Incorreta. Sticky sessions afetam roteamento de requisições e não tornam o storage local do container durável ou compartilhado.
+  C. Correta. Azure Files fornece storage compartilhado persistente; o link de storage do ambiente mais o volume do app e o mount do container o expõem no caminho desejado.
+  D. Incorreta. Um volume emptyDir-style é vinculado ao ciclo de vida da réplica e não fornece storage compartilhado durável entre réplicas de substituição.
+
+Glossário:
+  - Container Apps: serviço serverless de containers do Azure.
+  - Azure Files: serviço de file shares do Azure.
+  - volumeMounts: configuração que mapeia volume para caminho no container.
+  - emptyDir: volume efêmero do Kubernetes.
+  - sticky sessions: afinidade de requisições a réplicas.
+
+Explicação Geral:
+  Para arquivos compartilhados persistentes no Container Apps, configure um storage link do Azure Files e monte o volume correspondente no container.
+
+No Mundo Real:
+  Modelos gerados por um Container App podem ser compartilhados entre réplicas via Azure Files.
+  Isso garante persistência e visibilidade entre réplicas.
+
+============================================================
+Questão 23: Paralelismo de query com max_parallel_workers_per_gather
+Domínio: Develop AI solutions by using Azure data management services
+
+Enunciado:
+Um job de relatório executa intencionalmente busca exata nearest-neighbor com pgvector sem índice ANN. A query é CPU-intensive e o PostgreSQL atualmente usa pouca paralelização. A equipe quer aumentar os workers de query-plan paralelos para essa busca exata, não workers de index-build.
+
+Qual setting é mais diretamente relevante?
+
+Selecione UMA.
+
+Alternativas:
+  A. `max_parallel_maintenance_workers`
+  B. `default_transaction_read_only`
+  C. `max_parallel_workers_per_gather` [CORRETA]
+  D. `statement_timeout`
+
+Explicações:
+  A. Incorreta. Maintenance workers afetam operações como criação de índice em vez de execução normal de query.
+  B. Incorreta. Isso controla se transações são read-only por default e não ajusta paralelismo de query.
+  C. Correta. Esse setting controla o número de workers que um query plan paralelo pode usar abaixo de um nó Gather ou Gather Merge e é relevante para paralelismo de busca exata.
+  D. Incorreta. Um statement timeout limita a duração de execução e não aumenta paralelismo.
+
+Glossário:
+  - pgvector: extensão do PostgreSQL para vetores.
+  - max_parallel_workers_per_gather: parâmetro de paralelismo de query.
+  - max_parallel_maintenance_workers: parâmetro de paralelismo de manutenção.
+  - Gather: nó de plano que coleta resultados de workers paralelos.
+  - ANN: Approximate Nearest Neighbor.
+
+Explicação Geral:
+  Para queries vetoriais exatas CPU-bound, o paralelismo de query-plan é controlado por settings como `max_parallel_workers_per_gather`, distinto do paralelismo de operações de manutenção.
+
+No Mundo Real:
+  Uma query exata de similaridade pode usar mais CPU com paralelismo configurado.
+  O setting correto é max_parallel_workers_per_gather.
+
+============================================================
+Questão 24: Recuperação de secret soft-deleted no Key Vault
+Domínio: Secure, monitor, troubleshoot Azure solutions
+
+Enunciado:
+O Azure Key Vault tem soft delete habilitado. O secret `ModelApiKey` foi deletado acidentalmente e ainda está dentro do período de retenção. Você precisa recuperar o secret deletado em vez de criar um valor de substituição. A aplicação usa o `SecretClient` síncrono do Python e tem a permissão de recover necessária.
+
+Qual operação do SDK você deve usar?
+
+Selecione UMA.
+
+Alternativas:
+  A. `client.begin_recover_deleted_secret("ModelApiKey").result()` [CORRETA]
+  B. `client.set_secret("ModelApiKey", recovered_value)`
+  C. `client.get_deleted_secret("ModelApiKey")`
+  D. `client.purge_deleted_secret("ModelApiKey")`
+
+Explicações:
+  A. Correta. `begin_recover_deleted_secret` inicia a recuperação do secret soft-deleted. Aguardar no poller completa a recuperação antes que a aplicação continue.
+  B. Incorreta. `set_secret` cria um novo valor de secret; ele não recupera o objeto de secret soft-deleted.
+  C. Incorreta. `get_deleted_secret` recupera metadados sobre o secret deletado mas não o restaura.
+  D. Incorreta. `purge_deleted_secret` remove permanentemente um secret soft-deleted e previne recuperação.
+
+Glossário:
+  - Key Vault: serviço de secrets do Azure.
+  - soft delete: recurso que permite recuperar recursos deletados.
+  - SecretClient: cliente SDK para secrets do Key Vault.
+  - begin_recover_deleted_secret: operação que inicia recuperação de secret deletado.
+  - purge: remoção permanente.
+
+Explicação Geral:
+  Com soft delete habilitado, use a operação síncrona `SecretClient.begin_recover_deleted_secret()` para recuperar o secret deletado. O poller retornado pode ser aguardado com `.result()` quando o secret deve estar disponível antes da próxima operação.
+
+No Mundo Real:
+  Um secret deletado acidentalmente pode ser recuperado dentro do período de retenção.
+  A operação de recover restaura o secret sem criar um novo valor.
+
+============================================================
+Questão 25: Max item count em query do Cosmos DB
+Domínio: Develop AI solutions by using Azure data management services
+
+Enunciado:
+Uma API Python consulta o Cosmos DB por uma partition key de tenant conhecida e espera centenas de resultados. Round trips de rede dominam a latência. A query já especifica a `partition_key` correta, e há memória disponível no processo da API.
+
+Qual opção do SDK mais diretamente reduz o número de round trips de páginas de resultado?
+
+Selecione UMA.
+
+Alternativas:
+  A. Alterar a partition key do container após cada página.
+  B. Definir `populate_index_metrics=True` em toda requisição de produção.
+  C. Remover o argumento `partition_key` para que a query se espalhe por todas as partições.
+  D. Aumentar `max_item_count` para solicitar mais itens por página de query. [CORRETA]
+
+Explicações:
+  A. Incorreta. Um continuation de query permanece vinculado à query e ao contexto de particionamento; alterar a partition key não é uma otimização de paginação.
+  B. Incorreta. Index metrics adicionam overhead de diagnóstico e não controlam primariamente o tamanho da página de resultado.
+  C. Incorreta. Cross-partition fan-out geralmente adicionaria trabalho e latência para uma query já escopada a uma partição conhecida.
+  D. Correta. Um page size maior pode reduzir o número de round trips necessários para enumerar o mesmo conjunto de resultados, sujeito aos limites de resposta do serviço.
+
+Glossário:
+  - Cosmos DB: banco de dados NoSQL do Azure.
+  - max_item_count: número máximo de itens por página de query.
+  - partition_key: chave de partição lógica.
+  - round trip: ida e volta de uma requisição de rede.
+  - paginação: divisão de resultados em páginas.
+
+Explicação Geral:
+  Para um conjunto de resultados que requer múltiplas páginas, aumentar `max_item_count` pode reduzir trocas de página cliente/servidor quando memória e tamanhos de payload permitem.
+
+No Mundo Real:
+  Uma query que retorna centenas de documentos pode ser otimizada com max_item_count maior.
+  Menos round trips resultam em menor latência total.
+
+============================================================
+Questão 26: Flush do provider OpenTelemetry em processo de curta duração
+Domínio: Secure, monitor, troubleshoot Azure solutions
+
+Enunciado:
+Um processo batch de curta duração cria spans OpenTelemetry e sai imediatamente após o trabalho terminar. Com `BatchSpanProcessor`, os últimos spans às vezes estão ausentes porque o processo termina antes do intervalo de export do batch.
+
+Qual comportamento de shutdown melhor aborda o problema?
+
+Selecione UMA.
+
+Alternativas:
+  A. Aumentar o comprimento da partition key do Cosmos DB.
+  B. Reutilizar o mesmo span ID para todas as operações do batch.
+  C. Chamar o caminho de shutdown/force-flush do tracer provider antes que o processo saia, permitindo que spans enfileirados sejam exportados. [CORRETA]
+  D. Desabilitar batching e deletar o exporter.
+
+Explicações:
+  A. Incorreta. Particionamento de banco de dados não tem relação com buffering de exporter OpenTelemetry.
+  B. Incorreta. Reutilização de span ID viola a semântica de identidade de trace e não faz flush da telemetria bufferizada.
+  C. Correta. ForceFlush ou shutdown ordenado do provider pede a span processors/exporters que completem trabalho pendente antes da terminação do processo.
+  D. Incorreta. Remover o exporter previne que a telemetria seja entregue e não satisfaz o requisito de observabilidade.
+
+Glossário:
+  - OpenTelemetry: padrão aberto para observabilidade.
+  - BatchSpanProcessor: processor que agrupa spans antes de exportar.
+  - ForceFlush: método que força export de spans pendentes.
+  - shutdown: método que encerra o provider ordenadamente.
+  - exporter: componente que envia telemetria para um backend.
+
+Explicação Geral:
+  Processos de curta duração devem fazer flush explícito ou shutdown do provider OpenTelemetry quando necessário para que spans enfileirados sejam exportados antes da terminação.
+
+No Mundo Real:
+  Um job batch que termina rapidamente pode perder spans se o provider não for flushado.
+  O shutdown ordenado garante que toda telemetria seja exportada.
+
+============================================================
+Questão 27: imagePullSecrets para registry privado no AKS
+Domínio: Develop containerized solutions on Azure
+
+Enunciado:
+Um workload do AKS puxa de um registry OCI privado de terceiros que não suporta autenticação Microsoft Entra. O registry requer usuário e senha.
+
+Quais DUAS etapas relacionadas ao manifesto são apropriadas?
+
+Selecione DUAS.
+
+Alternativas:
+  A. Referenciar o Secret de registry do Pod template usando `imagePullSecrets`. [CORRETA]
+  B. Armazenar a senha como label do Pod para que o scheduler possa lê-la.
+  C. Colocar a senha do registry no campo `clusterIP` do Service.
+  D. Definir `imagePullPolicy: Never` para que a autenticação seja ignorada.
+  E. Criar um Secret de credencial de registry do Kubernetes, como um Secret `kubernetes.io/dockerconfigjson`, contendo as credenciais do registry. [CORRETA]
+
+Explicações:
+  A. Correta. imagePullSecrets informa ao kubelet qual Secret de credencial de registry usar ao puxar a imagem privada.
+  B. Incorreta. Labels são metadados visíveis e não são um mecanismo seguro de credencial de registry.
+  C. Incorreta. clusterIP é um endereço de rede e não um campo de credencial.
+  D. Incorreta. Never previne pulls e depende de uma imagem já presente localmente; ele não autentica no registry.
+  E. Correta. Um Secret Docker config é o objeto Kubernetes padrão para armazenar credenciais usadas para autenticar image pulls.
+
+Glossário:
+  - imagePullSecrets: referência a Secret com credenciais de registry.
+  - dockerconfigjson: formato de Secret para credenciais Docker.
+  - registry OCI: registry compatível com OCI.
+  - kubelet: agente do Kubernetes em cada node.
+  - imagePullPolicy: política que define quando puxar imagem.
+
+Explicação Geral:
+  Para um registry privado que usa autenticação usuário/senha, crie um Secret de credencial de registry e referencie-o com `imagePullSecrets` no Pod template.
+
+No Mundo Real:
+  Um workload AKS pode puxar de um registry privado usando credenciais armazenadas em Secret.
+  O imagePullSecrets referencia o Secret correto.
+
+============================================================
+Questão 28: Rollback de Deployment no AKS
+Domínio: Develop containerized solutions on Azure
+
+Enunciado:
+Uma nova revision de Deployment no AKS está unhealthy após uma atualização de manifesto. A revision anterior do Deployment estava saudável, e a equipe quer que o Kubernetes restaure imediatamente aquela configuração anterior do Deployment.
+
+Qual comando é mais apropriado?
+
+Selecione UMA.
+
+Alternativas:
+  A. Executar `kubectl rollout undo deployment/embedding-api`. [CORRETA]
+  B. Executar `kubectl logs deployment/embedding-api --previous`.
+  C. Executar `kubectl drain deployment/embedding-api`.
+  D. Executar `kubectl delete service embedding-api`.
+
+Explicações:
+  A. Correta. Deployment rollout history pode ser usada por rollout undo para restaurar uma configuração de revision anterior.
+  B. Incorreta. Logs podem ajudar no diagnóstico mas não fazem rollback do Deployment para uma revision anterior.
+  C. Incorreta. Drain opera em nodes, não no histórico de revision de Deployment.
+  D. Incorreta. Deletar o Service não reverte o Deployment e removeria acesso de rede.
+
+Glossário:
+  - AKS: Azure Kubernetes Service.
+  - kubectl rollout undo: comando que reverte um Deployment.
+  - Deployment: recurso Kubernetes que gerencia réplicas.
+  - revision: versão de um Deployment.
+  - rollout history: histórico de revisions.
+
+Explicação Geral:
+  Use `kubectl rollout undo` quando um Deployment deve ser revertido para uma revision previamente registrada.
+
+No Mundo Real:
+  Uma atualização que causa problemas pode ser revertida para a versão anterior saudável.
+  O rollout undo restaura a configuração anterior.
+
+============================================================
+Questão 29: Sequência reindex + VACUUM para índice HNSW lento
+Domínio: Develop AI solutions by using Azure data management services
+
+Enunciado:
+Uma tabela com um índice HNSW grande tem manutenção VACUUM lenta. A equipe pode executar manutenção online e quer a sequência recomendada pelo pgvector que pode tornar o VACUUM do HNSW mais rápido.
+
+Quais DUAS operações devem ser realizadas nessa sequência?
+
+Selecione DUAS.
+
+Alternativas:
+  A. Desabilitar autovacuum permanentemente para o banco de dados.
+  B. Executar `VACUUM documents` após a reindexação ser concluída. [CORRETA]
+  C. Dropar a coluna vector antes do VACUUM.
+  D. Executar `REINDEX INDEX CONCURRENTLY embedding_hnsw_idx` primeiro. [CORRETA]
+  E. Definir `ivfflat.probes` como o número de camadas do grafo HNSW.
+
+Explicações:
+  A. Incorreta. Desabilitar autovacuum permanentemente cria riscos de manutenção mais amplos e não é a sequência HNSW recomendada.
+  B. Correta. Após reconstruir o índice HNSW, faça vacuum na tabela para completar a sequência de manutenção.
+  C. Incorreta. Dropar os dados destruiria o workload de embedding e não é uma otimização de manutenção.
+  D. Correta. pgvector recomenda reindexar o índice HNSW primeiro quando a performance do VACUUM é ruim; CONCURRENTLY reduz bloqueio de escrita em cenários de produção.
+  E. Incorreta. Settings de probe do IVFFlat não ajustam comportamento de VACUUM do HNSW.
+
+Glossário:
+  - pgvector: extensão do PostgreSQL para vetores.
+  - VACUUM: comando de manutenção do PostgreSQL.
+  - REINDEX: comando que reconstrói um índice.
+  - CONCURRENTLY: opção que evita bloqueio de escrita.
+  - HNSW: algoritmo de índice ANN.
+
+Explicação Geral:
+  Para operações VACUUM lentas em HNSW, pgvector recomenda reindexar o índice HNSW primeiro e depois fazer vacuum na tabela.
+
+No Mundo Real:
+  Índices HNSW grandes podem se beneficiar de reindexação periódica.
+  O VACUUM após reindexação mantém a tabela saudável.
+
+============================================================
+Questão 30: Verificação de CPU requests para HPA no AKS
+Domínio: Develop containerized solutions on Azure
+
+Enunciado:
+Um Deployment no AKS é escalado por um HPA com target de 70% de CPU utilization. O uso de CPU está visível nas métricas, mas o HPA reporta que não consegue calcular utilization para os Pods.
+
+Qual configuração você deve verificar primeiro?
+
+Selecione UMA.
+
+Alternativas:
+  A. Alterar a estratégia do Deployment de RollingUpdate para Recreate.
+  B. Aumentar o `targetPort` do Service para 70.
+  C. Verificar se os containers definem valores apropriados de CPU `resources.requests`. [CORRETA]
+  D. Adicionar um image pull secret ao Deployment.
+
+Explicações:
+  A. Incorreta. Estratégia de rollout do Deployment não fornece ao HPA os valores de CPU request por Pod.
+  B. Incorreta. Roteamento de porta do Service não define a baseline de CPU usada por cálculos de utilization do HPA.
+  C. Correta. Targets de CPU utilization são calculados relativos à CPU requisitada; requests ausentes podem impedir o HPA de calcular a métrica de utilization.
+  D. Incorreta. Autenticação de registry não fornece CPU resource requests para cálculos do HPA.
+
+Glossário:
+  - AKS: Azure Kubernetes Service.
+  - HPA: Horizontal Pod Autoscaler.
+  - CPU utilization: porcentagem de uso de CPU relativa ao request.
+  - resources.requests: quantidade de recurso solicitada por um container.
+  - targetPort: porta do container para a qual o Service encaminha tráfego.
+
+Explicação Geral:
+  HPA baseado em recursos depende de resource requests dos containers. Verifique CPU requests antes de ajustar a porcentagem target.
+
+No Mundo Real:
+  Um HPA que não consegue calcular utilization geralmente indica CPU requests ausentes.
+  Definir resources.requests corrige o problema.
+
+============================================================
+Questão 31: Index metrics do Cosmos DB para diagnóstico de query
+Domínio: Develop AI solutions by using Azure data management services
+
+Enunciado:
+Uma query do Cosmos DB está inesperadamente cara. A equipe não tem certeza se a indexing policy atual suporta os paths de filtro e sort eficientemente. Eles querem informações de diagnóstico sobre índices usados e recomendações potenciais de índice para esta query, sem habilitar o diagnóstico extra permanentemente.
+
+O que o desenvolvedor Python deve habilitar para esta execução de troubleshooting?
+
+Selecione UMA.
+
+Alternativas:
+  A. Desabilitar indexação em toda propriedade antes de reexecutar a query.
+  B. Definir o nível de consistência da conta para Strong para uma query.
+  C. Executar a query com `populate_index_metrics=True` e inspecionar as métricas de index-utilization retornadas. [CORRETA]
+  D. Converter a query em um point read sem conhecer um item ID.
+
+Explicações:
+  A. Incorreta. Remover índices geralmente aumentaria o custo de scan e não fornece os diagnósticos solicitados.
+  B. Incorreta. Consistência controla garantias de leitura e não reporta utilização de índice.
+  C. Correta. Index metrics mostram como índices existentes foram usados e podem identificar paths de índice potencialmente úteis; eles são destinados a troubleshooting direcionado porque adicionam overhead.
+  D. Incorreta. Point reads requerem um identificador de item e partition key e não podem substituir uma query arbitrária apenas para obter diagnósticos de índice.
+
+Glossário:
+  - Cosmos DB: banco de dados NoSQL do Azure.
+  - indexing policy: configuração de indexação do container.
+  - populate_index_metrics: opção que retorna métricas de uso de índice.
+  - point read: leitura direta por ID e partition key.
+  - index-utilization: informações sobre quais índices foram usados.
+
+Explicação Geral:
+  Habilite Cosmos DB index metrics apenas enquanto diagnostica performance de query, depois inspecione as informações de index-utilization para orientar mudanças de indexação.
+
+No Mundo Real:
+  Uma query lenta pode se beneficiar de um índice adicional identificado pelas métricas.
+  O diagnóstico é temporário e não afeta produção permanentemente.
+
+============================================================
+Questão 32: Expansão de arrays com mv-expand no KQL
+Domínio: Secure, monitor, troubleshoot Azure solutions
+
+Enunciado:
+`AppTraces.Properties` contém uma propriedade de array dinâmico chamada `models`, por exemplo `models = ["embed-v3", "reranker-v2"]`. Operations quer uma linha por valor de model para contar quantas vezes cada model aparece.
+
+Qual operador KQL deve ser usado para expandir o array em linhas individuais?
+
+Selecione UMA.
+
+Alternativas:
+  A. Usar `mv-expand` no valor do array dinâmico. [CORRETA]
+  B. Usar `serialize` para converter o array em múltiplas tabelas de telemetria.
+  C. Usar `distinct Properties` apenas.
+  D. Usar `take 1` antes de ler `Properties`.
+
+Explicações:
+  A. Correta. mv-expand expande elementos de um array dinâmico ou property bag em registros separados que podem então ser sumarizados.
+  B. Incorreta. serialize marca ordem de linhas e não expande arrays dinâmicos.
+  C. Incorreta. distinct deduplica valores completos mas não emite uma linha por elemento do array.
+  D. Incorreta. take limita linhas e não expande elementos de array.
+
+Glossário:
+  - KQL: Kusto Query Language.
+  - mv-expand: operador que expande arrays dinâmicos em linhas.
+  - array dinâmico: array em formato dinâmico do KQL.
+  - distinct: operador que remove duplicatas.
+  - summarize: operador de agregação.
+
+Explicação Geral:
+  Use `mv-expand` quando um array dinâmico deve ser desaninhado em uma linha por elemento antes da agregação.
+
+No Mundo Real:
+  Uma propriedade de array com múltiplos modelos pode ser expandida para contar ocorrências.
+  O mv-expand cria uma linha por modelo.
+
+============================================================
+Questão 33: Python shared-memory data transfer em Functions
+Domínio: Connect to and consume Azure services
+
+Enunciado:
+Uma Python Function transfere frequentemente payloads de bytes grandes entre o Functions host e o Python worker, e o profiling mostra que serialização/cópia é um gargalo de throughput. O ambiente de hospedagem suporta transferência de memória compartilhada do Python.
+
+Quais DUAS app settings são usadas juntas para habilitar e dimensionar esse caminho de memória compartilhada?
+
+Selecione DUAS.
+
+Alternativas:
+  A. Definir `FUNCTIONS_WORKER_RUNTIME=dotnet`.
+  B. Definir `FUNCTIONS_WORKER_SHARED_MEMORY_DATA_TRANSFER_ENABLED=1`. [CORRETA]
+  C. Definir `DOCKER_SHM_SIZE` para um tamanho apropriado de memória compartilhada em bytes. [CORRETA]
+  D. Definir `AzureWebJobsFeatureFlags=EnableWorkerIndexing` apenas.
+  E. Definir `WEBSITES_PORT` para o tamanho do payload.
+
+Explicações:
+  A. Incorreta. Alterar o language worker para .NET não ajustaria o Python worker e conflitaria com a aplicação Python.
+  B. Correta. Isso habilita shared-memory data transfer para o Python worker.
+  C. Correta. Quando shared-memory transfer está habilitado, DOCKER_SHM_SIZE controla o tamanho de memória compartilhada disponível.
+  D. Incorreta. Essa feature flag não é o par documentado para habilitar e dimensionar Python host-worker shared-memory transfer.
+  E. Incorreta. WEBSITES_PORT configura rede para containers customizados clássicos e não tem relação com shared memory do Python worker.
+
+Glossário:
+  - shared memory: memória acessível por múltiplos processos.
+  - FUNCTIONS_WORKER_SHARED_MEMORY_DATA_TRANSFER_ENABLED: setting que habilita transferência via memória compartilhada.
+  - DOCKER_SHM_SIZE: setting que define tamanho de /dev/shm.
+  - Python worker: processo que executa código Python no Functions.
+  - payload: dados transmitidos.
+
+Explicação Geral:
+  Habilite Python shared-memory transfer com `FUNCTIONS_WORKER_SHARED_MEMORY_DATA_TRANSFER_ENABLED=1` e dimensione a memória compartilhada com `DOCKER_SHM_SIZE`.
+
+No Mundo Real:
+  Payloads grandes entre host e worker podem se beneficiar de shared memory.
+  Isso reduz overhead de serialização e cópia.
+
+============================================================
+Questão 34: Respostas HTTP não-retryable no Event Grid
+Domínio: Connect to and consume Azure services
+
+Enunciado:
+Um webhook do Event Grid retorna HTTP 400 para um evento que viola o contrato do endpoint. O dead-lettering está habilitado. A equipe observa que o Event Grid não realiza a sequência normal de retry exponencial para esse evento.
+
+Qual comportamento melhor explica esse resultado?
+
+Selecione UMA.
+
+Alternativas:
+  A. Certas respostas de cliente/configuração não-retryable, como HTTP 400, são enviadas para dead-letter handling em vez de seguir o schedule normal de retry. [CORRETA]
+  B. O TTL do evento é ignorado sempre que o dead-lettering está configurado.
+  C. O Event Grid sempre tenta HTTP 400 exatamente 30 vezes antes do dead-lettering.
+  D. O evento foi completado automaticamente por um receiver do Service Bus.
+
+Explicações:
+  A. Correta. O Event Grid trata alguns erros de cliente/configuração como não-retryable porque repetir a mesma requisição provavelmente não corrigirá o problema.
+  B. Incorreta. Dead-lettering não elimina a semântica de TTL e retry policy para falhas retryable.
+  C. Incorreta. HTTP 400 não é tratado como um erro de servidor transiente retryable sob a sequência normal de retry.
+  D. Incorreta. O destino é um webhook do Event Grid, então settlement do Service Bus não está envolvido.
+
+Glossário:
+  - Event Grid: serviço de roteamento de eventos do Azure.
+  - retry policy: política de tentativas adicionais.
+  - dead-lettering: envio de eventos não entregues para armazenamento.
+  - HTTP 400: Bad Request.
+  - retryable: erro para o qual retry pode resolver.
+
+Explicação Geral:
+  O Event Grid não faz retry de toda falha HTTP. Certos erros de cliente/configuração são tratados como não-retryable e são dead-lettered ou descartados conforme a configuração da subscription.
+
+No Mundo Real:
+  Um evento malformado que causa HTTP 400 vai para dead-letter em vez de retry infinito.
+  A equipe pode inspecionar o evento no dead-letter storage.
+
+============================================================
+Questão 35: Desativação de revision antiga no Container Apps
+Domínio: Develop containerized solutions on Azure
+
+Enunciado:
+Um Azure Container App roda em multiple-revision mode. A revision `api--old` recebe 0% de tráfego, mas ainda está ativa e mantém réplicas em execução. A equipe quer parar essas réplicas sem deletar o Container App nem alterar a revision ativa de produção.
+
+Qual ação a equipe deve tomar?
+
+Selecione UMA.
+
+Alternativas:
+  A. Mudar o app para external ingress e deixar a revision ativa.
+  B. Definir o traffic weight da revision de produção para 100% novamente.
+  C. Executar `az containerapp revision deactivate` para `api--old`. [CORRETA]
+  D. Deletar o Container Apps environment.
+
+Explicações:
+  A. Incorreta. Exposição de ingress não desativa uma revision nem para suas réplicas.
+  B. Incorreta. A revision antiga já tem 0% de tráfego; traffic weight sozinho não desativa uma revision ativa.
+  C. Correta. Desativar a revision não utilizada para suas réplicas em execução enquanto deixa o Container App e outras revisions intactas.
+  D. Incorreta. Deletar o environment removeria muito mais recursos do que a revision não utilizada e não é uma ação apropriada de gerenciamento de revision.
+
+Glossário:
+  - Container Apps: serviço serverless de containers do Azure.
+  - revision: versão imutável de um Container App.
+  - multiple revision mode: modo com múltiplas revisions ativas.
+  - deactivate: desativar uma revision.
+  - traffic weight: porcentagem de tráfego para uma revision.
+
+Explicação Geral:
+  Em multiple-revision mode, uma revision antiga pode permanecer ativa mesmo sem tráfego. Desative essa revision específica para parar suas réplicas preservando o app e a revision de produção.
+
+No Mundo Real:
+  Revisions antigas sem tráfego podem consumir recursos desnecessariamente.
+  A desativação libera recursos sem afetar produção.
+
+============================================================
+Questão 36: NetworkPolicy com namespaceSelector e podSelector combinados
+Domínio: Develop containerized solutions on Azure
+
+Enunciado:
+A aplicação de NetworkPolicy do AKS está habilitada. Pods de `vector-api` rodam no namespace `ai` e escutam na TCP 8080. Eles devem aceitar tráfego apenas de Pods rotulados `role=frontend` em namespaces rotulados `access=vector`.
+
+Qual configuração de ingress `from` impõe AMBAS as condições para a mesma origem?
+
+Selecione UMA.
+
+Alternativas:
+  A. Usar apenas `podSelector: {matchLabels: {role: frontend}}` e definir `policyTypes: [Ingress, Egress]`.
+  B. Usar uma entrada `from` contendo ambos os selectors:
+
+`- from:`
+` - namespaceSelector:`
+` matchLabels: {access: vector}`
+` podSelector:`
+` matchLabels: {role: frontend}` [CORRETA]
+  C. Usar apenas `namespaceSelector: {matchLabels: {access: vector}}` e confiar na porta 8080 para identificar Pods frontend.
+  D. Usar duas entradas `from` separadas, uma com `namespaceSelector: {access: vector}` e outra com `podSelector: {role: frontend}`.
+
+Explicações:
+  A. Incorreta. Um Pod selector sozinho não impõe a condição de label de namespace de origem exigida.
+  B. Correta. Quando `namespaceSelector` e `podSelector` estão no mesmo item `from`, ambas as condições se aplicam à origem: o namespace deve corresponder e o Pod nesse namespace deve corresponder.
+  C. Incorreta. A porta limita tráfego de destino mas não identifica quais Pods de origem têm o label `role=frontend` exigido.
+  D. Incorreta. Itens separados da lista `from` são alternativas (OR). Isso permitiria qualquer Pod dos namespaces correspondentes ou Pods correspondentes de outros namespaces aplicáveis, em vez de exigir ambas as condições.
+
+Glossário:
+  - NetworkPolicy: recurso Kubernetes que controla tráfego de rede.
+  - namespaceSelector: selector que corresponde a labels de namespace.
+  - podSelector: selector que corresponde a labels de Pod.
+  - from: campo que define origens permitidas.
+  - AKS: Azure Kubernetes Service.
+
+Explicação Geral:
+  Para exigir tanto um label de namespace de origem quanto um label de Pod de origem, coloque `namespaceSelector` e `podSelector` na mesma entrada de peer da NetworkPolicy. Entradas de peer separadas são ORed.
+
+No Mundo Real:
+  Uma política de rede pode restringir acesso a Pods específicos de namespaces específicos.
+  A combinação de selectors garante a restrição correta.
+
+============================================================
+Questão 37: Change feed all-versions-and-deletes no Cosmos DB
+Domínio: Develop AI solutions by using Azure data management services
+
+Enunciado:
+Um processador de auditoria deve ver toda criação, atualização intermediária e exclusão que ocorreu dentro da janela de retenção de continuous-backup configurada da conta. A conta é Azure Cosmos DB for NoSQL.
+
+Qual capacidade do change feed é necessária?
+
+Selecione UMA.
+
+Alternativas:
+  A. Usar Session consistency e preservar o session token.
+  B. Executar uma query SQL normal com `ORDER BY _ts` uma vez por hora.
+  C. Usar latest-version mode começando do início do container.
+  D. Usar all-versions-and-deletes change feed mode com continuous backup configurado. [CORRETA]
+
+Explicações:
+  A. Incorreta. Session consistency fornece garantias read-your-writes dentro de uma sessão; não é um mecanismo de histórico de mudanças de item.
+  B. Incorreta. Uma query sobre itens atuais não pode reconstruir itens deletados ou todas as versões intermediárias.
+  C. Incorreta. Latest-version mode não expõe todas as versões intermediárias e não captura itens deletados.
+  D. Correta. Esse modo registra criações, atualizações intermediárias e exclusões, e seu histórico é limitado pelo período de retenção de continuous-backup.
+
+Glossário:
+  - Cosmos DB: banco de dados NoSQL do Azure.
+  - change feed: feed de mudanças do Cosmos DB.
+  - all-versions-and-deletes: modo que captura todas as versões e exclusões.
+  - continuous backup: backup contínuo do Cosmos DB.
+  - retention window: janela de retenção de dados.
+
+Explicação Geral:
+  Use o modo all-versions-and-deletes quando o consumer precisa de versões intermediárias e registros de exclusão; esse modo requer continuous backup e é limitado a esse período de retenção.
+
+No Mundo Real:
+  Auditoria completa de mudanças requer captura de todas as versões e exclusões.
+  O modo all-versions-and-deletes fornece esse histórico.
+
+============================================================
+Questão 38: Worker process count em Python Functions
+Domínio: Connect to and consume Azure services
+
+Enunciado:
+Um app Python Azure Functions é CPU-bound e atualmente tem um processo Python language worker por instância de host. O plano tem múltiplos núcleos de CPU disponíveis, e testes de carga mostram que um worker não consegue usar a CPU disponível efetivamente.
+
+Qual app setting controla diretamente o número de processos Python language worker por host do Functions?
+
+Selecione UMA.
+
+Alternativas:
+  A. `FUNCTIONS_EXTENSION_VERSION`
+  B. `AzureWebJobsStorage__queueServiceUri`
+  C. `WEBSITE_WARMUP_PATH`
+  D. `FUNCTIONS_WORKER_PROCESS_COUNT` [CORRETA]
+
+Explicações:
+  A. Incorreta. Isso fixa a versão major do runtime do Functions e não define o número de processos do Python worker.
+  B. Incorreta. Isso configura um endpoint de serviço de storage baseado em identidade e não controla processos de language worker.
+  C. Incorreta. Isso é uma setting de caminho de warm-up do App Service, não uma setting de concorrência do Python do Functions.
+  D. Correta. Essa setting aumenta o número de processos de language worker por host, até o limite suportado, permitindo que o Functions distribua invocações concorrentes entre workers.
+
+Glossário:
+  - FUNCTIONS_WORKER_PROCESS_COUNT: setting que define número de worker processes.
+  - language worker: processo que executa código de uma linguagem no Functions.
+  - CPU-bound: workload limitado por CPU.
+  - host instance: instância do Functions host.
+  - concorrência: execução simultânea de múltiplas operações.
+
+Explicação Geral:
+  Use `FUNCTIONS_WORKER_PROCESS_COUNT` para ajustar o número de Python language workers em cada instância de host do Functions, validando o resultado com testes de carga.
+
+No Mundo Real:
+  Uma Function CPU-bound com múltiplos núcleos pode se beneficiar de mais workers.
+  O tuning deve ser validado empiricamente.
+
+============================================================
+Questão 39: Filtragem e trim de prefixo no App Configuration provider
+Domínio: Secure, monitor, troubleshoot Azure solutions
+
+Enunciado:
+O Azure App Configuration contém as chaves:
+
+- `Ranking/Model`
+- `Ranking/Timeout`
+- `Billing/Endpoint`
+
+Um serviço Python deve carregar apenas as settings `Ranking/*` e expô-las no dicionário do provider como `Model` e `Timeout` sem o prefixo `Ranking/`.
+
+Quais DUAS configurações do provider são necessárias?
+
+Selecione DUAS.
+
+Alternativas:
+  A. Usar `SettingSelector(key_filter="Ranking/*")` (ou o filtro de prefixo equivalente suportado) para selecionar as chaves Ranking. [CORRETA]
+  B. Usar um selector com `key_filter="Billing/*"`.
+  C. Definir `feature_flag_enabled=True`.
+  D. Passar `trim_prefixes=["Ranking/"]` ao carregar o provider. [CORRETA]
+  E. Usar um snapshot selector e omitir todos os key filters.
+
+Explicações:
+  A. Correta. Um key filter restringe as settings carregadas ao prefixo Ranking exigido.
+  B. Incorreta. Isso seleciona as settings Billing não relacionadas em vez das chaves Ranking exigidas.
+  C. Incorreta. Carregamento de feature flags não filtra nem renomeia chaves de configuração Ranking comuns.
+  D. Correta. Prefix trimming remove `Ranking/` das chaves do dicionário carregado, expondo `Model` e `Timeout`.
+  E. Incorreta. Um snapshot não é necessário para esta seleção de key-prefix e não faria o trim do prefixo por si só.
+
+Glossário:
+  - App Configuration: serviço de configuração centralizada do Azure.
+  - SettingSelector: classe que define filtros de chaves a carregar.
+  - key_filter: filtro de prefixo de chaves.
+  - trim_prefixes: lista de prefixos a remover das chaves carregadas.
+  - provider: biblioteca que carrega configurações do App Configuration.
+
+Explicação Geral:
+  Selecione o prefixo de chave exigido e faça trim desse mesmo prefixo durante o load do provider. Filtrar determina quais settings são carregadas; `trim_prefixes` altera como essas chaves aparecem no dicionário de configuração resultante.
+
+No Mundo Real:
+  Uma aplicação pode carregar apenas configurações de um módulo específico sem o prefixo.
+  Isso simplifica o acesso às chaves no código.
+
+============================================================
+Questão 40: Replica discovery no App Configuration provider
+Domínio: Secure, monitor, troubleshoot Azure solutions
+
+Enunciado:
+Um store do Azure App Configuration tem geo-replicas. Um serviço Python conecta através do provider usando o endpoint do store e `DefaultAzureCredential`. A equipe quer que o provider descubra réplicas e as use quando o endpoint primário estiver indisponível, sem manter uma lista manual de endpoints de réplica no código da aplicação.
+
+Qual comportamento do provider deve permanecer habilitado?
+
+Selecione UMA.
+
+Alternativas:
+  A. Usar uma versão de secret do Key Vault como replica selector.
+  B. Replica discovery no provider Python do Azure App Configuration. [CORRETA]
+  C. Definir toda chave de configuração como read-only.
+  D. Desabilitar replica discovery e hard-code apenas o endpoint primário.
+
+Explicações:
+  A. Incorreta. Versionamento de secret do Key Vault não tem relação com replica discovery do App Configuration.
+  B. Correta. Replica discovery permite que o provider descubra réplicas configuradas e as use para comportamento de resiliência/load-balancing sem uma lista de endpoints mantida manualmente.
+  C. Incorreta. Status read-only de chave controla modificação de settings, não endpoint discovery ou failover de geo-réplica.
+  D. Incorreta. Isso remove a capacidade do provider de descobrir e usar réplicas quando o endpoint primário tem um problema.
+
+Glossário:
+  - App Configuration: serviço de configuração do Azure.
+  - geo-replica: réplica geográfica de um store.
+  - replica discovery: descoberta automática de réplicas.
+  - DefaultAzureCredential: credencial que tenta múltiplos métodos de autenticação.
+  - failover: mudança para réplica de backup.
+
+Explicação Geral:
+  O provider Python do App Configuration suporta geo-replicação através de replica discovery. Manter replica discovery habilitado permite que o provider descubra e use réplicas do store em vez de exigir listas de endpoints na lógica da aplicação.
+
+No Mundo Real:
+  Uma aplicação resiliente pode usar réplicas geográficas do App Configuration automaticamente.
+  O replica discovery simplifica a configuração de alta disponibilidade.
+
+============================================================
+Questão 41: Consulta vetorial filtrada no Cosmos DB for NoSQL
+Domínio: Develop AI solutions by using Azure data management services
+
+Enunciado:
+Um container do Cosmos DB for NoSQL armazena chunks de suporte ao cliente com tenantId e contentVector. A consulta deve retornar os 10 chunks mais similares apenas para o tenant atual.
+
+Qual formato de consulta está correto?
+
+Selecione UMA.
+
+Alternativas:
+  A. SELECT TOP 10 c.id FROM c ORDER BY c.tenantId, VectorDistance(c.contentVector, @q) WHERE c.tenantId = @tenant
+  B. SELECT TOP 10 c.id FROM c WHERE c.tenantId = @tenant ORDER BY c.contentVector
+  C. SELECT TOP 10 c.id FROM c WHERE VectorDistance(c.contentVector, @q) = MIN(VectorDistance(c.contentVector, @q)) AND c.tenantId = @tenant
+  D. SELECT TOP 10 c.id, VectorDistance(c.contentVector, @q) AS score FROM c WHERE c.tenantId = @tenant ORDER BY VectorDistance(c.contentVector, @q) [CORRETA]
+
+Explicações:
+  A. Incorreta. A cláusula WHERE não pode vir depois de ORDER BY nesse formato de consulta, e ordenar primeiro por tenantId não expressa o ranking de nearest-neighbor para o tenant selecionado.
+  B. Incorreta. Ordenar pela propriedade vetorial bruta não executa uma busca por similaridade vetorial.
+  C. Incorreta. Essa abordagem tenta uma comparação agregada estilo MIN em vez de ranquear os vetores candidatos e retornar os 10 mais próximos.
+  D. Correta. O filtro de metadados restringe o tenant e VectorDistance fornece o ranking vetorial usado no ORDER BY.
+
+Glossário:
+  - Cosmos DB for NoSQL: API de banco de dados NoSQL do Azure Cosmos DB.
+  - VectorDistance: função do Cosmos DB que calcula a distância entre vetores para busca por similaridade.
+  - tenantId: identificador do locatário usado para isolar dados entre clientes.
+  - contentVector: propriedade que armazena o embedding vetorial do conteúdo.
+  - nearest-neighbor: vizinho mais próximo, técnica de busca por similaridade.
+
+Explicação Geral:
+  Uma consulta vetorial filtrada no Cosmos combina o predicado de metadados com a ordenação por VectorDistance e um limite TOP.
+  O filtro WHERE c.tenantId = @tenant garante isolamento por tenant.
+  O ORDER BY VectorDistance(...) aplica o ranking de similaridade.
+  O TOP 10 limita o resultado aos 10 mais similares.
+
+No Mundo Real:
+  Em um sistema de RAG multi-tenant, cada cliente deve receber apenas respostas baseadas em seus próprios documentos.
+  A consulta com filtro por tenantId e VectorDistance garante isolamento e relevância.
+  Isso evita vazamento de dados entre tenants e melhora a qualidade das respostas.
+
+============================================================
+Questão 42: Escala do Azure Container Apps com HTTP concurrency
+Domínio: Develop containerized solutions on Azure
+
+Enunciado:
+Uma API no Azure Container Apps deve escalar para zero quando ociosa e escalar horizontalmente quando a média de requisições HTTP concorrentes por réplica exceder 50. A equipe deseja no máximo 30 réplicas.
+
+Qual configuração de escala atende ao requisito?
+
+Selecione UMA.
+
+Alternativas:
+  A. minReplicas: 1; maxReplicas: 30; regra HTTP com concurrentRequests: 50
+  B. minReplicas: 0; maxReplicas: 30; regra de CPU com threshold 50
+  C. minReplicas: 0; maxReplicas: 1; regra HTTP com concurrentRequests: 50
+  D. minReplicas: 0; maxReplicas: 30; regra HTTP com concurrentRequests: 50 [CORRETA]
+
+Explicações:
+  A. Incorreta. Um mínimo de uma réplica mantém uma réplica em execução e, portanto, não satisfaz o scale-to-zero.
+  B. Incorreta. Uma regra de CPU usa um sinal de escala diferente e não implementa o requisito de requisições concorrentes.
+  C. Incorreta. Um máximo de uma réplica impede o scale-out horizontal durante picos de tráfego.
+  D. Correta. Um mínimo zero permite scale-to-zero, a regra HTTP usa a concorrência de requisições como sinal, e maxReplicas limita o scale-out em 30.
+
+Glossário:
+  - Azure Container Apps: serviço serverless gerenciado para executar containers e microsserviços.
+  - minReplicas: número mínimo de réplicas mantidas em execução.
+  - maxReplicas: número máximo de réplicas permitidas.
+  - concurrentRequests: número de requisições HTTP simultâneas por réplica usado como sinal de escala.
+  - scale-to-zero: capacidade de reduzir réplicas a zero quando não há demanda.
+
+Explicação Geral:
+  O scaling HTTP do Container Apps deve expressar diretamente o threshold de concorrência HTTP solicitado e os limites de réplica.
+  minReplicas: 0 permite scale-to-zero.
+  maxReplicas: 30 limita o scale-out.
+  A regra HTTP com concurrentRequests: 50 define o sinal de escala correto.
+
+No Mundo Real:
+  Uma API de inferência pode ficar ociosa durante a madrugada e escalar automaticamente em horários de pico.
+  Isso reduz custos com scale-to-zero e mantém desempenho com scale-out baseado em concorrência HTTP.
+
+============================================================
+Questão 43: App Configuration Data Reader para leitura via SDK
+Domínio: Secure, monitor, troubleshoot Azure solutions
+
+Enunciado:
+Um App Configuration store usa autenticação Microsoft Entra. Uma workload identity tem Reader no recurso Azure, mas o SDK Python retorna 403 ao chamar get_configuration_setting. O acesso de rede é válido.
+
+Qual role é a correção de menor privilégio para acesso somente leitura da aplicação?
+
+Selecione UMA.
+
+Alternativas:
+  A. Owner
+  B. Reader
+  C. App Configuration Data Reader [CORRETA]
+  D. App Configuration Data Owner
+
+Explicações:
+  A. Incorreta. Owner é uma role ampla de control-plane e viola o menor privilégio para leituras simples de configuração.
+  B. Incorreta. Reader é uma role de resource/control-plane e não concede o acesso a dados de key-value do App Configuration exigido pelo SDK.
+  C. Correta. App Configuration Data Reader concede acesso de leitura a key-values através do data plane.
+  D. Incorreta. Data Owner inclui permissões de escrita/gerenciamento de dados que excedem um requisito somente leitura.
+
+Glossário:
+  - App Configuration: serviço do Azure para armazenar configurações de aplicações de forma centralizada.
+  - data plane: plano de dados, camada que lida com o acesso efetivo aos dados do serviço.
+  - control plane: plano de controle, camada que gerencia recursos e configurações.
+  - workload identity: identidade gerenciada usada por uma carga de trabalho.
+  - RBAC: controle de acesso baseado em função.
+
+Explicação Geral:
+  É necessário distinguir roles de resource/control-plane do Azure das roles de data-plane do App Configuration exigidas pelo SDK.
+  Reader não concede acesso aos key-values via data plane.
+  App Configuration Data Reader é a role de menor privilégio para leitura de configurações.
+
+No Mundo Real:
+  Uma aplicação Python que lê configurações de feature flags precisa de App Configuration Data Reader.
+  Isso garante acesso somente leitura e mantém o princípio de menor privilégio.
+
+============================================================
+Questão 44: Autorização da identity do Container App para o scaler do Service Bus
+Domínio: Develop containerized solutions on Azure
+
+Enunciado:
+Um Container App usa esta regra de escala customizada do Service Bus:
+
+custom:
+  type: azure-servicebus
+  metadata:
+    queueName: jobs
+    namespace: contoso-bus
+    messageCount: '10'
+  identity: system
+
+O app tem uma system-assigned identity. Quando as réplicas são definidas manualmente como 1, a aplicação consegue processar mensagens usando uma connection string separada. Quando minReplicas é 0, o scaler registra uma falha de autorização e nenhuma réplica inicia.
+
+O que você deve alterar?
+
+Selecione UMA.
+
+Alternativas:
+  A. Alterar messageCount de 10 para 1 para que o scaler não precise mais autenticar.
+  B. Conceder Azure Service Bus Data Receiver à system-assigned identity do Container App na fila jobs ou em um escopo pai apropriado. [CORRETA]
+  C. Conceder Azure Service Bus Data Sender à system-assigned identity.
+  D. Definir minReplicas como 1 permanentemente porque managed identity não pode ser usada por regras de escala do Container Apps.
+
+Explicações:
+  A. Incorreta. Alterar o threshold afeta quando o scaling ocorre, mas não remove a necessidade de o scaler se autenticar no Service Bus.
+  B. Correta. A regra de escala está usando explicitamente a system identity, que precisa estar autorizada a inspecionar/receber da entidade do Service Bus usada pelo scaler.
+  C. Incorreta. Sender permite enviar mensagens; o scaler precisa de permissões de leitura/receiver para o estado da fila que ele monitora.
+  D. Incorreta. Regras de escala do Container Apps podem usar managed identities para recursos Azure, então uma réplica permanente não é necessária para contornar a autenticação.
+
+Glossário:
+  - KEDA: Kubernetes Event-driven Autoscaling, usado pelo Container Apps para scaling baseado em eventos.
+  - azure-servicebus: tipo de regra de escala KEDA para Service Bus.
+  - system-assigned identity: identidade gerenciada atribuída automaticamente a um recurso Azure.
+  - Azure Service Bus Data Receiver: role RBAC que permite receber mensagens de uma fila ou subscription.
+  - scaler: componente responsável por ajustar o número de réplicas com base em métricas.
+
+Explicação Geral:
+  A identity usada pela regra de escala KEDA é um limite de autenticação separado da connection string usada dentro do processo da aplicação.
+  A system-assigned identity precisa da role Azure Service Bus Data Receiver na fila jobs.
+  Isso permite que o scaler leia o messageCount e escale a partir de zero.
+
+No Mundo Real:
+  Um worker de processamento de jobs pode escalar de zero quando há mensagens na fila.
+  A role Data Receiver na identity do Container App garante que o scaler consiga autenticar e monitorar a fila.
+
+============================================================
+Questão 45: Secret rotation no Key Vault sem versão explícita
+Domínio: Secure, monitor, troubleshoot Azure solutions
+
+Enunciado:
+Uma aplicação chama get_secret('DbPassword') sem especificar uma versão. A segurança rotaciona DbPassword definindo um novo valor de secret, criando uma nova versão. Após o cache local da aplicação expirar, qual comportamento você deve esperar de uma chamada fresh de get_secret?
+
+Selecione UMA.
+
+Alternativas:
+  A. Ela altera o valor do secret in-place, então o Key Vault não tem versões.
+  B. Ela sempre recupera a primeira versão já criada para aquele nome de secret.
+  C. Ela recupera a versão habilitada mais recente porque nenhuma versão explícita foi fornecida. [CORRETA]
+  D. Ela falha até que todas as versões anteriores sejam excluídas.
+
+Explicações:
+  A. Incorreta. Definir um novo valor de secret cria uma nova versão em vez de sobrescrever o histórico in-place.
+  B. Incorreta. A recuperação sem versão não é fixada na versão mais antiga.
+  C. Correta. Quando a versão é omitida, SecretClient get_secret resolve a versão mais recente disponível para o nome do secret.
+  D. Incorreta. Versões antigas podem permanecer no Key Vault; elas não precisam ser excluídas para que a recuperação sem versão resolva a versão atual.
+
+Glossário:
+  - Key Vault: serviço do Azure para armazenar segredos, chaves e certificados.
+  - SecretClient: cliente do SDK Azure para acessar secrets do Key Vault.
+  - secret version: versão de um secret, criada quando um novo valor é definido.
+  - secret rotation: processo de troca periódica de segredos por segurança.
+  - versionless retrieval: recuperação de secret sem especificar versão.
+
+Explicação Geral:
+  A recuperação de secret sem versão suporta padrões de rotação porque uma chamada subsequente pode resolver a versão mais recente do secret.
+  Isso permite que a aplicação obtenha automaticamente o novo valor após a rotação.
+  O cache local deve expirar para que a nova versão seja lida.
+
+No Mundo Real:
+  Uma aplicação que lê a senha do banco do Key Vault sem versão explícita obtém automaticamente a nova senha após a rotação.
+  Isso simplifica a gestão de credenciais e melhora a segurança.
+
+============================================================
+Questão 46: Correção do connection name no trigger do Service Bus
+Domínio: Connect to and consume Azure services
+
+Enunciado:
+O trigger de Service Bus de um Function App usa connection='ServiceBusConnection'. A equipe rotaciona a credencial do Service Bus e cria uma nova app setting chamada NewServiceBusConnection, mas deixa o decorator inalterado. A setting antiga é removida.
+
+Qual é a correção mínima de código/configuração?
+
+Selecione UMA.
+
+Alternativas:
+  A. Alterar queue_name para NewServiceBusConnection porque queue_name identifica a setting de credencial.
+  B. Alterar arg_name para NewServiceBusConnection porque arg_name resolve a app setting.
+  C. Adicionar NewServiceBusConnection como dependência de pacote Python.
+  D. Atualizar o valor connection do decorator para NewServiceBusConnection, ou restaurar uma setting válida sob o nome original ServiceBusConnection. [CORRETA]
+
+Explicações:
+  A. Incorreta. queue_name identifica a entidade do Service Bus a monitorar, não a setting de credencial.
+  B. Incorreta. arg_name controla o nome do parâmetro Python que recebe os dados do trigger; ele não localiza credenciais.
+  C. Incorreta. Uma connection setting é configuração de runtime, não um pacote instalável.
+  D. Correta. A propriedade connection do binding resolve a Function App setting/configuração de conexão nomeada.
+
+Glossário:
+  - Function App: serviço de computação serverless do Azure para executar funções.
+  - Service Bus trigger: binding que dispara uma função quando uma mensagem chega ao Service Bus.
+  - connection: propriedade do binding que referencia a app setting com a configuração de conexão.
+  - app setting: configuração de ambiente de um Function App.
+  - decorator: anotação Python que define o binding da função.
+
+Explicação Geral:
+  Mantenha a referência de connection do binding sincronizada com o nome da app setting que contém a configuração de conexão do Service Bus.
+  Se a setting antiga foi removida, o decorator precisa apontar para a nova setting.
+  Alternativamente, recrie a setting com o nome original.
+
+No Mundo Real:
+  Após rotacionar credenciais do Service Bus, a equipe deve atualizar o nome da connection setting referenciada pelo trigger.
+  Isso garante que o Function App continue processando mensagens sem interrupção.
+
+============================================================
+Questão 47: Ordem de settlement no Service Bus com transação externa
+Domínio: Connect to and consume Azure services
+
+Enunciado:
+Um receiver Python processa uma mensagem do Service Bus, grava o resultado no PostgreSQL e deve remover a mensagem somente após o commit da transação.
+
+Qual ordem de código está correta?
+
+Selecione UMA.
+
+Alternativas:
+  A. receiver.complete_message(msg); process_and_commit(msg)
+  B. process_and_commit(msg); receiver.complete_message(msg) [CORRETA]
+  C. receiver.abandon_message(msg); process_and_commit(msg); receiver.complete_message(msg)
+  D. receiver.dead_letter_message(msg); process_and_commit(msg)
+
+Explicações:
+  A. Incorreta. Se a operação de banco falhar após o completion, a mensagem já foi removida e o trabalho pode ser perdido.
+  B. Correta. Complete a mensagem somente após a operação de negócio durável ter sucesso.
+  C. Incorreta. Abandon libera o lock e torna a mensagem elegível para outro receiver antes de este handler terminar seu trabalho.
+  D. Incorreta. Dead-letter marca a mensagem como não processável e a move para fora do processamento normal antes da operação de negócio executar.
+
+Glossário:
+  - Peek-Lock: modo de recebimento do Service Bus em que a mensagem é bloqueada durante o processamento.
+  - complete_message: settlement que remove a mensagem da fila após processamento bem-sucedido.
+  - abandon_message: settlement que libera a mensagem para redelivery.
+  - dead_letter_message: settlement que move a mensagem para a dead-letter subqueue.
+  - idempotência: propriedade de uma operação que pode ser executada múltiplas vezes sem efeitos colaterais adicionais.
+
+Explicação Geral:
+  Faça o settlement de uma mensagem Peek-Lock após a operação externa ter sido commitada.
+  Torne a operação externa idempotente para segurança em caso de redelivery.
+  A ordem correta é processar e commitar, depois completar a mensagem.
+
+No Mundo Real:
+  Um worker que grava pedidos no PostgreSQL deve completar a mensagem somente após o commit da transação.
+  Se o commit falhar, a mensagem não é completada e pode ser reprocessada.
+
+============================================================
+Questão 48: Padrão de sentinel no App Configuration provider
+Domínio: Secure, monitor, troubleshoot Azure solutions
+
+Enunciado:
+Um serviço Python de longa duração carrega o Azure App Configuration uma vez na inicialização. A equipe quer que a configuração seja atualizada apenas após a automação de deployment atualizar uma chave Sentinel, em vez de verificar cada setting individual quanto a mudanças.
+
+Qual configuração do provider corresponde ao design?
+
+Selecione UMA.
+
+Alternativas:
+  A. Desabilitar o refresh e reiniciar o serviço App Configuration sempre que o Sentinel mudar.
+  B. Configurar refresh_on=[WatchKey('Sentinel')] e chamar o mecanismo de refresh do provider em boundaries apropriados de request/worker. [CORRETA]
+  C. Colocar Sentinel no Key Vault e assumir que o App Configuration recarrega sozinho sem nenhuma chamada de refresh ou atividade de refresh do provider.
+  D. Definir startup_timeout=0 porque o startup timeout controla os triggers de refresh de configuração em runtime.
+
+Explicações:
+  A. Incorreta. Desabilitar o refresh impede que o processo em execução observe mudanças de configuração sem restart.
+  B. Correta. Uma chave sentinel observada pode atuar como o gatilho que faz o provider atualizar o conjunto de configurações carregado.
+  C. Incorreta. Mover a chave não cria comportamento de refresh automático do App Configuration no processo em execução.
+  D. Incorreta. startup_timeout controla por quanto tempo o carregamento inicial pode tentar novamente, não qual chave de runtime dispara um refresh.
+
+Glossário:
+  - sentinel key: chave usada como gatilho para refresh de configuração.
+  - refresh_on: parâmetro do provider que define quais chaves observadas disparam refresh.
+  - WatchKey: classe que representa uma chave observada para refresh.
+  - App Configuration provider: biblioteca que carrega configurações do App Configuration em uma aplicação.
+  - startup_timeout: tempo máximo de tentativa no carregamento inicial.
+
+Explicação Geral:
+  Um padrão de sentinel permite que o deployment atualize várias settings e então altere uma chave observada para sinalizar um refresh coerente.
+  A configuração refresh_on=[WatchKey('Sentinel')] define a chave gatilho.
+  O provider deve ser chamado para aplicar o refresh nos boundaries apropriados.
+
+No Mundo Real:
+  Um deployment pode atualizar dezenas de settings e então alterar a chave Sentinel.
+  A aplicação detecta a mudança do Sentinel e recarrega toda a configuração de forma consistente.
+
+============================================================
+Questão 49: Dead-letter por maxDeliveryCount no Service Bus
+Domínio: Connect to and consume Azure services
+
+Enunciado:
+Uma fila tem maxDeliveryCount configurado. Uma mensagem lança repetidamente a mesma exceção de validação não transiente e é abandonada em todas as tentativas. Nenhuma chamada customizada de dead-letter é feita.
+
+O que você deve esperar após a contagem de entregas exceder o limite configurado?
+
+Selecione UMA.
+
+Alternativas:
+  A. O Service Bus altera automaticamente o corpo da mensagem para incluir a exceção e tenta novamente para sempre.
+  B. O Service Bus move a mensagem para a dead-letter subqueue da fila. [CORRETA]
+  C. A mensagem é movida para um namespace diferente escolhido pelo Azure.
+  D. O Service Bus exclui a mensagem permanentemente sem registro de dead-letter.
+
+Explicações:
+  A. Incorreta. O broker não reescreve o payload da aplicação nem tenta novamente indefinidamente após a política de delivery-count ser excedida.
+  B. Correta. Entregas malsucedidas repetidas além do maxDeliveryCount fazem a mensagem ser dead-lettered para inspeção/tratamento posterior.
+  C. Incorreta. O dead-lettering usa a dead-letter subqueue da entidade, não um namespace selecionado automaticamente.
+  D. Incorreta. A dead-letter queue existe especificamente para reter mensagens que não podem ser entregues ou processadas normalmente sob condições configuradas.
+
+Glossário:
+  - maxDeliveryCount: número máximo de tentativas de entrega antes do dead-lettering.
+  - dead-letter subqueue: subfila que armazena mensagens não processáveis.
+  - abandon: settlement que libera a mensagem para redelivery.
+  - mensagem poison: mensagem que causa falha repetida no processamento.
+  - Service Bus: serviço de mensageria do Azure.
+
+Explicação Geral:
+  Use a dead-letter subqueue como o caminho operacional para mensagens que esgotam as tentativas normais de entrega.
+  Após exceder o maxDeliveryCount, a mensagem é movida automaticamente para a dead-letter subqueue.
+  Isso permite inspeção e tratamento posterior.
+
+No Mundo Real:
+  Uma mensagem com schema inválido que falha repetidamente é movida para a dead-letter queue.
+  A equipe pode inspecionar e corrigir o problema sem bloquear o processamento da fila principal.
+
+============================================================
+Questão 50: KQL para p95 latency de dependências
+Domínio: Secure, monitor, troubleshoot Azure solutions
+
+Enunciado:
+Você precisa identificar qual target de dependência de saída tem a pior latência p95 durante os últimos 30 minutos.
+
+Qual consulta KQL responde melhor à pergunta?
+
+Selecione UMA.
+
+Alternativas:
+  A. AppDependencies | where TimeGenerated > ago(30m) | summarize p95=percentile(DurationMs,95) by Target | top 1 by p95 desc [CORRETA]
+  B. AppRequests | where TimeGenerated > ago(30m) | summarize p95=percentile(DurationMs,95) by Name | top 1 by p95 desc
+  C. AppDependencies | where TimeGenerated > ago(30m) | summarize p95=min(DurationMs) by Target | top 1 by p95 desc
+  D. AppDependencies | where TimeGenerated > ago(30m) | summarize p95=avg(DurationMs) by Success | top 1 by p95 asc
+
+Explicações:
+  A. Correta. Ela calcula o percentil 95 da duração de dependências por Target e retorna o target com o maior valor de p95.
+  B. Incorreta. AppRequests representa requisições de entrada, não targets de dependência de saída.
+  C. Incorreta. Duração mínima não é p95 e não identificaria a cauda lenta de cada target.
+  D. Incorreta. Média agrupada por Success não calcula p95 por target de dependência e a ordem ascendente priorizaria valores menores.
+
+Glossário:
+  - KQL: Kusto Query Language, usada no Azure Monitor e Log Analytics.
+  - AppDependencies: tabela de telemetria de dependências de saída no Application Insights.
+  - AppRequests: tabela de telemetria de requisições de entrada.
+  - percentile: função de agregação que calcula um percentil.
+  - p95: percentil 95, valor abaixo do qual estão 95% das observações.
+
+Explicação Geral:
+  Use percentile(DurationMs,95) agrupado por Target quando a pergunta é especificamente sobre latência p95 de dependências de saída.
+  A tabela correta é AppDependencies.
+  O resultado deve ser ordenado de forma descendente para identificar o pior target.
+
+No Mundo Real:
+  Uma equipe de SRE pode identificar qual dependência externa está causando lentidão.
+  A consulta KQL com p95 por Target revela o gargalo mais crítico.
+
+============================================================
+Questão 51: Substituição do TrueFilter em subscription do Service Bus
+Domínio: Connect to and consume Azure services
+
+Enunciado:
+Uma subscription de tópico do Service Bus foi criada com sua regra padrão e atualmente recebe todas as mensagens. Ela deve receber apenas mensagens cuja propriedade de aplicação priority seja igual a high.
+
+Qual alteração está correta?
+
+Selecione UMA.
+
+Alternativas:
+  A. Adicionar uma regra FalseFilter além do TrueFilter existente e da regra high-priority.
+  B. Adicionar uma segunda regra SQL priority = 'high' e manter a regra TrueFilter padrão inalterada.
+  C. Filtrar mensagens no consumer, mas deixar as regras da subscription inalteradas porque regras do Service Bus não podem inspecionar propriedades de aplicação.
+  D. Substituir a regra TrueFilter padrão por uma regra de filtro SQL como priority = 'high'. [CORRETA]
+
+Explicações:
+  A. Incorreta. Um FalseFilter não cancela um TrueFilter separado; o TrueFilter continua correspondendo a todas as mensagens.
+  B. Incorreta. Regras sem actions são efetivamente combinadas com OR; manter um TrueFilter ainda permite que todas as mensagens entrem na subscription.
+  C. Incorreta. Filtros SQL do Service Bus podem avaliar propriedades de aplicação, então filtragem no broker é suportada.
+  D. Correta. A regra padrão corresponde a todas as mensagens, então ela deve ser removida/substituída se a subscription deve conter apenas mensagens high-priority.
+
+Glossário:
+  - subscription: entidade do Service Bus que recebe cópias de mensagens de um tópico.
+  - TrueFilter: regra padrão que corresponde a todas as mensagens.
+  - SQL filter: filtro que avalia expressões SQL sobre propriedades de mensagens.
+  - application property: propriedade customizada anexada a uma mensagem.
+  - tópico: entidade de publicação do Service Bus.
+
+Explicação Geral:
+  Uma nova subscription começa com uma regra match-all; filtragem restritiva exige substituir/remover essa regra padrão, não apenas adicionar outra regra positiva.
+  A regra padrão TrueFilter deve ser removida ou substituída.
+  A nova regra priority = 'high' garante que apenas mensagens high-priority sejam recebidas.
+
+No Mundo Real:
+  Uma subscription de alertas críticos deve receber apenas mensagens marcadas como high priority.
+  Substituir a regra padrão por um SQL filter garante que mensagens de baixa prioridade não sejam entregues.
+
+============================================================
+Questão 52: Change feed pull model no Cosmos DB para Python
+Domínio: Develop AI solutions by using Azure data management services
+
+Enunciado:
+Uma equipe precisa processar mudanças do Cosmos DB em Python e gerenciar o checkpoint de progresso por conta própria. O arquiteto propõe usar a biblioteca Cosmos DB Change Feed Processor exatamente como nos exemplos .NET.
+
+Qual resposta é tecnicamente correta para o SDK Python atual?
+
+Selecione UMA.
+
+Alternativas:
+  A. Usar GetChangeFeedProcessorBuilder do azure.cosmos.Container em Python e armazenar leases em um lease container.
+  B. Habilitar a consistência Strong; o Python então expõe o mesmo Change Feed Processor builder que o .NET.
+  C. Usar o change feed pull model em Python e gerenciar o estado de continuation/checkpoint na aplicação porque a biblioteca Change Feed Processor não está disponível para Python. [CORRETA]
+  D. Usar Redis Streams como o checkpoint store obrigatório para o Python Change Feed Processor.
+
+Explicações:
+  A. Incorreta. GetChangeFeedProcessorBuilder é um padrão de API .NET e não é exposto pelo SDK Python do Cosmos.
+  B. Incorreta. O nível de consistência não adiciona APIs de SDK não suportadas.
+  C. Correta. A Microsoft documenta a biblioteca Change Feed Processor para .NET e Java, enquanto Python usa o change feed pull model com progresso gerenciado pela aplicação.
+  D. Incorreta. Redis Streams não é um componente obrigatório do change feed pull model do Cosmos DB em Python.
+
+Glossário:
+  - Change Feed: feed de mudanças do Cosmos DB que registra inserções e atualizações.
+  - Change Feed Processor: biblioteca que gerencia leases e checkpoints automaticamente.
+  - pull model: modelo em que a aplicação puxa mudanças e gerencia o progresso.
+  - continuation token: token que representa a posição no change feed.
+  - lease container: container usado para armazenar leases no modelo processor.
+
+Explicação Geral:
+  Não copie uma implementação .NET Change Feed Processor para Python; escolha o pull model suportado pelo Python e a estratégia de checkpoint.
+  A biblioteca Change Feed Processor está disponível para .NET e Java.
+  Em Python, use o change feed pull model e gerencie o continuation token na aplicação.
+
+No Mundo Real:
+  Uma aplicação Python que processa mudanças no Cosmos DB deve usar o pull model.
+  Ela armazena o continuation token em um storage próprio para retomar o processamento após restart.
+
+============================================================
+Questão 53: KQL para dependências acima de dois segundos
+Domínio: Secure, monitor, troubleshoot Azure solutions
+
+Enunciado:
+Você consulta telemetria do Application Insights em um workspace do Log Analytics. Qual consulta KQL retorna chamadas de dependência individuais que levaram mais de dois segundos?
+
+Selecione UMA.
+
+Alternativas:
+  A. AppDependencies | where DurationMs < 2000
+  B. AppDependencies | where DurationMs > 2000 [CORRETA]
+  C. AppDependencies | where DurationMs > 2
+  D. AppRequests | where DurationMs > 2000
+
+Explicações:
+  A. Incorreta. Isso seleciona chamadas de dependência menores que dois segundos.
+  B. Correta. AppDependencies contém telemetria de dependências e DurationMs é numérico em milissegundos, então dois segundos é 2000 ms.
+  C. Incorreta. DurationMs é medido em milissegundos, então > 2 significa mais de dois milissegundos, não dois segundos.
+  D. Incorreta. O threshold está correto, mas AppRequests contém telemetria de requisições de entrada, não chamadas de dependência.
+
+Glossário:
+  - AppDependencies: tabela de telemetria de dependências.
+  - DurationMs: duração em milissegundos.
+  - AppRequests: tabela de telemetria de requisições de entrada.
+  - KQL: Kusto Query Language.
+  - Application Insights: serviço de APM do Azure Monitor.
+
+Explicação Geral:
+  Use a tabela que representa chamadas de dependência e compare seu campo de duração em milissegundos com o threshold convertido corretamente.
+  A tabela correta é AppDependencies.
+  Dois segundos equivalem a 2000 ms.
+
+No Mundo Real:
+  Uma equipe pode identificar chamadas de dependência lentas que impactam a experiência do usuário.
+  A consulta KQL com DurationMs > 2000 revela dependências que excedem dois segundos.
+
+============================================================
+Questão 54: Autorização para resolver Key Vault reference
+Domínio: Secure, monitor, troubleshoot Azure solutions
+
+Enunciado:
+Uma aplicação Python carrega uma setting do Azure App Configuration cujo conteúdo é uma referência do Key Vault. A managed identity da aplicação tem App Configuration Data Reader, mas nenhuma permissão de secret no Key Vault. O provider está configurado para resolver referências do Key Vault.
+
+Qual autorização adicional é necessária?
+
+Selecione UMA.
+
+Alternativas:
+  A. Conceder apenas App Configuration Data Owner; o App Configuration lerá qualquer secret do Key Vault em nome da identity.
+  B. Conceder à identity permissão para ler o secret referenciado no Key Vault, por exemplo uma role apropriada de data plane de secret do Key Vault sob o modelo de autorização do vault. [CORRETA]
+  C. Nenhuma permissão adicional é necessária porque uma referência do Key Vault contém o valor do secret dentro do App Configuration.
+  D. Conceder Key Vault Reader à identity.
+
+Explicações:
+  A. Incorreta. Permissões de dados do App Configuration não conferem automaticamente permissões de leitura de secret no Key Vault entre serviços.
+  B. Correta. A referência armazena um ponteiro, e a aplicação/provider deve estar autorizada a recuperar o secret real do Key Vault.
+  C. Incorreta. Uma referência do Key Vault evita armazenar o valor do secret no App Configuration; ela não embute o secret em si.
+  D. Incorreta. Key Vault Reader pode ler metadados, mas não valores de secret; resolver a referência requer permissão para obter o valor do secret.
+
+Glossário:
+  - Key Vault reference: referência armazenada no App Configuration que aponta para um secret no Key Vault.
+  - data plane: camada de acesso efetivo aos dados.
+  - Key Vault Secrets User: role RBAC que permite ler valores de secrets.
+  - Key Vault Reader: role RBAC que permite ler metadados, mas não valores de secret.
+  - managed identity: identidade gerenciada usada por uma aplicação.
+
+Explicação Geral:
+  Resolver uma referência do Key Vault cruza duas fronteiras de autorização: acesso ao App Configuration e acesso ao secret no Key Vault.
+  A identity precisa de permissão de leitura de secret no Key Vault.
+  Isso pode ser feito com uma role de data plane apropriada, como Key Vault Secrets User.
+
+No Mundo Real:
+  Uma aplicação que lê uma connection string armazenada como Key Vault reference precisa de permissão no App Configuration e no Key Vault.
+  Isso garante que o secret nunca seja armazenado diretamente no App Configuration.
+
+============================================================
+Questão 55: Filtros combinados no Event Grid
+Domínio: Connect to and consume Azure services
+
+Enunciado:
+Uma subscription do Event Grid deve aceitar apenas eventos BlobCreated cujo subject comece com /blobServices/default/containers/contracts/ e cujo data.contentLength seja maior que 1.000.000.
+
+Qual configuração é necessária?
+
+Selecione UMA.
+
+Alternativas:
+  A. Usar apenas subjectBeginsWith porque filtros de subject também avaliam data.contentLength.
+  B. Combinar um event-type filter, subjectBeginsWith e um filtro numérico avançado em data.contentLength. [CORRETA]
+  C. Usar um filtro SQL do Service Bus na subscription do Event Grid.
+  D. Usar apenas um filtro avançado em data.contentLength porque ele automaticamente restringe o event type a BlobCreated.
+
+Explicações:
+  A. Incorreta. A filtragem de subject apenas avalia a string do subject e não aplica um predicado numérico aos dados do evento.
+  B. Correta. Os três requisitos dizem respeito a três atributos independentes do evento, então configure os tipos de filtro correspondentes do Event Grid em conjunto.
+  C. Incorreta. Regras SQL do Service Bus são um recurso de subscription do Service Bus, não o mecanismo de filtragem de subscription do Event Grid.
+  D. Incorreta. Apenas um filtro avançado de dados não implica restrição de event type a BlobCreated nem o prefixo de subject exigido.
+
+Glossário:
+  - Event Grid: serviço de roteamento de eventos do Azure.
+  - subjectBeginsWith: filtro que compara o prefixo do subject do evento.
+  - advanced filter: filtro que avalia propriedades de dados do evento com operadores.
+  - BlobCreated: evento emitido quando um blob é criado.
+  - event-type filter: filtro que restringe o tipo do evento.
+
+Explicação Geral:
+  Filtros do Event Grid podem ser combinados para que predicados de type, subject e propriedades de dados se apliquem juntos ao conjunto de eventos entregues.
+  Configure event-type filter para BlobCreated.
+  Configure subjectBeginsWith para o prefixo desejado.
+  Configure um filtro numérico avançado em data.contentLength.
+
+No Mundo Real:
+  Uma subscription pode processar apenas blobs grandes criados no container contracts.
+  A combinação de filtros garante que apenas eventos relevantes sejam entregues.
+
+============================================================
+Questão 56: ACR quick build sem Docker local
+Domínio: Develop containerized solutions on Azure
+
+Enunciado:
+Um build agent tem o código-fonte da aplicação e um Dockerfile, mas não tem Docker instalado. A imagem deve ser construída no Azure e enviada para o registry existente contosoacr como api:v2.
+
+Qual comando o agent deve executar a partir do diretório de origem?
+
+Selecione UMA.
+
+Alternativas:
+  A. az acr task create --registry contosoacr --name build-api --image api:v2
+  B. az acr import --name contosoacr --source . --image api:v2
+  C. az acr build --registry contosoacr --image api:v2 . [CORRETA]
+  D. az acr run --registry contosoacr --cmd 'docker push contosoacr.azurecr.io/api:v2' /dev/null
+
+Explicações:
+  A. Incorreta. Criar uma ACR Task define uma task mas não executa por si só o build imediato solicitado a partir do contexto de origem atual.
+  B. Incorreta. az acr import copia uma imagem existente de outro registry ou origem; ele não constrói um Dockerfile a partir de um diretório de origem local.
+  C. Correta. az acr build executa um ACR quick build a partir do contexto de origem fornecido e pode enviar o resultado com tag para o registry sem um Docker daemon local.
+  D. Incorreta. Um comando run que apenas faz push de uma imagem assume que a imagem já existe no ambiente da task; ele não constrói a origem fornecida.
+
+Glossário:
+  - ACR: Azure Container Registry, registry de containers gerenciado do Azure.
+  - az acr build: comando que constrói uma imagem no ACR a partir de um contexto de origem.
+  - quick build: build executado no ACR sem necessidade de Docker local.
+  - Dockerfile: arquivo que define como construir uma imagem de container.
+  - az acr import: comando que importa imagens de outro registry.
+
+Explicação Geral:
+  Use um ACR quick build quando o requisito é construir a partir da origem no Azure e enviar diretamente para o ACR sem Docker local.
+  O comando az acr build envia o contexto de origem para o ACR.
+  A imagem é construída e armazenada no registry com a tag especificada.
+
+No Mundo Real:
+  Um pipeline de CI pode construir imagens diretamente no ACR sem precisar de Docker no agente de build.
+  Isso simplifica a infraestrutura de build e acelera o processo.
+
+============================================================
+Questão 57: Inicialização do Azure Monitor OpenTelemetry
+Domínio: Secure, monitor, troubleshoot Azure solutions
+
+Enunciado:
+Uma API web Python deve exportar traces, métricas e logs do OpenTelemetry para o Azure Monitor/Application Insights usando a distribuição Azure Monitor OpenTelemetry. A connection string do Application Insights é fornecida via configuração.
+
+Qual inicialização é apropriada?
+
+Selecione UMA.
+
+Alternativas:
+  A. from azure.servicebus import ServiceBusClient
+ServiceBusClient(connection_string).enable_tracing()
+  B. from azure.identity import DefaultAzureCredential
+DefaultAzureCredential().export_all_telemetry(connection_string)
+  C. from azure.monitor.opentelemetry import configure_azure_monitor
+configure_azure_monitor(connection_string=connection_string) [CORRETA]
+  D. logging.basicConfig(application_insights_connection_string=connection_string)
+
+Explicações:
+  A. Incorreta. ServiceBusClient é um cliente de mensageria e não inicializa a exportação OpenTelemetry da aplicação dessa forma.
+  B. Incorreta. DefaultAzureCredential obtém tokens; não é uma API de exportador de telemetria.
+  C. Correta. configure_azure_monitor é o ponto de entrada de configuração da distribuição Azure Monitor OpenTelemetry.
+  D. Incorreta. Python logging.basicConfig não aceita uma connection string do Application Insights como configuração de exportador OpenTelemetry.
+
+Glossário:
+  - OpenTelemetry: padrão aberto para observabilidade com traces, métricas e logs.
+  - Azure Monitor OpenTelemetry: distribuição da Microsoft para exportar telemetria ao Azure Monitor.
+  - configure_azure_monitor: função que inicializa a exportação de telemetria para o Azure Monitor.
+  - connection string: string de conexão do Application Insights.
+  - Application Insights: serviço de APM do Azure Monitor.
+
+Explicação Geral:
+  Inicialize a distribuição Azure Monitor OpenTelemetry com configure_azure_monitor e a configuração de destino de telemetria apropriada.
+  A connection string do Application Insights deve ser passada como parâmetro.
+  Isso habilita traces, métricas e logs automaticamente.
+
+No Mundo Real:
+  Uma API Python pode exportar telemetria para o Application Insights com uma única linha de configuração.
+  Isso simplifica a instrumentação e melhora a observabilidade.
+
+============================================================
+Questão 58: Propagação de contexto W3C entre produtor e consumidor
+Domínio: Secure, monitor, troubleshoot Azure solutions
+
+Enunciado:
+Dois serviços exportam spans OpenTelemetry para o mesmo recurso do Application Insights. Requisições HTTP correlacionam corretamente, mas o trabalho enviado através de um wrapper customizado do Service Bus aparece como um novo trace no consumidor. Ambos os serviços estão instrumentados.
+
+Qual causa você deve investigar primeiro?
+
+Selecione UMA.
+
+Alternativas:
+  A. O consumidor inicia um novo root span em vez de usar um parent context extraído.
+  B. O consumidor tem muitas réplicas; OpenTelemetry exige uma réplica para correlação de trace.
+  C. O wrapper não está propagando o contexto W3C trace no carrier da mensagem entre produtor e consumidor. [CORRETA]
+  D. Ambos os serviços usam o mesmo recurso do Application Insights, o que força a divisão de traces.
+
+Explicações:
+  A. Incorreta. Iniciar um root span explícito no consumidor tem o mesmo sintoma: a telemetria do consumidor forma um trace separado em vez de continuar o trace do produtor.
+  B. Incorreta. O trace context é projetado para fluir entre serviços distribuídos e escalados e não exige uma única réplica.
+  C. Correta. Um novo trace no boundary assíncrono indica fortemente que o parent trace context não foi injetado/extraído através do transporte de mensagem.
+  D. Incorreta. Usar o mesmo destino de telemetria ajuda a consultar dados correlacionados e não quebra a parentage do trace por si só.
+
+Glossário:
+  - W3C trace context: padrão de propagação de contexto de trace entre serviços.
+  - span: unidade de trabalho em um trace OpenTelemetry.
+  - parent context: contexto do span pai usado para correlacionar traces.
+  - carrier: estrutura que transporta o contexto entre serviços.
+  - root span: span inicial de um trace.
+
+Explicação Geral:
+  Quebra de continuidade de trace em um boundary de transporte geralmente indica falta de propagação de contexto nesse boundary.
+  Injete o trace context no carrier ao enviar a mensagem.
+  Extraia o trace context no consumidor para continuar o mesmo trace.
+
+No Mundo Real:
+  Uma mensagem enviada via Service Bus deve carregar o trace context do produtor.
+  O consumidor extrai esse contexto e inicia seu span como filho, mantendo o trace distribuído.
+
+============================================================
+Questão 59: Ordem de selectors e labels no App Configuration
+Domínio: Secure, monitor, troubleshoot Azure solutions
+
+Enunciado:
+O Azure App Configuration contém estes valores:
+
+(Sem label) Model:Endpoint = https://prod.example
+Label dev Model:Endpoint = https://dev.example
+
+O provider Python carrega selectors nesta ordem:
+1. sem label
+2. dev
+
+Ambos os selectors correspondem a Model:Endpoint. Qual valor é exposto pela configuração resultante?
+
+Selecione UMA.
+
+Alternativas:
+  A. https://prod.example
+  B. Configuration load error
+  C. Ambos os valores de label
+  D. https://dev.example [CORRETA]
+
+Explicações:
+  A. Incorreta. O valor sem label é carregado primeiro e depois é sobrescrito pela setting com label dev carregada posteriormente.
+  B. Incorreta. Usar labels para fornecer overrides específicos de ambiente é suportado e não torna o carregamento inválido.
+  C. Incorreta. O provider resolve a chave carregada para um valor efetivo, em vez de retornar automaticamente todas as variantes de label como array.
+  D. Correta. Quando múltiplos selectors carregam a mesma chave, o valor do selector posterior sobrescreve o anterior.
+
+Glossário:
+  - selector: configuração que define quais chaves e labels o provider carrega.
+  - label: rótulo que permite variantes de uma mesma chave no App Configuration.
+  - override: substituição de valor por uma configuração mais específica.
+  - provider: biblioteca que carrega configurações do App Configuration.
+  - App Configuration: serviço de configuração centralizada do Azure.
+
+Explicação Geral:
+  A ordenação de selectors é significativa quando labels intencionalmente sobrescrevem um valor de configuração base.
+  O valor sem label é carregado primeiro.
+  O valor com label dev é carregado depois e sobrescreve o anterior.
+
+No Mundo Real:
+  Uma aplicação pode usar labels para sobrescrever configurações de produção com valores específicos de ambiente.
+  A ordem dos selectors garante que o valor correto seja exposto.
+
+============================================================
+Questão 60: Escolha de índice ANN no pgvector
+Domínio: Develop AI solutions by using Azure data management services
+
+Enunciado:
+Uma tabela vetorial PostgreSQL recebe inserções contínuas. A equipe deseja um índice aproximado que possa ser criado antes da tabela ser populada e que geralmente ofereça um melhor tradeoff de velocidade de consulta/recall do que o IVFFlat, aceitando maior tempo de build e uso de memória.
+
+Qual índice você deve escolher?
+
+Selecione UMA.
+
+Alternativas:
+  A. IVFFlat
+  B. Hash
+  C. HNSW [CORRETA]
+  D. B-tree
+
+Explicações:
+  A. Incorreta. IVFFlat requer comportamento de clustering/training e geralmente é melhor construído após o carregamento de dados representativos.
+  B. Incorreta. Um índice hash é para acesso estilo igualdade e não implementa busca vetorial nearest-neighbor.
+  C. Correta. HNSW não requer a etapa de training do IVFFlat e tipicamente fornece um melhor tradeoff de velocidade/recall ao custo de mais tempo de build e memória.
+  D. Incorreta. Uma B-tree não fornece semântica de approximate nearest-neighbor para o operador de distância de embedding.
+
+Glossário:
+  - pgvector: extensão do PostgreSQL para armazenar e buscar vetores.
+  - HNSW: Hierarchical Navigable Small World, algoritmo de índice ANN.
+  - IVFFlat: índice ANN baseado em clustering invertido.
+  - ANN: Approximate Nearest Neighbor, busca aproximada por vizinhos mais próximos.
+  - recall: proporção de vizinhos verdadeiros recuperados pela busca aproximada.
+
+Explicação Geral:
+  HNSW é apropriado quando qualidade/desempenho de consulta é priorizado sobre memória e tempo de build do índice, especialmente quando os dados não são pré-carregados.
+  Ele não requer a etapa de training do IVFFlat.
+  Oferece melhor recall e velocidade de consulta.
+
+No Mundo Real:
+  Uma aplicação de RAG com inserções contínuas de embeddings pode usar HNSW para busca eficiente.
+  O índice pode ser criado antes do carregamento completo dos dados.

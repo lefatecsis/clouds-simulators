@@ -1,0 +1,1107 @@
+============================================================
+Questão 1: Operador where para filtrar SeverityLevel
+Domínio: S2.2 | Write KQL queries to analyze logs and metrics
+
+Enunciado:
+Qual operador KQL filtra linhas para SeverityLevel >= 3?
+
+Selecione UMA.
+
+Alternativas:
+  A. `render`
+  B. `project`
+  C. `summarize`
+  D. `where` [CORRETA]
+
+Explicações:
+  A. Incorreta. render escolhe uma visualização.
+  B. Incorreta. project seleciona ou calcula colunas.
+  C. Incorreta. summarize agrega linhas.
+  D. Correta. where mantém apenas linhas que satisfazem uma condição booleana.
+
+Glossário:
+  - KQL: Kusto Query Language, usada no Azure Monitor.
+  - where: operador que filtra linhas por condição booleana.
+  - SeverityLevel: campo de severidade em logs do Application Insights.
+  - summarize: operador de agregação de linhas.
+  - project: operador que seleciona ou calcula colunas.
+
+Explicação Geral:
+  Use where cedo para reduzir o conjunto de dados antes de transformações ou agregações caras.
+  Filtros antecipados melhoram desempenho de consultas em grandes volumes.
+  Referência oficial: Get started with Azure Monitor log queries — https://learn.microsoft.com/en-us/azure/azure-monitor/logs/get-started-queries
+
+No Mundo Real:
+  Reduzir custo e tempo de consulta filtrando antes de agregar.
+  Isolar erros em dashboards com where em SeverityLevel.
+
+============================================================
+Questão 2: Connection string do Application Insights via env var
+Domínio: S2.1 | Trace distributed systems with OpenTelemetry SDKs
+
+Enunciado:
+Uma app Python hospedada não passa a connection string de destino no código. Qual variável de ambiente deve configurar a exportação para o Application Insights?
+
+Selecione UMA.
+
+Alternativas:
+  A. `SERVICEBUS_MAX_DELIVERY`
+  B. `AZURE_ACR_TAG`
+  C. `APPLICATIONINSIGHTS_CONNECTION_STRING` [CORRETA]
+  D. `PGVECTOR_PROBES`
+
+Explicações:
+  A. Incorreta. É uma configuração de retry de mensageria.
+  B. Incorreta. Uma tag de imagem não tem relação.
+  C. Correta. A distribuição do Azure Monitor lê APPLICATIONINSIGHTS_CONNECTION_STRING.
+  D. Incorreta. É um conceito de tuning de busca vetorial.
+
+Glossário:
+  - APPLICATIONINSIGHTS_CONNECTION_STRING: variável que configura o destino de telemetria.
+  - Application Insights: serviço de APM e telemetria do Azure Monitor.
+  - OpenTelemetry: padrão aberto de instrumentação.
+  - Distribuição do Azure Monitor: SDK que coleta telemetria para o Azure Monitor.
+  - Env var: variável de ambiente.
+
+Explicação Geral:
+  Mantenha o destino de telemetria na configuração hospedada em vez de embutir no código-fonte.
+  A connection string pode ser referenciada por app settings e Key Vault.
+  Referência oficial: Enable Azure Monitor OpenTelemetry — https://learn.microsoft.com/en-us/azure/azure-monitor/app/opentelemetry-enable
+
+No Mundo Real:
+  Trocar o destino de telemetria por ambiente sem alterar código.
+  Evitar vazamento de connection strings no repositório.
+
+============================================================
+Questão 3: AzureAppConfigurationClient com DefaultAzureCredential
+Domínio: S1.2 | Store and retrieve application configuration with Azure App Configuration
+
+Enunciado:
+Qual construção de client usa autenticação Microsoft Entra para um store do App Configuration?
+
+Selecione UMA.
+
+Alternativas:
+  A. `SecretClient(vault_url=endpoint, credential=None)`
+  B. `CosmosClient(endpoint, anonymous=True)`
+  C. `AzureAppConfigurationClient(base_url=endpoint, credential=DefaultAzureCredential())` [CORRETA]
+  D. `ServiceBusClient.from_queue(endpoint)`
+
+Explicações:
+  A. Incorreta. SecretClient aponta para o Key Vault.
+  B. Incorreta. O Cosmos DB não usa acesso anônimo aqui.
+  C. Correta. O client do App Configuration aceita o endpoint do store e uma credencial de token.
+  D. Incorreta. Não é um padrão de client do Service Bus.
+
+Glossário:
+  - AzureAppConfigurationClient: client Python do App Configuration.
+  - DefaultAzureCredential: credencial que seleciona automaticamente o método de autenticação.
+  - Microsoft Entra: serviço de identidade do Azure.
+  - Data-plane: plano de acesso a dados do serviço.
+  - Token credential: credencial baseada em token.
+
+Explicação Geral:
+  Use uma credencial de token e conceda à identidade acesso data-plane ao App Configuration.
+  DefaultAzureCredential simplifica o uso de managed identity e credenciais de desenvolvedor.
+  Referência oficial: Azure App Configuration Python quickstart — https://learn.microsoft.com/en-us/azure/azure-app-configuration/quickstart-python
+
+No Mundo Real:
+  Autenticar no App Configuration sem segredos embutidos.
+  Usar managed identity em produção e Azure CLI localmente.
+
+============================================================
+Questão 4: Práticas para reduzir exposição de segredos
+Domínio: S1.1 | Secure Key Vault secrets, including rotation and retrieval
+
+Enunciado:
+Quais DUAS práticas reduzem a exposição de segredos em um serviço de alto throughput?
+
+Selecione DUAS.
+
+Alternativas:
+  A. Evitar logar o valor retornado por get_secret [CORRETA]
+  B. Colocar o segredo na tag da imagem
+  C. Retornar o segredo em respostas de health-check
+  D. Fazer cache do segredo recuperado apenas por um período limitado apropriado e protegê-lo em memória [CORRETA]
+
+Explicações:
+  A. Correta. Valores de segredo não devem entrar em logs de aplicação ou diagnóstico.
+  B. Incorreta. Tags de imagem são metadados visíveis.
+  C. Incorreta. Endpoints de health nunca devem expor credenciais.
+  D. Correta. Cache limitado reduz chamadas ao vault respeitando a rotação e protegendo dados em memória.
+
+Glossário:
+  - get_secret: operação do Key Vault que retorna um segredo.
+  - Cache: armazenamento temporário de valores.
+  - Rotação: troca periódica de credenciais.
+  - Health-check: endpoint que reporta saúde do serviço.
+  - Exposição: vazamento de informação sensível.
+
+Explicação Geral:
+  Proteja valores de segredo durante recuperação, uso em memória, diagnóstico e refresh.
+  Cache com TTL curto equilibra desempenho e segurança.
+  Referência oficial: Azure Key Vault secrets Python quickstart — https://learn.microsoft.com/en-us/azure/key-vault/secrets/quick-create-python
+
+No Mundo Real:
+  Evitar que segredos apareçam em logs de erro.
+  Reduzir chamadas ao Key Vault com cache seguro.
+
+============================================================
+Questão 5: Propagação de trace context entre serviços
+Domínio: S2.1 | Trace distributed systems with OpenTelemetry SDKs
+
+Enunciado:
+Uma API chama um worker, que consulta o PostgreSQL. O que deve ser propagado para que os spans apareçam em um único trace fim a fim?
+
+Selecione UMA.
+
+Alternativas:
+  A. Trace context entre processos e fronteiras de rede [CORRETA]
+  B. A política de eviction do Redis
+  C. A senha de admin do banco de dados
+  D. A política de retenção do ACR
+
+Explicações:
+  A. Correta. O trace context vincula spans downstream à operação pai upstream.
+  B. Incorreta. Eviction de cache não correlaciona spans.
+  C. Incorreta. Credenciais não devem ser propagadas como contexto de telemetria.
+  D. Incorreta. Limpeza de registry não correlaciona requisições.
+
+Glossário:
+  - Trace context: identificadores que correlacionam spans em um trace.
+  - Span: unidade de trabalho em um trace distribuído.
+  - Distributed tracing: rastreamento de requisições entre serviços.
+  - OpenTelemetry: padrão de instrumentação.
+  - Trace: conjunto de spans de uma operação fim a fim.
+
+Explicação Geral:
+  O rastreamento distribuído depende da propagação de contexto entre serviços e dependências instrumentados.
+  Sem propagação, spans aparecem como traces separados.
+  Referência oficial: Enable Azure Monitor OpenTelemetry — https://learn.microsoft.com/en-us/azure/azure-monitor/app/opentelemetry-enable
+
+No Mundo Real:
+  Correlacionar latência entre API, worker e banco.
+  Diagnosticar gargalos em arquiteturas de microsserviços.
+
+============================================================
+Questão 6: Recuperar versão específica de segredo
+Domínio: S1.1 | Secure Key Vault secrets, including rotation and retrieval
+
+Enunciado:
+Um rollback precisa do valor anterior do segredo DbPassword em vez da versão atual. O que a chamada de recuperação deve incluir?
+
+Selecione UMA.
+
+Alternativas:
+  A. O identificador da versão exigida do segredo [CORRETA]
+  B. Uma métrica de distância do Redis
+  C. Um nome de subscription do Service Bus
+  D. Um peso de tráfego do Container Apps
+
+Explicações:
+  A. Correta. O Key Vault suporta recuperar um segredo nomeado em uma versão específica.
+  B. Incorreta. Métricas vetoriais não têm relação.
+  C. Incorreta. Metadados de mensageria não selecionam versão de segredo.
+  D. Incorreta. Roteamento de tráfego não seleciona valores de segredo.
+
+Glossário:
+  - Secret version: versão imutável de um segredo no Key Vault.
+  - Rollback: retorno a uma versão anterior.
+  - Key Vault: serviço de armazenamento de segredos do Azure.
+  - Version identifier: identificador de uma versão específica.
+  - DbPassword: nome de segredo de exemplo.
+
+Explicação Geral:
+  Omita a versão para obter o valor atual; informe uma versão quando um rollback controlado exigir um valor histórico.
+  Versões são imutáveis e preservadas para auditoria.
+  Referência oficial: Azure Key Vault secrets Python quickstart — https://learn.microsoft.com/en-us/azure/key-vault/secrets/quick-create-python
+
+No Mundo Real:
+  Reverter credenciais após falha de rotação.
+  Auditar valores históricos de segredos.
+
+============================================================
+Questão 7: Nova versão ao sobrescrever segredo
+Domínio: S1.1 | Secure Key Vault secrets, including rotation and retrieval
+
+Enunciado:
+Uma função grava um valor de substituição sob um nome de segredo existente no Key Vault. Como o Key Vault preserva o histórico?
+
+Selecione UMA.
+
+Alternativas:
+  A. Ele cria uma nova versão do segredo [CORRETA]
+  B. Ele exclui automaticamente todas as versões antigas
+  C. Ele edita a versão anterior in-place
+  D. Ele armazena o valor em uma tag do ACR
+
+Explicações:
+  A. Correta. Definir o mesmo nome de segredo cria uma nova versão imutável.
+  B. Incorreta. Versões antigas não são excluídas automaticamente por essa operação.
+  C. Incorreta. Versões existentes não são editadas in-place.
+  D. Incorreta. Metadados de container não são armazenamento de segredo.
+
+Glossário:
+  - Secret version: versão imutável de um segredo.
+  - In-place edit: alteração do mesmo registro sem criar versão.
+  - Rotação: substituição controlada de credenciais.
+  - Key Vault: serviço de segredos do Azure.
+  - ACR tag: metadado de imagem de container.
+
+Explicação Geral:
+  Segredos versionados permitem rotação escalonada e rollback mantendo valores históricos.
+  Cada escrita no mesmo nome gera uma nova versão.
+  Referência oficial: Automate secret rotation in Key Vault — https://learn.microsoft.com/en-us/azure/key-vault/secrets/tutorial-rotation
+
+No Mundo Real:
+  Manter histórico para auditoria e rollback.
+  Rotacionar credenciais sem perder versões anteriores.
+
+============================================================
+Questão 8: Evento SecretNearExpiry para rotação
+Domínio: S1.1 | Secure Key Vault secrets, including rotation and retrieval
+
+Enunciado:
+Um fluxo de rotação deve começar antes de uma credencial de banco expirar. Qual evento o Key Vault pode publicar para esse fim?
+
+Selecione UMA.
+
+Alternativas:
+  A. SecretNearExpiry [CORRETA]
+  B. BlobCreated
+  C. ContainerAppRevisionReady
+  D. RedisKeyEvicted
+
+Explicações:
+  A. Correta. SecretNearExpiry pode ser roteado pelo Event Grid para a lógica de rotação.
+  B. Incorreta. BlobCreated é um evento do Storage.
+  C. Incorreta. Não é um evento de segredo do Key Vault.
+  D. Incorreta. Eviction do Redis não é um evento do Key Vault.
+
+Glossário:
+  - SecretNearExpiry: evento do Key Vault que indica proximidade de expiração.
+  - Event Grid: serviço de roteamento de eventos do Azure.
+  - Rotação: substituição periódica de credenciais.
+  - BlobCreated: evento do Azure Storage.
+  - Expiração: data limite de validade de um segredo.
+
+Explicação Geral:
+  Use eventos de near-expiry do Key Vault para iniciar rotação event-driven antes da expiração.
+  Roteie eventos via Event Grid para funções de rotação.
+  Referência oficial: Automate secret rotation in Key Vault — https://learn.microsoft.com/en-us/azure/key-vault/secrets/tutorial-rotation
+
+No Mundo Real:
+  Automatizar rotação de credenciais antes do vencimento.
+  Evitar indisponibilidade por credenciais expiradas.
+
+============================================================
+Questão 9: Sentinel key para refresh consistente
+Domínio: S1.2 | Store and retrieve application configuration with Azure App Configuration
+
+Enunciado:
+Várias configurações relacionadas devem ser atualizadas juntas somente após todos os valores serem atualizados. Qual padrão a aplicação Python deve usar?
+
+Selecione UMA.
+
+Alternativas:
+  A. Atualizar os valores primeiro e depois atualizar uma sentinel key monitorada [CORRETA]
+  B. Reiniciar o store do App Configuration
+  C. Colocar as configurações em tags de imagem separadas
+  D. Não monitorar nenhuma key e assumir que o provider faz polling de tudo
+
+Explicações:
+  A. Correta. Atualizar uma sentinel por último dispara um refresh após o conjunto lógico de mudanças estar completo.
+  B. Incorreta. O store não precisa de restart.
+  C. Incorreta. Tags de imagem não são configuração de aplicação.
+  D. Incorreta. O provider Python monitora watch keys configuradas, não todas as keys selecionadas automaticamente.
+
+Glossário:
+  - Sentinel key: key monitorada que dispara refresh após mudanças relacionadas.
+  - Refresh: recarga de configuração pela aplicação.
+  - Watch key: key configurada para ser monitorada.
+  - App Configuration: serviço de configuração centralizada do Azure.
+  - Polling: consulta periódica ao store.
+
+Explicação Geral:
+  Uma sentinel reduz requisições de refresh e ajuda a aplicação a observar um grupo consistente de configurações.
+  Atualize os valores e, por último, a sentinel monitorada.
+  Referência oficial: Use dynamic configuration in Python — https://learn.microsoft.com/en-us/azure/azure-app-configuration/enable-dynamic-configuration-python
+
+No Mundo Real:
+  Evitar leitura de configurações em estado inconsistente.
+  Reduzir chamadas ao App Configuration com refresh controlado.
+
+============================================================
+Questão 10: Contagem de requests por AppRoleName
+Domínio: S2.2 | Write KQL queries to analyze logs and metrics
+
+Enunciado:
+No workspace do Log Analytics vinculado ao Application Insights, analistas consultam a tabela AppRequests. Eles precisam do número de registros de request para cada role de aplicação. Qual query atende ao requisito?
+
+Selecione UMA.
+
+Alternativas:
+  A. `AppRequests | summarize count() by AppRoleInstance`
+  B. `AppTraces | summarize count() by AppRoleName`
+  C. `AppRequests | summarize count() by cloud_RoleName`
+  D. `AppRequests | summarize count() by AppRoleName` [CORRETA]
+
+Explicações:
+  A. Incorreta. Agrupa instâncias, não a role lógica da aplicação.
+  B. Incorreta. Agrupa registros de trace, não requests.
+  C. Incorreta. cloud_RoleName é o nome do Application Insights, não a coluna do workspace AppRequests.
+  D. Correta. AppRequests fornece registros de request e AppRoleName identifica a role lógica.
+
+Glossário:
+  - AppRequests: tabela de requests no workspace do Log Analytics.
+  - AppRoleName: coluna que identifica a role lógica da aplicação.
+  - AppRoleInstance: instância específica da aplicação.
+  - cloud_RoleName: nome da role no modelo do Application Insights.
+  - summarize: operador de agregação KQL.
+
+Explicação Geral:
+  Nomeie a superfície da query e confirme o schema da tabela. O mesmo campo pode ter nomes diferentes no Application Insights e no Log Analytics.
+  Use AppRoleName para agrupar por role lógica em AppRequests.
+  Referência oficial: https://learn.microsoft.com/en-us/azure/azure-monitor/app/data-model-complete#context
+
+No Mundo Real:
+  Montar dashboards por serviço lógico.
+  Comparar volume de requests entre roles.
+
+============================================================
+Questão 11: configure_azure_monitor() para inicializar telemetria
+Domínio: S2.1 | Trace distributed systems with OpenTelemetry SDKs
+
+Enunciado:
+Qual chamada Python inicializa a distribuição OpenTelemetry do Azure Monitor?
+
+Selecione UMA.
+
+Alternativas:
+  A. `configure_azure_monitor()` [CORRETA]
+  B. `create_extension('vector')`
+  C. `dead_letter_message()`
+  D. `kubectl apply()`
+
+Explicações:
+  A. Correta. configure_azure_monitor inicializa a coleta de telemetria suportada pelo Azure Monitor.
+  B. Incorreta. CREATE EXTENSION habilita extensões do PostgreSQL.
+  C. Incorreta. Dead-lettering é uma operação de mensageria.
+  D. Incorreta. kubectl aplica recursos Kubernetes.
+
+Glossário:
+  - configure_azure_monitor: função que inicializa a distribuição do Azure Monitor.
+  - OpenTelemetry: padrão aberto de instrumentação.
+  - Azure Monitor: plataforma de observabilidade do Azure.
+  - Telemetria: dados de requisições, exceções e métricas.
+  - Instrumentação: adição de coleta de dados ao código.
+
+Explicação Geral:
+  Inicialize a distribuição OpenTelemetry do Azure Monitor no início da inicialização da aplicação.
+  Isso garante que requisições e exceções sejam coletadas desde o começo.
+  Referência oficial: Enable Azure Monitor OpenTelemetry — https://learn.microsoft.com/en-us/azure/azure-monitor/app/opentelemetry-enable
+
+No Mundo Real:
+  Habilitar telemetria com uma única chamada de inicialização.
+  Garantir cobertura de telemetria desde o startup.
+
+============================================================
+Questão 12: SecretClient para recuperar segredos
+Domínio: S1.1 | Secure Key Vault secrets, including rotation and retrieval
+
+Enunciado:
+Um serviço Python tem uma vault URL e uma credencial de token. Qual client recupera valores de segredo?
+
+Selecione UMA.
+
+Alternativas:
+  A. Apenas ContainerAppsClient
+  B. CosmosClient
+  C. SecretClient [CORRETA]
+  D. ServiceBusClient
+
+Explicações:
+  A. Incorreta. Clients de gestão de containers não recuperam segredos do Key Vault.
+  B. Incorreta. CosmosClient acessa o Cosmos DB.
+  C. Correta. SecretClient é o client data-plane do azure-keyvault-secrets.
+  D. Incorreta. ServiceBusClient acessa entidades de mensageria.
+
+Glossário:
+  - SecretClient: client Python do Key Vault para segredos.
+  - azure-keyvault-secrets: biblioteca de segredos do Key Vault.
+  - Data-plane: plano de acesso a dados.
+  - Vault URL: endpoint do Key Vault.
+  - Token credential: credencial baseada em token.
+
+Explicação Geral:
+  Crie um SecretClient com a vault URL e uma credencial válida para operações de segredo.
+  Isso mantém o acesso data-plane separado do plano de gestão.
+  Referência oficial: Azure Key Vault secrets Python quickstart — https://learn.microsoft.com/en-us/azure/key-vault/secrets/quick-create-python
+
+No Mundo Real:
+  Recuperar credenciais em runtime com identidade gerenciada.
+  Evitar chaves de acesso embutidas no código.
+
+============================================================
+Questão 13: bin(TimeGenerated, 10m) para buckets de tempo
+Domínio: S2.2 | Write KQL queries to analyze logs and metrics
+
+Enunciado:
+Um gráfico precisa de contagens de falhas em buckets de dez minutos. Qual expressão deve ser incluída no summarize?
+
+Selecione UMA.
+
+Alternativas:
+  A. `TimeGenerated == 10m`
+  B. `distinct 10m`
+  C. `bin(TimeGenerated, 10m)` [CORRETA]
+  D. `project TimeGenerated`
+
+Explicações:
+  A. Incorreta. Um timestamp não é igual a um valor de duração.
+  B. Incorreta. distinct não define intervalos de tempo.
+  C. Correta. bin agrupa timestamps em intervalos regulares de dez minutos.
+  D. Incorreta. project não cria buckets de tempo.
+
+Glossário:
+  - bin: operador KQL que agrupa valores em intervalos regulares.
+  - summarize: operador de agregação.
+  - TimeGenerated: coluna de timestamp no Log Analytics.
+  - Time bucket: intervalo de tempo para agregação.
+  - Time-series: série temporal de valores agregados.
+
+Explicação Geral:
+  Combine summarize com bin(TimeGenerated, interval) para criar agregações de séries temporais.
+  Escolha o intervalo conforme a granularidade desejada do gráfico.
+  Referência oficial: Get started with Azure Monitor log queries — https://learn.microsoft.com/en-us/azure/azure-monitor/logs/get-started-queries
+
+No Mundo Real:
+  Criar gráficos de erros por intervalo de tempo.
+  Detectar picos de falha em janelas curtas.
+
+============================================================
+Questão 14: Contar mensagens ERROR em buckets de 5 minutos
+Domínio: S2.2 | Write KQL queries to analyze logs and metrics
+
+Enunciado:
+O destino legado de Log Analytics do Container Apps grava a saída da app em ContainerAppConsoleLogs_CL, com a mensagem em Log_s. Qual query KQL conta mensagens de console contendo ERROR em buckets de cinco minutos?
+
+Selecione UMA.
+
+Alternativas:
+  A. `ContainerAppConsoleLogs_CL | summarize count() by TimeGenerated`
+  B. `ContainerAppConsoleLogs_CL | where Log_s contains "ERROR" | project TimeGenerated`
+  C. `ContainerAppConsoleLogs_CL | where Log_s contains "ERROR" | summarize Errors=count() by bin(TimeGenerated, 5m)` [CORRETA]
+  D. `ContainerAppConsoleLogs_CL | summarize Errors=count() by bin(TimeGenerated, 5m)`
+
+Explicações:
+  A. Incorreta. Agrupar pelo timestamp bruto não cria buckets de cinco minutos, e a query não filtra erros.
+  B. Incorreta. Filtra erros mas retorna timestamps individuais em vez de contagens por bucket.
+  C. Correta. A query filtra o campo de mensagem documentado, conta as linhas correspondentes e as agrupa em bins de cinco minutos de TimeGenerated.
+  D. Incorreta. Cria buckets de cinco minutos mas conta todas as mensagens.
+
+Glossário:
+  - ContainerAppConsoleLogs_CL: tabela legada de logs de console do Container Apps.
+  - Log_s: campo de mensagem na tabela customizada legada.
+  - bin: agrupamento em intervalos regulares.
+  - contains: operador de correspondência de substring.
+  - TimeGenerated: timestamp do registro de log.
+
+Explicação Geral:
+  A tabela de console e o Log_s pertencem à rota legada. Filtre a mensagem primeiro, depois agregue com count() e bin(TimeGenerated, 5m).
+  Filtrar antes de agregar reduz custo e melhora precisão.
+  Referências oficiais: https://learn.microsoft.com/azure/container-apps/log-monitoring e https://learn.microsoft.com/en-us/azure/azure-monitor/logs/get-started-queries
+
+No Mundo Real:
+  Monitorar erros de aplicação por janela de tempo.
+  Criar alertas sobre picos de ERROR.
+
+============================================================
+Questão 15: Detalhes de span para isolar latência
+Domínio: S2.1 | Trace distributed systems with OpenTelemetry SDKs
+
+Enunciado:
+Um trace mostra uma requisição lenta. Quais DOIS detalhes de span ajudam a isolar se a latência veio do worker ou do PostgreSQL?
+
+Selecione DUAS.
+
+Alternativas:
+  A. Timing parent-child do span do worker [CORRETA]
+  B. A avaliação do curso na Udemy
+  C. Duração e status do span de dependência do banco de dados [CORRETA]
+  D. A descrição de marketing da imagem de container
+
+Explicações:
+  A. Correta. O span do worker mostra o tempo gasto naquele serviço e em suas operações filhas.
+  B. Incorreta. Avaliação de curso não tem relação com diagnóstico de runtime.
+  C. Correta. O span de dependência expõe o timing e o status da chamada ao banco.
+  D. Incorreta. Texto de marketing não é telemetria.
+
+Glossário:
+  - Span: unidade de trabalho em um trace distribuído.
+  - Parent-child: relação hierárquica entre spans.
+  - Dependency span: span que representa uma chamada a dependência externa.
+  - Trace: conjunto de spans de uma operação fim a fim.
+  - Latência: tempo de resposta de uma operação.
+
+Explicação Geral:
+  Analise a hierarquia de spans e as durações de dependência para localizar o segmento lento de uma requisição distribuída.
+  Spans de dependência evidenciam chamadas a banco e serviços externos.
+  Referência oficial: Enable Azure Monitor OpenTelemetry — https://learn.microsoft.com/en-us/azure/azure-monitor/app/opentelemetry-enable
+
+No Mundo Real:
+  Identificar se a lentidão está na aplicação ou no banco.
+  Priorizar otimizações com base no segmento mais lento.
+
+============================================================
+Questão 16: service.instance.id para distinguir réplicas
+Domínio: S2.1 | Trace distributed systems with OpenTelemetry SDKs
+
+Enunciado:
+Cinco réplicas compartilham um mesmo service.name, mas operadores precisam distinguir a réplica emissora individual. Qual atributo de resource mapeia para Cloud Role Instance?
+
+Selecione UMA.
+
+Alternativas:
+  A. `http.request.method`
+  B. `service.instance.id` [CORRETA]
+  C. `db.system`
+  D. `service.namespace`
+
+Explicações:
+  A. Incorreta. O método HTTP descreve uma requisição.
+  B. Correta. service.instance.id identifica a instância individual do serviço.
+  C. Incorreta. db.system descreve a tecnologia de banco.
+  D. Incorreta. Namespace agrupa serviços relacionados.
+
+Glossário:
+  - service.instance.id: atributo que identifica a instância do serviço.
+  - service.name: atributo que identifica o serviço lógico.
+  - Cloud Role Instance: campo do Application Insights para instância.
+  - Resource attribute: atributo que descreve a origem da telemetria.
+  - OpenTelemetry: padrão de instrumentação.
+
+Explicação Geral:
+  Mantenha o nome lógico do serviço estável enquanto atribui um service.instance.id distinto a cada instância de runtime.
+  Isso permite separar telemetria por réplica.
+  Referência oficial: Configure Azure Monitor OpenTelemetry — https://learn.microsoft.com/en-us/azure/azure-monitor/app/opentelemetry-configuration
+
+No Mundo Real:
+  Distinguir réplicas em investigações de incidentes.
+  Identificar instâncias com comportamento anômalo.
+
+============================================================
+Questão 17: Cloud role names para separar serviços
+Domínio: S2.1 | Trace distributed systems with OpenTelemetry SDKs
+
+Enunciado:
+Três serviços enviam telemetria para um único recurso do Application Insights e aparecem como um único componente. O que deve ser definido distintamente?
+
+Selecione UMA.
+
+Alternativas:
+  A. A mesma senha de banco de dados
+  B. A mesma tag do ACR
+  C. Cloud role names [CORRETA]
+  D. O mesmo message id
+
+Explicações:
+  A. Incorreta. Credenciais não definem roles de telemetria.
+  B. Incorreta. Tags de imagem não rotulam toda a telemetria de um serviço.
+  C. Correta. Cloud role names separam serviços lógicos no Application Map e nas visualizações.
+  D. Incorreta. Um message id identifica uma operação, não um serviço.
+
+Glossário:
+  - Cloud role name: campo que identifica o serviço lógico na telemetria.
+  - Application Map: visualização de dependências entre componentes.
+  - Application Insights: serviço de APM do Azure Monitor.
+  - Componente: unidade lógica no Application Map.
+  - Telemetria: dados de requisições, exceções e métricas.
+
+Explicação Geral:
+  Atribua uma identidade de serviço estável a cada componente que reporta a um recurso compartilhado do Application Insights.
+  Cloud role names permitem separar visualizações por serviço.
+  Referência oficial: Enable Azure Monitor OpenTelemetry — https://learn.microsoft.com/en-us/azure/azure-monitor/app/opentelemetry-enable
+
+No Mundo Real:
+  Separar serviços no Application Map.
+  Filtrar telemetria por serviço em dashboards.
+
+============================================================
+Questão 18: OTEL_SERVICE_NAME define service.name
+Domínio: S2.1 | Trace distributed systems with OpenTelemetry SDKs
+
+Enunciado:
+Qual variável de ambiente define diretamente o atributo de resource service.name do OpenTelemetry?
+
+Selecione UMA.
+
+Alternativas:
+  A. `AZURE_COSMOS_CONSISTENCY`
+  B. `WEBSITES_PORT`
+  C. `KEDA_COOLDOWN_PERIOD`
+  D. `OTEL_SERVICE_NAME` [CORRETA]
+
+Explicações:
+  A. Incorreta. Não é a variável padrão do OpenTelemetry.
+  B. Incorreta. WEBSITES_PORT trata de rede de container customizado no App Service.
+  C. Incorreta. Cooldown do KEDA controla scaling.
+  D. Correta. OTEL_SERVICE_NAME define service.name.
+
+Glossário:
+  - OTEL_SERVICE_NAME: variável padrão que define service.name.
+  - service.name: atributo de resource que identifica o serviço.
+  - Resource attribute: atributo que descreve a origem da telemetria.
+  - OpenTelemetry: padrão aberto de instrumentação.
+  - Env var: variável de ambiente.
+
+Explicação Geral:
+  Use variáveis padrão de resource do OpenTelemetry para manter a identidade do serviço portável entre instrumentações.
+  OTEL_SERVICE_NAME é reconhecida pela distribuição do Azure Monitor.
+  Referência oficial: Configure Azure Monitor OpenTelemetry — https://learn.microsoft.com/en-us/azure/azure-monitor/app/opentelemetry-configuration
+
+No Mundo Real:
+  Padronizar nomes de serviço entre ambientes.
+  Evitar hardcode de service.name no código.
+
+============================================================
+Questão 19: DefaultAzureCredential para dev e produção
+Domínio: S1.1 | Secure Key Vault secrets, including rotation and retrieval
+
+Enunciado:
+Desenvolvedores autenticam localmente com Azure CLI, enquanto a app de produção usa managed identity. Qual credencial Python suporta o mesmo caminho de código?
+
+Selecione UMA.
+
+Alternativas:
+  A. AnonymousCredential
+  B. DefaultAzureCredential [CORRETA]
+  C. Um token de sessão do Cosmos DB
+  D. Uma chave de acesso ao vault hard-coded
+
+Explicações:
+  A. Incorreta. O Key Vault não permite recuperação anônima de segredos.
+  B. Correta. DefaultAzureCredential seleciona credenciais apropriadas de desenvolvedor ou hospedadas.
+  C. Incorreta. Tokens do Cosmos não autenticam no Key Vault.
+  D. Incorreta. Segredos hard-coded enfraquecem a segurança e são desnecessários.
+
+Glossário:
+  - DefaultAzureCredential: credencial que tenta múltiplos métodos de autenticação.
+  - Managed identity: identidade gerenciada pelo Azure.
+  - Azure CLI: ferramenta de linha de comando do Azure.
+  - AnonymousCredential: credencial sem autenticação.
+  - Key Vault: serviço de segredos do Azure.
+
+Explicação Geral:
+  DefaultAzureCredential suporta credenciais de desenvolvimento local e managed identity no Azure.
+  Isso permite o mesmo código em diferentes ambientes.
+  Referência oficial: Azure Key Vault secrets Python quickstart — https://learn.microsoft.com/en-us/azure/key-vault/secrets/quick-create-python
+
+No Mundo Real:
+  Desenvolver localmente com Azure CLI e implantar com managed identity.
+  Eliminar segredos de autenticação do código.
+
+============================================================
+Questão 20: get_configuration_setting para ler key
+Domínio: S1.2 | Store and retrieve application configuration with Azure App Configuration
+
+Enunciado:
+Qual método recupera a key de configuração Retrieval:TopK?
+
+Selecione UMA.
+
+Alternativas:
+  A. `get_secret('Retrieval:TopK')`
+  B. `get_configuration_setting(key='Retrieval:TopK')` [CORRETA]
+  C. `complete_message('Retrieval:TopK')`
+  D. `read_item(id='Retrieval:TopK')`
+
+Explicações:
+  A. Incorreta. get_secret é uma operação do Key Vault.
+  B. Correta. get_configuration_setting lê uma key do App Configuration.
+  C. Incorreta. complete_message faz settle de mensagens do Service Bus.
+  D. Incorreta. read_item é uma operação do Cosmos DB.
+
+Glossário:
+  - get_configuration_setting: método que lê uma key do App Configuration.
+  - App Configuration: serviço de configuração centralizada do Azure.
+  - Key: identificador de uma configuração.
+  - Label: variante de uma key no App Configuration.
+  - get_secret: operação do Key Vault.
+
+Explicação Geral:
+  Recupere valores do App Configuration por key, opcionalmente selecionando um label apropriado.
+  Labels permitem variantes por ambiente.
+  Referência oficial: Azure App Configuration Python quickstart — https://learn.microsoft.com/en-us/azure/azure-app-configuration/quickstart-python
+
+No Mundo Real:
+  Ler configurações sem redeploy.
+  Selecionar valores por ambiente via label.
+
+============================================================
+Questão 21: Key Vault Secrets User como least-privilege
+Domínio: S1.1 | Secure Key Vault secrets, including rotation and retrieval
+
+Enunciado:
+Uma managed identity precisa apenas ler valores de segredo em runtime. Qual role data-plane embutida é a escolha de menor privilégio?
+
+Selecione UMA.
+
+Alternativas:
+  A. Key Vault Secrets Officer
+  B. Key Vault Secrets User [CORRETA]
+  C. Contributor no escopo da subscription
+  D. Owner
+
+Explicações:
+  A. Incorreta. Secrets Officer gerencia o ciclo de vida do segredo e é mais amplo.
+  B. Correta. Key Vault Secrets User concede acesso de leitura a valores de segredo.
+  C. Incorreta. Contributor na subscription concede amplo acesso de gestão.
+  D. Incorreta. Owner inclui gestão de controle de acesso.
+
+Glossário:
+  - Key Vault Secrets User: role que permite ler valores de segredo.
+  - Key Vault Secrets Officer: role que gerencia o ciclo de vida de segredos.
+  - Least-privilege: princípio de conceder o mínimo necessário.
+  - Data-plane: plano de acesso a dados.
+  - Managed identity: identidade gerenciada pelo Azure.
+
+Explicação Geral:
+  Atribua a role data-plane mais restrita do Key Vault que satisfaça as operações de segredo da aplicação.
+  Evite roles amplas como Contributor ou Owner para acesso a segredos.
+  Referência oficial: Azure Key Vault secrets Python quickstart — https://learn.microsoft.com/en-us/azure/key-vault/secrets/quick-create-python
+
+No Mundo Real:
+  Aplicar least-privilege a identidades de aplicação.
+  Reduzir superfície de risco em caso de comprometimento.
+
+============================================================
+Questão 22: Tabelas system vs console no destino legado
+Domínio: S2.2 | Write KQL queries to analyze logs and metrics
+
+Enunciado:
+Um workspace ainda usa o destino legado de Log Analytics do Container Apps. Suas tabelas incluem ContainerAppConsoleLogs_CL e ContainerAppSystemLogs_CL. Quais DUAS afirmações descrevem o que consultar?
+
+Selecione DUAS.
+
+Alternativas:
+  A. Usar ContainerAppSystemLogs_CL para statements SQL emitidos dentro da aplicação
+  B. Usar ContainerAppConsoleLogs_CL para o histórico de manifest de imagem do container registry
+  C. Usar ContainerAppSystemLogs_CL para inspecionar eventos de plataforma e revisão [CORRETA]
+  D. Usar ContainerAppConsoleLogs_CL para inspecionar stdout e stderr emitidos pelos containers da app [CORRETA]
+
+Explicações:
+  A. Incorreta. Logs de sistema do Container Apps reportam atividade da plataforma; telemetria de banco da aplicação exige logging ou fonte de diagnóstico própria.
+  B. Incorreta. Histórico de manifest de imagem do registry não vem do stdout e stderr dos containers.
+  C. Correta. Logs de sistema são a camada certa para eventos de ambiente ou plataforma, como provisionamento de revisão.
+  D. Correta. Logs de console são a camada certa para saída dos containers da aplicação.
+
+Glossário:
+  - ContainerAppConsoleLogs_CL: tabela legada de stdout/stderr dos containers.
+  - ContainerAppSystemLogs_CL: tabela legada de eventos de plataforma.
+  - stdout/stderr: fluxos de saída padrão e erro.
+  - Revisão: versão imutável de um Container App.
+  - Log Analytics: serviço de logs do Azure Monitor.
+
+Explicação Geral:
+  O destino legado usa tabelas customizadas terminadas em _CL. Escolha a tabela de sistema ou console conforme a origem do evento.
+  Referências oficiais: https://learn.microsoft.com/azure/container-apps/log-monitoring e https://learn.microsoft.com/azure/container-apps/migrate-logs-azure-monitor?pivots=azure-portal
+
+No Mundo Real:
+  Distinguir falhas de plataforma de erros de aplicação.
+  Direcionar investigações para a tabela correta.
+
+============================================================
+Questão 23: Top 5 mensagens por frequência na tabela resource-specific
+Domínio: S2.2 | Write KQL queries to analyze logs and metrics
+
+Enunciado:
+Após migrar o logging do Container Apps para a rota do Azure Monitor, um workspace tem a tabela resource-specific ContainerAppConsoleLogs. Qual query retorna as cinco mensagens de console exatas mais frequentes da última hora, para esse schema de tabela?
+
+Selecione UMA.
+
+Alternativas:
+  A. `ContainerAppConsoleLogs | summarize Occurrences=count() by Log | top 5 by Occurrences desc`
+  B. `ContainerAppConsoleLogs | where TimeGenerated > ago(1h) | summarize Occurrences=count() by Log_s | top 5 by Occurrences desc`
+  C. `ContainerAppConsoleLogs | where TimeGenerated > ago(1h) | top 5 by TimeGenerated desc`
+  D. `ContainerAppConsoleLogs | where TimeGenerated > ago(1h) | summarize Occurrences=count() by Log | top 5 by Occurrences desc` [CORRETA]
+
+Explicações:
+  A. Incorreta. Conta valores de mensagem no período selecionado mas não aplica a janela de uma hora na query.
+  B. Incorreta. Log_s é o campo de mensagem da tabela customizada legada; a tabela resource-specific nomeada usa Log.
+  C. Incorreta. Retorna linhas recentes, não os valores de mensagem mais frequentes.
+  D. Correta. Filtrar antes de agrupar limita as observações à hora pedida. Agrupar por Log e ranquear as contagens obtém os valores mais frequentes.
+
+Glossário:
+  - ContainerAppConsoleLogs: tabela resource-specific de logs de console.
+  - Log: campo de mensagem na tabela resource-specific.
+  - Log_s: campo de mensagem na tabela customizada legada.
+  - ago(1h): função KQL que representa uma hora atrás.
+  - top: operador que retorna os N primeiros por ordenação.
+
+Explicação Geral:
+  Para ContainerAppConsoleLogs resource-specific, use Log. Filtre a janela de tempo antes de agrupar, depois ranqueie pela contagem agregada.
+  Referências oficiais: https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/containerappconsolelogs e https://learn.microsoft.com/azure/container-apps/migrate-logs-azure-monitor?pivots=azure-portal
+
+No Mundo Real:
+  Identificar mensagens de erro mais recorrentes.
+  Priorizar correções pelas mensagens mais frequentes.
+
+============================================================
+Questão 24: Derivação de cloud role name
+Domínio: S2.1 | Trace distributed systems with OpenTelemetry SDKs
+
+Enunciado:
+Um serviço define service.namespace=commerce e service.name=recommender. Qual cloud role name é derivado?
+
+Selecione UMA.
+
+Alternativas:
+  A. O nome do repositório no ACR
+  B. recommender.commerce.instance
+  C. commerce.recommender [CORRETA]
+  D. Apenas commerce
+
+Explicações:
+  A. Incorreta. Metadados de registry não têm relação.
+  B. Incorreta. O instance id é separado da role lógica.
+  C. Correta. O Azure Monitor combina service.namespace e service.name para o role name.
+  D. Incorreta. O nome do serviço permanece parte da role.
+
+Glossário:
+  - service.namespace: atributo que agrupa serviços relacionados.
+  - service.name: atributo que identifica o serviço.
+  - Cloud role name: nome lógico derivado para a telemetria.
+  - Resource attribute: atributo que descreve a origem da telemetria.
+  - OpenTelemetry: padrão de instrumentação.
+
+Explicação Geral:
+  Use namespace e service name para criar nomes de componente lógico consistentes.
+  O Azure Monitor deriva o role name combinando os dois atributos.
+  Referência oficial: Configure Azure Monitor OpenTelemetry — https://learn.microsoft.com/en-us/azure/azure-monitor/app/opentelemetry-configuration
+
+No Mundo Real:
+  Padronizar nomes de serviço em ambientes com múltiplos times.
+  Facilitar filtros por domínio de negócio.
+
+============================================================
+Questão 25: Refresh respeita o intervalo configurado
+Domínio: S1.2 | Store and retrieve application configuration with Azure App Configuration
+
+Enunciado:
+Um provider Python monitora uma sentinel com intervalo de refresh de 30 segundos. Uma requisição chama refresh cinco segundos após a checagem anterior. O que o provider normalmente deve fazer?
+
+Selecione UMA.
+
+Alternativas:
+  A. Criar uma revisão do Container Apps
+  B. Excluir todas as configurações
+  C. Retornar a configuração em cache sem contatar o store novamente ainda [CORRETA]
+  D. Alterar o schema do PostgreSQL
+
+Explicações:
+  A. Incorreta. Refresh do provider de configuração não faz deploy de revisão.
+  B. Incorreta. Refresh não exclui configurações.
+  C. Correta. O intervalo de refresh limita a frequência de checagem e usa valores em cache entre checagens.
+  D. Incorreta. Schema de banco não tem relação.
+
+Glossário:
+  - Refresh interval: intervalo mínimo entre checagens de mudança.
+  - Sentinel key: key monitorada que dispara refresh.
+  - Cache: armazenamento temporário de valores.
+  - App Configuration: serviço de configuração centralizada do Azure.
+  - Provider: biblioteca que integra a app ao store de configuração.
+
+Explicação Geral:
+  Configuração dinâmica combina valores em cache com checagens controladas de refresh em vez de chamar o store a cada requisição.
+  O intervalo de refresh limita chamadas ao store.
+  Referência oficial: Use dynamic configuration in Python — https://learn.microsoft.com/en-us/azure/azure-app-configuration/enable-dynamic-configuration-python
+
+No Mundo Real:
+  Reduzir carga no App Configuration com refresh controlado.
+  Evitar latência por consultas frequentes ao store.
+
+============================================================
+Questão 26: Rotação incompleta gera valor rejeitado
+Domínio: S1.1 | Secure Key Vault secrets, including rotation and retrieval
+
+Enunciado:
+Uma função de rotação cria uma nova versão no Key Vault mas não altera a senha aceita pelo banco downstream. Qual é a consequência?
+
+Selecione UMA.
+
+Alternativas:
+  A. Clients podem recuperar um novo valor que o banco rejeita [CORRETA]
+  B. A versão antiga é imediatamente destruída
+  C. O Key Vault atualiza automaticamente todo banco
+  D. O banco passa a usar managed identity automaticamente
+
+Explicações:
+  A. Correta. O store de segredos e a credencial downstream devem ser atualizados como um fluxo coordenado.
+  B. Incorreta. Criar uma nova versão mantém versões anteriores.
+  C. Incorreta. O Key Vault não reescreve sistemas externos arbitrariamente.
+  D. Incorreta. Rotação não altera automaticamente o mecanismo de autenticação.
+
+Glossário:
+  - Rotação: substituição coordenada de credenciais.
+  - Downstream: sistema que consome a credencial.
+  - Secret version: versão imutável de um segredo.
+  - Managed identity: identidade gerenciada pelo Azure.
+  - Key Vault: serviço de segredos do Azure.
+
+Explicação Geral:
+  Uma rotação completa atualiza a credencial no serviço de destino e então disponibiliza a versão correspondente no Key Vault.
+  Rotações parciais causam falhas de autenticação.
+  Referência oficial: Automate secret rotation in Key Vault — https://learn.microsoft.com/en-us/azure/key-vault/secrets/tutorial-rotation
+
+No Mundo Real:
+  Coordenar rotação entre Key Vault e banco de dados.
+  Evitar indisponibilidade por rotação parcial.
+
+============================================================
+Questão 27: set_configuration_setting cria ou substitui
+Domínio: S1.2 | Store and retrieve application configuration with Azure App Configuration
+
+Enunciado:
+Um deploy deve criar uma key de configuração quando ausente e substituí-la quando presente. Qual operação é apropriada?
+
+Selecione UMA.
+
+Alternativas:
+  A. `get_configuration_setting`
+  B. `set_configuration_setting` [CORRETA]
+  C. Apenas `add_configuration_setting`
+  D. Apenas `lock_configuration_setting`
+
+Explicações:
+  A. Incorreta. get é somente leitura.
+  B. Correta. set_configuration_setting cria ou substitui a configuração.
+  C. Incorreta. add levanta conflito quando a key já existe.
+  D. Incorreta. Lock não cria nem atualiza o valor.
+
+Glossário:
+  - set_configuration_setting: método que cria ou substitui uma key.
+  - add_configuration_setting: método que falha se a key já existe.
+  - lock_configuration_setting: método que bloqueia alterações.
+  - App Configuration: serviço de configuração centralizada do Azure.
+  - Key: identificador de uma configuração.
+
+Explicação Geral:
+  Use set para atualizações repetíveis de deploy; use add quando uma key existente deve ser tratada como erro.
+  Isso evita falhas em pipelines idempotentes.
+  Referência oficial: Azure App Configuration Python quickstart — https://learn.microsoft.com/en-us/azure/azure-app-configuration/quickstart-python
+
+No Mundo Real:
+  Pipeline idempotente que cria ou atualiza configurações.
+  Detectar conflitos com add em cenários controlados.
+
+============================================================
+Questão 28: Separar configuração comum de segredo
+Domínio: S1.2 | Store and retrieve application configuration with Azure App Configuration
+
+Enunciado:
+Um serviço precisa de um endpoint não secreto, um limiar de feature e uma chave de assinatura privada. Onde eles devem ser armazenados?
+
+Selecione UMA.
+
+Alternativas:
+  A. Endpoint e limiar no App Configuration; chave de assinatura no Key Vault [CORRETA]
+  B. Todos os valores em reason de dead-letter do Service Bus
+  C. Chave de assinatura em uma tag do ACR
+  D. Todos os valores em stdout
+
+Explicações:
+  A. Correta. O App Configuration centraliza configurações comuns enquanto o Key Vault protege segredos.
+  B. Incorreta. Metadados de DLQ não são store de configuração.
+  C. Incorreta. Tags são metadados visíveis.
+  D. Incorreta. Logs não são armazenamento de configuração.
+
+Glossário:
+  - App Configuration: serviço de configuração centralizada do Azure.
+  - Key Vault: serviço de segredos do Azure.
+  - Feature threshold: limiar de uma feature.
+  - Signing key: chave usada para assinar dados.
+  - Dead-letter reason: metadado de motivo em mensagens não processáveis.
+
+Explicação Geral:
+  Separe configuração não secreta de material secreto protegido, vinculando-os por referências suportadas quando útil.
+  O App Configuration pode referenciar segredos do Key Vault.
+  Referência oficial: Azure App Configuration Python quickstart — https://learn.microsoft.com/en-us/azure/azure-app-configuration/quickstart-python
+
+No Mundo Real:
+  Centralizar configurações comuns sem expor segredos.
+  Aplicar políticas de acesso distintas por tipo de dado.
+
+============================================================
+Questão 29: Labels para diferenciar ambientes
+Domínio: S1.2 | Store and retrieve application configuration with Azure App Configuration
+
+Enunciado:
+A mesma key deve ter valores diferentes para produção e staging. Qual recurso do App Configuration deve distingui-los?
+
+Selecione UMA.
+
+Alternativas:
+  A. Labels [CORRETA]
+  B. Apenas versões de segredo
+  C. Tags do ACR
+  D. Locks do Service Bus
+
+Explicações:
+  A. Correta. Labels permitem múltiplos key-values sob a mesma key para ambientes ou variantes diferentes.
+  B. Incorreta. Versões de segredo são um conceito do Key Vault e não labels de ambiente.
+  C. Incorreta. Tags de container identificam imagens.
+  D. Incorreta. Locks de mensagem controlam processamento.
+
+Glossário:
+  - Label: variante de uma key no App Configuration.
+  - Key: identificador de uma configuração.
+  - Staging: ambiente de pré-produção.
+  - Key Vault secret version: versão de um segredo.
+  - ACR tag: metadado de imagem de container.
+
+Explicação Geral:
+  Use labels para selecionar valores específicos de ambiente ou release sem mudar o nome lógico da key.
+  Isso evita duplicar keys por ambiente.
+  Referência oficial: Azure App Configuration Python quickstart — https://learn.microsoft.com/en-us/azure/azure-app-configuration/quickstart-python
+
+No Mundo Real:
+  Gerenciar configurações por ambiente com um único store.
+  Facilitar promoção de configurações entre ambientes.
+
+============================================================
+Questão 30: project para selecionar colunas de saída
+Domínio: S2.2 | Write KQL queries to analyze logs and metrics
+
+Enunciado:
+Um resultado deve conter apenas TimeGenerated, RevisionName_s e Log_s. Qual operador é o mais direto?
+
+Selecione UMA.
+
+Alternativas:
+  A. `project` [CORRETA]
+  B. `summarize`
+  C. `union`
+  D. `mv-expand`
+
+Explicações:
+  A. Correta. project seleciona e ordena as colunas de saída.
+  B. Incorreta. summarize agrega linhas.
+  C. Incorreta. union combina tabelas de entrada.
+  D. Incorreta. mv-expand expande valores dinâmicos.
+
+Glossário:
+  - project: operador KQL que seleciona ou calcula colunas.
+  - summarize: operador de agregação.
+  - union: operador que combina tabelas.
+  - mv-expand: operador que expande valores dinâmicos.
+  - KQL: Kusto Query Language.
+
+Explicação Geral:
+  Use project para moldar a saída da query para troubleshooting ou visualização downstream.
+  Reduzir colunas melhora legibilidade e desempenho.
+  Referência oficial: Get started with Azure Monitor log queries — https://learn.microsoft.com/en-us/azure/azure-monitor/logs/get-started-queries
+
+No Mundo Real:
+  Formatar resultados para dashboards.
+  Reduzir volume de dados retornados em consultas.

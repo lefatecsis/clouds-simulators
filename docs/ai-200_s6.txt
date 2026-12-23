@@ -1,0 +1,1167 @@
+============================================================
+Questão 1: Key Vault reference para signing key gerenciada centralmente no App Service
+Domínio: Deploy containers to Azure App Service and supply env (C1.3)
+
+Enunciado:
+Um custom container precisa de uma signing key que deve permanecer gerenciada centralmente e rotacionável.
+
+O que a setting do App Service deve conter?
+
+Selecione UMA.
+
+Alternativas:
+  A. Uma Key Vault reference [CORRETA]
+  B. A signing key em stdout
+  C. A signing key no nome do repositório de imagens
+  D. A signing key literal
+
+Explicações:
+  A. Correta. Uma Key Vault reference permite que o App Service resolva o valor protegido em runtime.
+  B. Incorreta. Stdout é coletado em logs.
+  C. Incorreta. Nomes de repositório são visíveis e não protegem secrets.
+  D. Incorreta. Uma setting literal duplica material sensível.
+
+Glossário:
+  - Key Vault reference: referência a um secret armazenado no Azure Key Vault, resolvida em runtime.
+  - signing key: chave criptográfica usada para assinar dados.
+  - App Service: serviço PaaS para hospedar aplicações web.
+  - custom container: container fornecido pelo usuário executado no App Service.
+  - rotação: troca periódica de credenciais ou chaves.
+
+Explicação Geral:
+  Key Vault references separam o ciclo de vida do secret da imagem da aplicação e da configuração comum.
+  Referência oficial: Configure an App Service app — https://learn.microsoft.com/en-us/azure/app-service/configure-common (verificado em 2026-07-31).
+
+No Mundo Real:
+  Uma signing key usada para validar tokens pode ser rotacionada no Key Vault sem reconstruir a imagem.
+  O App Service resolve a referência em runtime, mantendo a chave fora da configuração visível.
+
+============================================================
+Questão 2: Efeito operacional de alterar application setting no App Service custom container
+Domínio: Deploy containers to Azure App Service and supply env (C1.3)
+
+Enunciado:
+Uma application setting de produção é alterada para um custom container do App Service.
+
+Qual efeito operacional o plano de deployment deve incluir?
+
+Selecione UMA.
+
+Alternativas:
+  A. O app reinicia para aplicar a nova setting [CORRETA]
+  B. O processo existente recebe a nova environment variable sem restart
+  C. A setting permanece indisponível até a DNS zone ser recriada
+  D. A imagem do ACR é reconstruída automaticamente
+
+Explicações:
+  A. Correta. O App Service reinicia o app quando configuration settings mudam.
+  B. Incorreta. Environment variables são fornecidas quando o processo inicia.
+  C. Incorreta. Recriar DNS é irrelevante.
+  D. Incorreta. Alterar configuração de runtime não reconstrói a imagem.
+
+Glossário:
+  - application setting: par chave-valor de configuração exposto como environment variable.
+  - restart: reinício do processo da aplicação.
+  - environment variable: variável de ambiente fornecida ao processo.
+  - ACR: Azure Container Registry.
+  - DNS zone: zona de resolução de nomes.
+
+Explicação Geral:
+  Trate alterações de configuração do App Service como mudanças de deployment que causam restart.
+  Referência oficial: Configure an App Service app — https://learn.microsoft.com/en-us/azure/app-service/configure-common (verificado em 2026-07-31).
+
+No Mundo Real:
+  Uma equipe deve planejar janelas de manutenção ao alterar settings de produção.
+  O restart pode causar breve indisponibilidade se não houver múltiplas instâncias.
+
+============================================================
+Questão 3: Deployment label para hostname estável entre revisions no Container Apps
+Domínio: Deploy applications to Azure Container Apps and manag (C2.1)
+
+Enunciado:
+A equipe aceita usar um recurso que a Microsoft documenta atualmente como Preview. Testes automatizados precisam de um hostname estável que possa ser reatribuído da revision blue para a revision green.
+
+Qual recurso do Container Apps a equipe deve usar?
+
+Selecione UMA.
+
+Alternativas:
+  A. Um image manifest digest como DNS
+  B. Um Event Grid subject filter
+  C. Um KEDA secret
+  D. Um Container Apps deployment label [CORRETA]
+
+Explicações:
+  A. Incorreta. Um digest não é um hostname de aplicação.
+  B. Incorreta. Um event filter não roteia requisições de app.
+  C. Incorreta. Um scaler secret autentica regras de scaling.
+  D. Correta. Um deployment label fornece uma URL dedicada e pode ser movido entre revisions.
+
+Glossário:
+  - deployment label: rótulo do Container Apps que fornece URL estável e movível entre revisions.
+  - revision: versão imutável de um Container App.
+  - hostname: nome de host usado para acesso.
+  - Preview: recurso ainda não GA documentado pela Microsoft.
+  - blue/green: estratégia de deployment com dois ambientes paralelos.
+
+Explicação Geral:
+  Revision labels fornecem endpoints estáveis e movíveis para testes ou promoção staged.
+  Referência oficial: Revisions in Azure Container Apps — https://learn.microsoft.com/en-us/azure/container-apps/revisions (verificado em 2026-07-31).
+
+No Mundo Real:
+  Testes automatizados podem apontar para um label estável enquanto a revision por trás muda.
+  Isso evita reconfigurar DNS a cada promoção.
+
+============================================================
+Questão 4: kubectl logs --previous para container que reinicia em crash loop
+Domínio: Monitor and troubleshoot AKS and Container Apps (C2.4)
+
+Enunciado:
+Um pod reinicia repetidamente antes que um engenheiro possa inspecionar a saída da aplicação.
+
+Qual comando é a primeira verificação mais direta para os logs da instância anterior do container?
+
+Selecione UMA.
+
+Alternativas:
+  A. `psql SELECT logs FROM pod`
+  B. `az acr repository delete `
+  C. `kubectl apply -f `
+  D. `kubectl logs  --previous` [CORRETA]
+
+Explicações:
+  A. Incorreta. Pod logs não são uma tabela PostgreSQL.
+  B. Incorreta. Deletar um repositório é irrelevante e destrutivo.
+  C. Incorreta. `kubectl apply` requer um manifest e não lê logs.
+  D. Correta. A flag `--previous` recupera logs da instância anterior do container encerrada.
+
+Glossário:
+  - crash loop: ciclo de reinício contínuo de um container.
+  - pod: menor unidade de computação no Kubernetes.
+  - kubectl: CLI do Kubernetes.
+  - --previous: flag que acessa logs da instância anterior do container.
+  - container: unidade de execução empacotada.
+
+Explicação Geral:
+  Logs da instância anterior são valiosos quando crash loops substituem o container ativo antes da inspeção.
+  Referência oficial: Troubleshoot connectivity issues in AKS — https://learn.microsoft.com/en-us/troubleshoot/azure/azure-kubernetes/connectivity/connection-issues-application-hosted-aks-cluster (verificado em 2026-07-31).
+
+No Mundo Real:
+  Um container que falha na inicialização tem seus logs preservados na instância anterior.
+  O `--previous` permite diagnosticar a causa antes que o novo container sobrescreva os logs.
+
+============================================================
+Questão 5: Correção de targetPort em Service do AKS com endpoints saudáveis
+Domínio: Monitor and troubleshoot AKS and Container Apps (C2.4)
+
+Enunciado:
+Um Service tem endpoints saudáveis, mas seu targetPort é 9000 enquanto o container escuta na 8080.
+
+Qual é a correção mais direta?
+
+Selecione UMA.
+
+Alternativas:
+  A. Definir targetPort como 8080 [CORRETA]
+  B. Alterar os labels do pod
+  C. Habilitar dead-lettering do Event Grid
+  D. Aumentar o período de retenção do ACR
+
+Explicações:
+  A. Correta. A porta de destino do Service deve corresponder à porta de escuta exposta pelo container da aplicação.
+  B. Incorreta. Endpoints já existem, então os labels do selector estão funcionando.
+  C. Incorreta. Configurações de entrega de eventos são irrelevantes.
+  D. Incorreta. Retenção do registry não afeta roteamento em runtime.
+
+Glossário:
+  - targetPort: porta do container para a qual o Service encaminha tráfego.
+  - Service: recurso Kubernetes que expõe um conjunto de pods.
+  - endpoints: conjunto de pods selecionados por um Service.
+  - container: unidade de execução empacotada.
+  - selector: campo que define quais pods o Service seleciona.
+
+Explicação Geral:
+  Quando endpoints existem mas conexões falham, verifique o alinhamento entre port e targetPort antes de alterar recursos não relacionados.
+  Referência oficial: Troubleshoot connectivity issues in AKS — https://learn.microsoft.com/en-us/troubleshoot/azure/azure-kubernetes/connectivity/connection-issues-application-hosted-aks-cluster (verificado em 2026-07-31).
+
+No Mundo Real:
+  Um Service que aponta para a porta errada causa timeouts mesmo com pods saudáveis.
+  Corrigir o targetPort restaura a conectividade imediatamente.
+
+============================================================
+Questão 6: ACR geo-replication em Premium para deployment global
+Domínio: Build, store, version, and manage container images (C1.1)
+
+Enunciado:
+Um deployment global precisa de um nome de registry único, réplicas regionais próximas às workloads e pulls de imagem resilientes por região.
+
+Qual recurso e tier do ACR o arquiteto deve avaliar?
+
+Selecione UMA.
+
+Alternativas:
+  A. Geo-replication no Premium [CORRETA]
+  B. Service Bus partitioning no Premium
+  C. Anonymous pull no Basic
+  D. Container Apps labels no Standard
+
+Explicações:
+  A. Correta. O ACR Premium suporta geo-replicar um registry para múltiplas regiões do Azure.
+  B. Incorreta. Service Bus partitioning é irrelevante para ACR.
+  C. Incorreta. Anonymous pull não cria réplicas regionais do registry.
+  D. Incorreta. Labels do Container Apps não replicam imagens.
+
+Glossário:
+  - geo-replication: replicação de um registry para múltiplas regiões.
+  - ACR Premium: tier do Azure Container Registry que suporta geo-replication.
+  - registry: repositório de imagens de container.
+  - réplica regional: cópia do registry em uma região do Azure.
+  - pull: operação de baixar uma imagem do registry.
+
+Explicação Geral:
+  ACR geo-replication coloca réplicas gerenciadas do registry mais próximas dos deployments regionais.
+  Referência oficial: Introduction to Azure Container Registry — https://learn.microsoft.com/en-us/azure/container-registry/container-registry-intro (verificado em 2026-07-31).
+
+No Mundo Real:
+  Workloads em múltiplas regiões podem puxar imagens da réplica mais próxima.
+  Isso reduz latência e melhora a resiliência regional.
+
+============================================================
+Questão 7: Tabelas de diagnóstico resource-specific no Container Apps
+Domínio: Monitor and troubleshoot AKS and Container Apps (C2.4)
+
+Enunciado:
+Um Container Apps environment usa diagnostic settings do Azure Monitor com tabelas resource-specific. Um container escreve um traceback Python em stderr. Em uma revision separada, a plataforma registra uma falha de ativação antes de o container executar.
+
+Quais DUAS tabelas contêm os respectivos registros?
+
+Selecione DUAS.
+
+Alternativas:
+  A. AppExceptions
+  B. ContainerAppConsoleLogs [CORRETA]
+  C. ContainerAppConsoleLogs_CL
+  D. ContainerAppSystemLogs [CORRETA]
+
+Explicações:
+  A. Incorreta. Isso é telemetria do Application Insights, não o destino de diagnóstico de console e plataforma do Container Apps neste cenário.
+  B. Correta. A tabela resource-specific de console coleta stdout e stderr da aplicação, incluindo o traceback.
+  C. Incorreta. Tabelas terminadas em `_CL` pertencem a um schema de ingestão diferente; o cenário usa diagnósticos resource-specific.
+  D. Correta. A tabela resource-specific de sistema captura eventos de plataforma como ativação de revision.
+
+Glossário:
+  - resource-specific diagnostics: modo de diagnóstico do Azure Monitor com tabelas por recurso.
+  - ContainerAppConsoleLogs: tabela de logs de console do Container Apps.
+  - ContainerAppSystemLogs: tabela de eventos de plataforma do Container Apps.
+  - stderr: saída de erro padrão de um processo.
+  - revision: versão imutável de um Container App.
+
+Explicação Geral:
+  Use a tabela de console para saída da aplicação e a tabela de sistema para eventos de plataforma. Esses nomes se aplicam a diagnósticos resource-specific.
+  Referências: https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/containerappconsolelogs e https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/containerappsystemlogs
+
+No Mundo Real:
+  Uma equipe pode correlacionar erros da aplicação com eventos de plataforma em revisions separadas.
+  As tabelas resource-specific facilitam consultas KQL direcionadas.
+
+============================================================
+Questão 8: Nova revision ao alterar environment variable no Container App template
+Domínio: Deploy applications to Azure Container Apps and manag (C2.1)
+
+Enunciado:
+Um engenheiro altera apenas uma environment variable no template de um Container App.
+
+O que a plataforma cria?
+
+Selecione UMA.
+
+Alternativas:
+  A. Uma nova revision [CORRETA]
+  B. Um novo registry ACR
+  C. Uma nova subscription
+  D. Um novo managed environment
+
+Explicações:
+  A. Correta. Environment variables são settings de escopo de revision, então alterar uma cria uma revision.
+  B. Incorreta. Container registries são recursos separados.
+  C. Incorreta. Uma subscription do Azure não é criada por uma atualização de app.
+  D. Incorreta. O managed environment ao redor é compartilhado e permanece.
+
+Glossário:
+  - revision: versão imutável de um Container App.
+  - environment variable: variável de ambiente fornecida ao container.
+  - template: definição de configuração de um Container App.
+  - managed environment: ambiente compartilhado do Container Apps.
+  - ACR: Azure Container Registry.
+
+Explicação Geral:
+  Alterações de configuração no nível de template produzem novas revisions no Container Apps.
+  Referência oficial: Revisions in Azure Container Apps — https://learn.microsoft.com/en-us/azure/container-apps/revisions (verificado em 2026-07-31).
+
+No Mundo Real:
+  Alterar uma env var em produção cria uma revision que pode ser promovida ou revertida.
+  Isso permite rollback rápido se a mudança causar problemas.
+
+============================================================
+Questão 9: Cálculo de réplicas KEDA para queue scaler
+Domínio: Implement event-driven scaling with KEDA in Azure Con (C2.2)
+
+Enunciado:
+Um queue scaler observa 361 mensagens com target de 80 mensagens por réplica.
+
+Ignorando limites configurados, qual contagem de réplicas é alvo?
+
+Selecione UMA.
+
+Alternativas:
+  A. 80
+  B. 5 [CORRETA]
+  C. 361
+  D. 4
+
+Explicações:
+  A. Incorreta. Esse é o target por réplica, não a contagem.
+  B. Correta. KEDA arredonda 361 dividido por 80 para cima, resultando em cinco réplicas.
+  C. Incorreta. O valor da métrica não é usado diretamente como contagem de réplicas.
+  D. Incorreta. Quatro réplicas cobrem apenas 320 mensagens.
+
+Glossário:
+  - KEDA: Kubernetes Event-driven Autoscaling.
+  - queue scaler: scaler que escala com base no tamanho de uma fila.
+  - réplica: instância de um container.
+  - target: valor desejado por réplica.
+  - scaling rule: regra que define o sinal de scaling.
+
+Explicação Geral:
+  Cálculos de réplica de event scaler arredondam para cima a métrica dividida pelo target.
+  Referência oficial: Set scaling rules in Azure Container Apps — https://learn.microsoft.com/en-us/azure/container-apps/scale-app (verificado em 2026-07-31).
+
+No Mundo Real:
+  Uma fila com 361 mensagens e target 80 requer 5 réplicas para processar o backlog.
+  O arredondamento para cima garante que nenhuma mensagem fique sem processamento.
+
+============================================================
+Questão 10: Service tipo LoadBalancer para endereço público no AKS
+Domínio: Deploy and manage AKS applications by using manifest (C2.3)
+
+Enunciado:
+Uma API no AKS precisa receber um endereço público de Azure load balancer.
+
+Qual tipo de Service o manifest deve especificar?
+
+Selecione UMA.
+
+Alternativas:
+  A. ExternalName
+  B. ClusterIP
+  C. LoadBalancer [CORRETA]
+  D. Headless only
+
+Explicações:
+  A. Incorreta. ExternalName faz alias de um nome DNS externo.
+  B. Incorreta. ClusterIP é alcançável apenas dentro do cluster por padrão.
+  C. Correta. LoadBalancer solicita um Azure load balancer externo para o Service.
+  D. Incorreta. Um Service headless não provisiona load balancer.
+
+Glossário:
+  - LoadBalancer: tipo de Service que provisiona um load balancer externo.
+  - ClusterIP: tipo de Service acessível apenas internamente.
+  - ExternalName: tipo de Service que faz alias de DNS externo.
+  - AKS: Azure Kubernetes Service.
+  - manifest: arquivo YAML que descreve recursos Kubernetes.
+
+Explicação Geral:
+  Use um Service LoadBalancer quando o requisito é acesso público direto com load balancing.
+  Referência oficial: Deploy an application to AKS with a manifest — https://learn.microsoft.com/en-us/azure/aks/learn/quick-kubernetes-deploy-cli (verificado em 2026-07-31).
+
+No Mundo Real:
+  Uma API pública no AKS usa Service LoadBalancer para obter IP público.
+  O Azure provisiona o load balancer automaticamente.
+
+============================================================
+Questão 11: ABAC Repository Reader escopado para pull de imagem específica
+Domínio: Build, store, version, and manage container images (C1.1)
+
+Enunciado:
+Um Azure Container Registry usa RBAC Registry + ABAC Repository Permissions. A identidade kubelet do AKS deve puxar imagens do repositório `inference/ranker`, mas não deve listar outros repositórios, fazer push, retag ou deletar imagens.
+
+Qual atribuição fornece o menor privilégio?
+
+Selecione UMA.
+
+Alternativas:
+  A. Container Registry Repository Reader com uma condição ABAC escopada para `inference/ranker` [CORRETA]
+  B. Container Registry Repository Writer com a mesma condição
+  C. Container Registry Repository Contributor
+  D. AcrPull
+
+Explicações:
+  A. Correta. Repository Reader concede acesso de leitura e pull, e a condição restringe ao repositório necessário.
+  B. Incorreta. Writer também permite push e atualização de conteúdo, sendo mais amplo que o necessário.
+  C. Incorreta. Contributor inclui permissões de escrita e exclusão, sendo mais amplo que o necessário.
+  D. Incorreta. AcrPull legado não é honrado em um registry com ABAC habilitado.
+
+Glossário:
+  - ABAC: Attribute-Based Access Control.
+  - Repository Reader: role que permite leitura e pull de repositórios.
+  - kubelet identity: identidade usada pelo kubelet no AKS.
+  - AcrPull: role legada de pull do ACR.
+  - least privilege: princípio de conceder apenas o necessário.
+
+Explicação Geral:
+  Use a role de pull do ACR quando uma workload só precisa recuperar imagens.
+  Referência oficial: Introduction to Azure Container Registry — https://learn.microsoft.com/en-us/azure/container-registry/container-registry-intro (verificado em 2026-07-31).
+
+No Mundo Real:
+  Uma identidade kubelet pode puxar apenas a imagem necessária sem acesso a outros repositórios.
+  A condição ABAC restringe o escopo ao repositório específico.
+
+============================================================
+Questão 12: Managed identity para autenticação do queue scaler do Service Bus
+Domínio: Implement event-driven scaling with KEDA in Azure Con (C2.2)
+
+Enunciado:
+Um queue scaler do Service Bus deve autenticar sem armazenar uma connection string no Container App.
+
+Qual opção é preferível quando o scaler a suporta?
+
+Selecione UMA.
+
+Alternativas:
+  A. Um revision label
+  B. Managed identity [CORRETA]
+  C. Uma Docker tag
+  D. Acesso anônimo
+
+Explicações:
+  A. Incorreta. Um label roteia tráfego HTTP.
+  B. Correta. Managed identity fornece credenciais do Azure sem uma connection string armazenada.
+  C. Incorreta. Uma tag de imagem não autentica em mensageria.
+  D. Incorreta. O Service Bus não deve ser exposto anonimamente.
+
+Glossário:
+  - managed identity: identidade gerenciada usada para autenticação sem secrets.
+  - connection string: string com credenciais de conexão.
+  - queue scaler: scaler KEDA baseado em fila.
+  - Service Bus: serviço de mensageria do Azure.
+  - revision label: rótulo de revision do Container Apps.
+
+Explicação Geral:
+  Use managed identity para scalers do Azure baseados em KEDA quando suportado.
+  Referência oficial: Set scaling rules in Azure Container Apps — https://learn.microsoft.com/en-us/azure/container-apps/scale-app (verificado em 2026-07-31).
+
+No Mundo Real:
+  Um scaler pode autenticar no Service Bus via managed identity sem armazenar credenciais.
+  Isso elimina a necessidade de rotação de connection strings.
+
+============================================================
+Questão 13: Redução de exposição de credenciais em ACR Tasks multi-step
+Domínio: Build and run images by using Azure Container Registr (C1.2)
+
+Enunciado:
+Uma task multi-step do ACR constrói uma imagem, executa testes e publica a imagem.
+
+Quais DUAS escolhas de design reduzem a exposição acidental de credenciais?
+
+Selecione DUAS.
+
+Alternativas:
+  A. Revisar logs da task sem imprimir valores de secrets [CORRETA]
+  B. Colocar a credencial na tag da imagem
+  C. Referenciar credenciais via secrets suportados em vez de embuti-las no texto do comando [CORRETA]
+  D. Incluir a credencial em uma URL de repositório que aparece nos logs
+
+Explicações:
+  A. Correta. Logs devem permanecer úteis sem conter valores de credenciais.
+  B. Incorreta. Tags são metadados visíveis e não armazenamento de secrets.
+  C. Correta. Referências de secret mantêm valores fora do texto visível do comando da task.
+  D. Incorreta. Detalhes de URI e comando da task podem ser logados, expondo a credencial.
+
+Glossário:
+  - ACR Task: tarefa de build do Azure Container Registry.
+  - secret reference: referência a um secret sem expor o valor.
+  - multi-step task: task com múltiplas etapas.
+  - log: registro de execução.
+  - credencial: dado usado para autenticação.
+
+Explicação Geral:
+  Definições e logs de ACR tasks devem ser tratados como artefatos observáveis; credenciais devem ser injetadas com segurança e nunca impressas.
+  Referência oficial: ACR Tasks overview — https://learn.microsoft.com/en-us/azure/container-registry/container-registry-tasks-overview (verificado em 2026-07-31).
+
+No Mundo Real:
+  Um pipeline de build pode usar secrets referenciados sem expor credenciais em logs.
+  Revisar logs sem imprimir secrets evita vazamentos acidentais.
+
+============================================================
+Questão 14: Single-revision mode com falha de ativação da revision candidata
+Domínio: Deploy applications to Azure Container Apps and manag (C2.1)
+
+Enunciado:
+Um Container App usa single-revision mode. Uma revision candidata nunca fica saudável.
+
+Qual revision continua servindo requisições?
+
+Selecione UMA.
+
+Alternativas:
+  A. Ambas as revisions a 50 por cento
+  B. Nenhuma revision, porque o environment é deletado
+  C. A revision previamente saudável [CORRETA]
+  D. A revision candidata com tráfego total
+
+Explicações:
+  A. Incorreta. Tráfego ponderado requer multiple-revision mode.
+  B. Incorreta. Uma revision com falha não deleta o environment.
+  C. Correta. A revision saudável existente mantém o tráfego quando a nova revision falha na ativação.
+  D. Incorreta. A revision candidata não fica saudável e não recebe tráfego.
+
+Glossário:
+  - single-revision mode: modo do Container Apps com apenas uma revision ativa.
+  - revision: versão imutável de um Container App.
+  - activation: processo de ativação de uma revision.
+  - traffic weight: peso de tráfego entre revisions.
+  - healthy: estado saudável de uma revision.
+
+Explicação Geral:
+  Em single-revision mode, uma revision candidata que falha na ativação não substitui a revision saudável existente.
+  Referência oficial: Revisions in Azure Container Apps — https://learn.microsoft.com/en-us/azure/container-apps/revisions (verificado em 2026-07-31).
+
+No Mundo Real:
+  Uma falha de deployment não derruba a aplicação em produção se a revision anterior continuar saudável.
+  Isso fornece uma proteção natural contra deployments quebrados.
+
+============================================================
+Questão 15: Cópia registry-to-registry por digest com az acr import
+Domínio: Build and run images by using Azure Container Registr (C1.2)
+
+Enunciado:
+Uma equipe de release precisa copiar o manifest exato da imagem `api@sha256:abc...` de um Azure Container Registry de desenvolvimento para um registry de produção. O build agent não deve fazer pull da imagem para o Docker local e enviá-la novamente.
+
+Qual abordagem melhor atende ao requisito?
+
+Selecione UMA.
+
+Alternativas:
+  A. Criar um novo repositório vazio no registry de produção com o mesmo digest
+  B. Usar `az acr import` no registry de produção e identificar a imagem de origem por digest [CORRETA]
+  C. Executar `az acr build` no registry de produção usando apenas o digest da imagem de origem como build context
+  D. Executar `docker pull`, retag da imagem localmente e `docker push` para o registry de produção
+
+Explicações:
+  A. Incorreta. Uma entrada de repositório não pode ser criada declarando um digest; o manifest e as layers reais devem ser importados ou enviados.
+  B. Correta. O import do ACR copia conteúdo de registry diretamente, e um digest fixa o manifest de origem exato sem um ciclo local de docker pull/push.
+  C. Incorreta. ACR build cria uma imagem a partir de um build context; não é o mecanismo de cópia direta registry-to-registry de um manifest existente.
+  D. Incorreta. Isso funciona operacionalmente, mas viola o requisito de evitar transferir a imagem pelo Docker daemon do build agent.
+
+Glossário:
+  - az acr import: comando que copia conteúdo de registry diretamente para um ACR.
+  - digest: identificador criptográfico imutável de um manifest de imagem.
+  - manifest: descrição de uma imagem de container e suas layers.
+  - ACR: Azure Container Registry.
+  - registry-to-registry: cópia direta entre registries sem passar pelo host local.
+
+Explicação Geral:
+  Use ACR import para cópia registry-side. Referenciar a origem por digest preserva o manifest aprovado exato e evita um workflow local de docker pull/push.
+  As demais alternativas não copiam o manifest diretamente ou exigem Docker local.
+  O import por digest é a abordagem mais direta e segura.
+
+No Mundo Real:
+  Uma equipe pode promover uma imagem aprovada de dev para produção sem baixá-la no build agent.
+  O import por digest garante que exatamente o mesmo manifest seja copiado.
+
+============================================================
+Questão 16: SQL filter e SQL action em subscription do Service Bus
+Domínio: Connect to and consume Azure services
+
+Enunciado:
+Uma subscription de tópico do Service Bus deve aceitar apenas mensagens cuja application property `color` seja igual a `red`. Para cada cópia aceita, o broker também deve definir a application property `priority` como `expedite` antes de o subscriber recebê-la.
+
+A regra padrão foi removida e nenhuma outra regra de subscription está configurada.
+
+Quais DOIS componentes de rule são necessários?
+
+Selecione DUAS.
+
+Alternativas:
+  A. Uma queue lock-duration rule definida como `red`.
+  B. Uma janela de duplicate detection igual ao número de valores de priority.
+  C. Um dead-letter reason chamado `priority`.
+  D. Um SQL rule filter como `color = 'red'`. [CORRETA]
+  E. Uma SQL rule action como `SET priority = 'expedite'`. [CORRETA]
+
+Explicações:
+  A. Incorreta. Lock duration controla locks de mensagem e não pode filtrar ou reescrever application properties.
+  B. Incorreta. Duplicate detection opera sobre histórico de MessageId e não tem relação com filtragem ou SQL actions de subscription.
+  C. Incorreta. Metadados de dead-letter são para mensagens com falha/dead-lettered e não transformam cópias normais de subscription.
+  D. Correta. O SQL rule filter seleciona apenas mensagens cuja application property atende ao predicado exigido.
+  E. Correta. Uma SQL rule action do Service Bus pode modificar metadados da mensagem após o filter selecioná-la para a subscription.
+
+Glossário:
+  - SQL rule filter: filtro que avalia expressões SQL sobre propriedades de mensagens.
+  - SQL rule action: ação que modifica metadados de mensagens aceitas por um filtro.
+  - application property: propriedade customizada anexada a uma mensagem.
+  - subscription: entidade do Service Bus que recebe cópias de mensagens de um tópico.
+  - broker: componente do Service Bus que roteia e armazena mensagens.
+
+Explicação Geral:
+  Com nenhuma outra rule aceitando mensagens, um SQL filter restringe a entrega a mensagens cuja propriedade `color` é igual a `red`, e uma SQL action define `priority='expedite'` em cada cópia aceita da subscription.
+  As demais opções configuram lock, duplicate detection ou dead-letter, que não filtram nem transformam mensagens normais.
+  Filter e action são componentes distintos e complementares da rule.
+
+No Mundo Real:
+  Uma subscription pode receber apenas mensagens marcadas como vermelhas e marcá-las como expedite para processamento prioritário.
+  Filter e action garantem seletividade e transformação no broker.
+
+============================================================
+Questão 17: Registro de exceção e status de erro em spans OpenTelemetry
+Domínio: Secure, monitor, troubleshoot Azure solutions
+
+Enunciado:
+Um serviço Python usa spans manuais do OpenTelemetry. Quando uma invocação de modelo lança uma exceção, a equipe quer que o span contenha detalhes da exceção e seja marcado como malsucedido para análise de trace.
+
+Quais DUAS ações o exception handler deve executar antes de relançar a exceção?
+
+Selecione DUAS.
+
+Alternativas:
+  A. Definir o status do span como `StatusCode.ERROR`. [CORRETA]
+  B. Definir o status do span como `OK` porque a exceção foi capturada.
+  C. Chamar `span.record_exception(ex)`. [CORRETA]
+  D. Criar um novo root span contendo apenas o texto da exceção.
+  E. Alterar o trace ID para o tipo da exceção.
+
+Explicações:
+  A. Correta. O OpenTelemetry recomenda marcar o status do span como Error quando a operação falha.
+  B. Incorreta. Capturar uma exceção não torna a operação malsucedida bem-sucedida.
+  C. Correta. Registrar a exceção adiciona informações da exceção ao span como telemetria.
+  D. Incorreta. Iniciar um root span não relacionado quebra o contexto da operação e é desnecessário para registrar a falha.
+  E. Incorreta. Identificadores de trace são identificadores de rastreamento e não devem ser substituídos por classificações de erro da aplicação.
+
+Glossário:
+  - span: unidade de trabalho em um trace OpenTelemetry.
+  - record_exception: método que adiciona detalhes de exceção a um span.
+  - StatusCode.ERROR: status que indica falha na operação do span.
+  - exception handler: bloco de código que trata exceções.
+  - trace: conjunto de spans correlacionados de uma operação distribuída.
+
+Explicação Geral:
+  Para uma operação manualmente instrumentada que falha, registre a exceção no span existente e marque seu status como Error.
+  Isso preserva tanto o detalhe da falha quanto a semântica correta do trace.
+  As demais alternativas mascaram a falha ou quebram o contexto.
+
+No Mundo Real:
+  Uma falha em uma chamada de modelo pode ser registrada no span com detalhes e status de erro.
+  Isso permite que ferramentas de análise identifiquem operações malsucedidas e suas causas.
+
+============================================================
+Questão 18: Carga em massa e criação posterior de índices pgvector
+Domínio: Develop AI solutions by using Azure data management services
+
+Enunciado:
+Uma equipe está carregando 50 milhões de embeddings em uma nova tabela PostgreSQL antes de o sistema entrar em produção. A carga inicial deve ser concluída da forma mais eficiente possível, e índices ANN não são necessários até que todos os dados de origem estejam presentes.
+
+Qual sequência é geralmente preferível?
+
+Selecione UMA.
+
+Alternativas:
+  A. Criar múltiplos índices HNSW primeiro e inserir cada linha uma a uma pela API da aplicação.
+  B. Desabilitar a extensão vetorial até que as linhas tenham sido inseridas em uma coluna vetorial.
+  C. Carregar os dados em massa, por exemplo com `COPY`, e criar os índices pgvector após a carga inicial. [CORRETA]
+  D. Executar `VACUUM FULL` após cada 1.000 embeddings inseridos.
+
+Explicações:
+  A. Incorreta. Manter grandes índices ANN durante milhões de inserções individuais adiciona carga e overhead de rede evitáveis.
+  B. Incorreta. O tipo vector e a extensão devem estar disponíveis para armazenar valores vetoriais no schema de destino.
+  C. Correta. Carregar em massa primeiro evita manter o índice ANN para cada linha inserida, e o pgvector recomenda adicionar índices após a carga inicial de dados para melhor desempenho.
+  D. Incorreta. Operações repetidas de full vacuum desacelerariam severamente a carga e não são a estratégia de ingestão recomendada.
+
+Glossário:
+  - COPY: comando PostgreSQL para carga em massa de dados.
+  - pgvector: extensão do PostgreSQL para vetores.
+  - HNSW: algoritmo de índice ANN.
+  - VACUUM FULL: operação de manutenção que reescreve a tabela.
+  - ANN: Approximate Nearest Neighbor.
+
+Explicação Geral:
+  Para um dataset inicial grande, carregue eficientemente primeiro e construa índices HNSW/IVFFlat depois, em vez de pagar o custo de manutenção do índice para cada linha inserida.
+  As demais alternativas criam índices prematuramente, desabilitam a extensão ou executam manutenção excessiva.
+  A sequência recomendada é carga em massa seguida de criação de índices.
+
+No Mundo Real:
+  Uma migração inicial de embeddings pode usar COPY para carregar milhões de linhas rapidamente.
+  Os índices HNSW são criados ao final, reduzindo o tempo total de carga.
+
+============================================================
+Questão 19: Índice HNSW parcial para subconjunto estável e consultado com frequência
+Domínio: Develop AI solutions by using Azure data management services
+
+Enunciado:
+Uma tabela PostgreSQL de RAG contém muitas categorias, mas uma consulta de alto tráfego sempre filtra `category_id = 42` antes da busca por similaridade HNSW. A categoria 42 representa um subconjunto pequeno e estável da tabela, e a equipe quer um índice ANN menor dedicado a essa workload.
+
+Qual estratégia de indexação melhor se encaixa?
+
+Selecione UMA.
+
+Alternativas:
+  A. Criar um índice B-tree único na coluna vetorial.
+  B. Remover o predicado de categoria para que o índice vetorial global possa varrer mais linhas.
+  C. Criar um índice BRIN apenas na coluna de embedding.
+  D. Criar um índice HNSW parcial com `WHERE category_id = 42`. [CORRETA]
+
+Explicações:
+  A. Incorreta. Uma B-tree não fornece ordenação nearest-neighbor do pgvector para operadores de distância vetorial.
+  B. Incorreta. Remover o filtro exigido altera a semântica da consulta e aumenta a população de candidatos.
+  C. Incorreta. BRIN não é o mecanismo ANN do pgvector para busca cosine ou L2 nearest-neighbor.
+  D. Correta. Um índice vetorial parcial pode conter apenas as linhas do subconjunto filtrado, o que é útil quando uma categoria pequena e estável é consultada repetidamente.
+
+Glossário:
+  - partial index: índice que cobre apenas linhas que satisfazem um predicado.
+  - HNSW: algoritmo de índice ANN.
+  - BRIN: índice de faixa de blocos do PostgreSQL.
+  - ANN: Approximate Nearest Neighbor.
+  - pgvector: extensão do PostgreSQL para vetores.
+
+Explicação Geral:
+  Para um subconjunto pequeno e fixo consultado com frequência, um índice HNSW parcial pode reduzir o tamanho do índice e focar a busca ANN apenas nas linhas relevantes.
+  As demais alternativas usam índices inadequados ou removem o filtro necessário.
+  O índice parcial com `WHERE category_id = 42` é a solução dedicada.
+
+No Mundo Real:
+  Uma aplicação que sempre consulta a categoria 42 pode se beneficiar de um índice menor e mais rápido.
+  O índice parcial reduz memória e tempo de busca para essa workload específica.
+
+============================================================
+Questão 20: Lock de imagem/tag no ACR para proteger artefatos implantados
+Domínio: Develop containerized solutions on Azure
+
+Enunciado:
+Uma implantação de produção referencia a tag única `api:build-8421`. A equipe de release quer impedir que essa tag implantada seja sobrescrita ou excluída acidentalmente, permitindo ainda que outras tags não implantadas sejam limpas.
+
+Qual ação de gerenciamento de imagem do ACR é mais apropriada?
+
+Selecione UMA.
+
+Alternativas:
+  A. Excluir a tag e implantar apenas pelo nome do repositório.
+  B. Mover a imagem para outra subscription após cada implantação.
+  C. Habilitar anonymous pull no repositório.
+  D. Bloquear a imagem/tag implantada definindo seu atributo write-enabled como false. [CORRETA]
+
+Explicações:
+  A. Incorreta. Excluir a tag remove a referência de implantação legível e não fornece proteção contra alterações no artefato.
+  B. Incorreta. Movimentação de subscription não é o mecanismo para proteger uma tag implantada individual contra modificação.
+  C. Incorreta. Anonymous pull altera o comportamento de autenticação e não impede sobrescrita ou exclusão de tag.
+  D. Correta. O ACR suporta bloquear metadados de imagem implantada para que uma tag aprovada não possa ser sobrescrita ou removida acidentalmente, enquanto outros artefatos permanecem gerenciáveis.
+
+Glossário:
+  - ACR: Azure Container Registry.
+  - write-enabled: atributo que controla se uma tag pode ser sobrescrita ou excluída.
+  - tag: rótulo de versão de uma imagem de container.
+  - artefato: imagem ou outro conteúdo armazenado no registry.
+  - implantação: deployment da imagem em um ambiente.
+
+Explicação Geral:
+  Bloqueie tags de imagem implantadas no ACR quando precisar evitar modificação ou exclusão acidental de artefatos aprovados sem congelar todo o registry.
+  As demais alternativas removem a tag, movem a imagem ou alteram autenticação, sem proteger a tag.
+  O lock de write-enabled é o mecanismo direto.
+
+No Mundo Real:
+  Uma tag usada em produção pode ser bloqueada para evitar que um pipeline a sobrescreva por engano.
+  Outras tags de build continuam sujeitas a políticas de limpeza.
+
+============================================================
+Questão 21: Ordenação ascendente de VectorDistance no Cosmos DB
+Domínio: Develop AI solutions by using Azure data management services
+
+Enunciado:
+Uma consulta vetorial do Cosmos DB retorna os vizinhos mais próximos por distância cosine. A vector policy e o índice já estão configurados corretamente. Um desenvolvedor escreve:
+
+`SELECT TOP 5 c.id, VectorDistance(c.embedding, @q) AS score FROM c ORDER BY VectorDistance(c.embedding, @q) DESC`
+
+Os resultados parecem os itens menos similares em vez dos mais similares.
+
+O que deve ser alterado?
+
+Selecione UMA.
+
+Alternativas:
+  A. Remover `VectorDistance` do ORDER BY e ordenar por `c.id`.
+  B. Manter a ordem descendente e mudar `TOP 5` para `TOP 50`.
+  C. Substituir a consulta por um point read usando o vetor de consulta como item ID.
+  D. Ordenar a distância de forma ascendente em vez de descendente. [CORRETA]
+
+Explicações:
+  A. Incorreta. Ordenar por item ID deixa de realizar ranking nearest-neighbor.
+  B. Incorreta. Aumentar o número de resultados não inverte o ranking de distância.
+  C. Incorreta. Um point read recupera um item conhecido e não pode realizar busca por similaridade vetorial.
+  D. Correta. VectorDistance retorna um valor de distância, então valores menores representam vetores mais próximos; ordem ascendente retorna os matches mais próximos primeiro.
+
+Glossário:
+  - VectorDistance: função do Cosmos DB que calcula distância entre vetores.
+  - ORDER BY: cláusula SQL que ordena resultados.
+  - cosine distance: distância baseada no cosseno entre vetores.
+  - nearest-neighbor: vizinho mais próximo.
+  - TOP: cláusula que limita o número de resultados.
+
+Explicação Geral:
+  Consultas nearest-neighbor usando uma função de distância devem ranquear menores distâncias primeiro, portanto a ordenação por distância vetorial deve ser ascendente.
+  As demais alternativas abandonam o ranking, aumentam o limite ou trocam por point read.
+  Ordem ascendente é o que garante os vizinhos mais próximos no topo.
+
+No Mundo Real:
+  Uma busca semântica no Cosmos DB deve retornar os itens mais similares primeiro.
+  Corrigir a ordem para ascendente restaura o comportamento esperado.
+
+============================================================
+Questão 22: Forward de dead-lettered messages para fila central no Service Bus
+Domínio: Connect to and consume Azure services
+
+Enunciado:
+Várias subscriptions do Service Bus fazem dead-letter de mensagens inválidas. A operação quer que as mensagens dead-lettered de uma subscription sejam transferidas automaticamente para uma fila central para processamento unificado, sem executar uma aplicação customizada de DLQ pump.
+
+Qual propriedade de subscription é projetada para isso?
+
+Selecione UMA.
+
+Alternativas:
+  A. Habilitar duplicate detection na fila central.
+  B. Definir a lock duration da subscription como o nome da fila central.
+  C. Configurar `forward_dead_lettered_messages_to` com a fila central como destino. [CORRETA]
+  D. Definir `forward_to` e esperar que ele encaminhe apenas mensagens dead-lettered.
+
+Explicações:
+  A. Incorreta. Duplicate detection pode suprimir MessageIds repetidos, mas não move mensagens dead-lettered de outra entidade.
+  B. Incorreta. Lock duration controla timing de Peek-Lock e não é um destino de forwarding.
+  C. Correta. A propriedade de subscription encaminha mensagens da dead-letter subqueue dessa entidade para outra entidade do Service Bus automaticamente.
+  D. Incorreta. `forward_to` encaminha o fluxo normal de mensagens ativas, não especificamente a dead-letter subqueue.
+
+Glossário:
+  - forward_dead_lettered_messages_to: propriedade que encaminha mensagens dead-lettered para outra entidade.
+  - forward_to: propriedade que encaminha o fluxo normal de mensagens para outra entidade.
+  - dead-letter subqueue: subfila que armazena mensagens não processáveis.
+  - DLQ pump: aplicação que lê e reenvia mensagens da dead-letter queue.
+  - subscription: entidade do Service Bus que recebe cópias de mensagens de um tópico.
+
+Explicação Geral:
+  Use a propriedade de forwarding de dead-letter da subscription quando mensagens de DLQ devem ser transferidas automaticamente para outra fila ou tópico do Service Bus, sem um receiver/resender customizado.
+  As demais alternativas não movem mensagens dead-lettered para o destino desejado.
+  A propriedade correta é `forward_dead_lettered_messages_to`.
+
+No Mundo Real:
+  Uma equipe pode centralizar o tratamento de mensagens inválidas de várias subscriptions em uma única fila.
+  O forwarding automático elimina a necessidade de uma aplicação dedicada de DLQ pump.
+
+============================================================
+Questão 23: Endpoints de identity-based connection para Blob trigger
+Domínio: Connect to and consume Azure services
+
+Enunciado:
+Uma Azure Function em Python usa um Blob Storage trigger com uma connection baseada em identity chamada `StorageConn`. A extensão precisa tanto de acesso ao Blob Storage quanto ao queue service usado para rastrear o processamento do blob trigger. Nenhuma connection string deve ser armazenada.
+
+Quais DUAS settings de endpoint são necessárias sob o prefixo de connection?
+
+Selecione DUAS.
+
+Alternativas:
+  A. `StorageConn__databaseEndpoint=https://.documents.azure.com`
+  B. `StorageConn__queueServiceUri=https://.queue.core.windows.net` [CORRETA]
+  C. `StorageConn__blobServiceUri=https://.blob.core.windows.net` [CORRETA]
+  D. `StorageConn__fullyQualifiedNamespace=.servicebus.windows.net`
+  E. `StorageConn__topicEndpointUri=https://.eventgrid.azure.net/api/events`
+
+Explicações:
+  A. Incorreta. Um endpoint do Cosmos DB não configura um Blob Storage trigger.
+  B. Correta. Blob triggers também exigem o queue service URI porque o runtime usa Queue Storage para rastrear poison blobs e o processamento do trigger.
+  C. Correta. O Blob binding precisa do blob service URI para a connection baseada em identity.
+  D. Incorreta. `fullyQualifiedNamespace` é usado para serviços como Service Bus ou Event Hubs, não para o endpoint de Blob Storage.
+  E. Incorreta. `topicEndpointUri` é uma setting de output binding do Event Grid, não de configuração de Blob Storage trigger.
+
+Glossário:
+  - Blob trigger: binding que dispara uma função quando um blob é criado ou atualizado.
+  - blobServiceUri: endpoint do serviço de Blob Storage.
+  - queueServiceUri: endpoint do serviço de Queue Storage.
+  - identity-based connection: connection que usa managed identity em vez de connection string.
+  - poison blob: blob que falha repetidamente no processamento.
+
+Explicação Geral:
+  Blob triggers baseados em identity usam o blob service URI e também o queue service URI necessário pela infraestrutura do trigger.
+  As demais settings pertencem a Cosmos DB, Service Bus ou Event Grid.
+  Ambos os endpoints devem ser configurados sob o prefixo `StorageConn__`.
+
+No Mundo Real:
+  Uma Function que processa blobs pode autenticar via managed identity no Blob e no Queue Storage.
+  Configurar ambos os endpoints garante que o trigger funcione sem connection strings.
+
+============================================================
+Questão 24: Queries parametrizadas no Cosmos DB para entrada de usuário
+Domínio: Develop AI solutions by using Azure data management services
+
+Enunciado:
+Uma API Python recebe uma string de categoria fornecida pelo cliente e consulta o Cosmos DB por produtos correspondentes. O desenvolvedor deve evitar concatenar a entrada diretamente no texto SQL.
+
+Qual padrão é apropriado?
+
+Selecione UMA.
+
+Alternativas:
+  A. Converter a categoria para Base64 e concatenar o valor codificado no SQL.
+  B. Construir a query com `f"SELECT * FROM c WHERE c.category = '{category}'"` após remover espaços.
+  C. Armazenar a entrada do usuário na partition key e omitir a cláusula WHERE.
+  D. Usar uma query parametrizada como `SELECT * FROM c WHERE c.category = @category` e passar `@category` pela coleção de parâmetros do SDK. [CORRETA]
+
+Explicações:
+  A. Incorreta. Codificação não transforma concatenação de string em uma query parametrizada adequada.
+  B. Incorreta. Interpolação de string ainda mistura entrada não confiável com sintaxe de query e não é a abordagem parametrizada.
+  C. Incorreta. Alterar onde a entrada é armazenada não implementa o filtro de categoria exigido de forma segura.
+  D. Correta. Queries SQL do Cosmos DB suportam parâmetros, que mantêm valores do usuário separados do texto da query e evitam construção ad hoc de string.
+
+Glossário:
+  - query parametrizada: query com placeholders preenchidos por valores separados.
+  - query injection: ataque que explora concatenação de entrada em queries.
+  - Cosmos DB for NoSQL: API NoSQL do Azure Cosmos DB.
+  - parameters: coleção de valores nomeados passados ao SDK.
+  - partition key: chave que define a partição lógica dos dados.
+
+Explicação Geral:
+  Use parâmetros de query do SDK para valores dinâmicos em vez de construir SQL do Cosmos DB concatenando entrada do usuário.
+  As demais alternativas codificam, interpolam ou omitem o filtro, sem segurança adequada.
+  A query parametrizada com `@category` é o padrão correto.
+
+No Mundo Real:
+  Uma API de catálogo pode filtrar produtos por categoria informada pelo usuário sem risco de injeção.
+  Parâmetros garantem separação entre código SQL e dados.
+
+============================================================
+Questão 25: Weighted average de duração com ItemCount em telemetria amostrada
+Domínio: Secure, monitor, troubleshoot Azure solutions
+
+Enunciado:
+Um serviço envia telemetria de dependência do Application Insights com amostragem adaptativa. `ItemCount` indica quantas chamadas de dependência originais cada linha de telemetria retida representa. Você precisa de uma estimativa da duração média de dependência que considere essa amostragem.
+
+Qual cálculo é apropriado?
+
+Selecione UMA.
+
+Alternativas:
+  A. `avg(DurationMs)`
+  B. `sum(DurationMs * ItemCount) / sum(ItemCount)` [CORRETA]
+  C. `max(DurationMs * ItemCount)`
+  D. `sum(DurationMs) / count()` após definir `ItemCount=1`
+
+Explicações:
+  A. Incorreta. Uma média simples dá peso igual a cada linha retida e pode ser enviesada quando linhas amostradas representam números diferentes de itens originais.
+  B. Correta. Ponderar cada duração retida por ItemCount e dividir pela contagem de chamadas representadas reconstrói a média com reconhecimento de amostragem.
+  C. Incorreta. O valor máximo ponderado não é uma média e não tem interpretação apropriada para este requisito.
+  D. Incorreta. Sobrescrever o peso de amostragem descarta a informação necessária para considerar os itens de telemetria representados.
+
+Glossário:
+  - ItemCount: número de itens originais representados por uma linha de telemetria amostrada.
+  - amostragem adaptativa: técnica que retém uma fração da telemetria para reduzir volume.
+  - weighted average: média ponderada por um fator de representação.
+  - DurationMs: duração em milissegundos.
+  - AppDependencies: tabela de telemetria de dependências.
+
+Explicação Geral:
+  Para uma média com reconhecimento de amostragem, pondere cada linha de telemetria retida por ItemCount: soma de DurationMs vezes ItemCount dividida pela soma de ItemCount.
+  As demais alternativas ignoram ou descartam o peso de amostragem.
+  A fórmula correta reconstrói a média representada.
+
+No Mundo Real:
+  Uma equipe que analisa latência de dependências com amostragem ativa deve usar ItemCount para obter médias representativas.
+  O cálculo ponderado evita subestimar ou superestimar a duração média real.
+
+============================================================
+Questão 26: Span link para associação causal sem parent-child
+Domínio: Secure, monitor, troubleshoot Azure solutions
+
+Enunciado:
+Um span de processamento em lote é causalmente relacionado a um span de request anterior, mas a operação em lote não é uma operação filha e pode começar após o span de request original ter terminado.
+
+Qual relacionamento OpenTelemetry o span de lote deve usar para representar essa associação causal sem criar um relacionamento parent-child?
+
+Selecione UMA.
+
+Alternativas:
+  A. Criar o span de lote com um link para o contexto do span anterior. [CORRETA]
+  B. Reutilizar o span ID anterior como o novo span ID.
+  C. Copiar o trace ID anterior para um atributo de string customizado apenas.
+  D. Definir o parent do span de lote como ele mesmo.
+
+Explicações:
+  A. Correta. Span links modelam relacionamentos causais com outros spans sem tornar o span linkado o parent.
+  B. Incorreta. Span IDs identificam spans distintos e não devem ser reutilizados para representar um relacionamento.
+  C. Incorreta. Um atributo customizado pode ser metadado útil, mas não cria um relacionamento de span link do OpenTelemetry.
+  D. Incorreta. Um span não pode modelar um relacionamento causal válido tornando-se seu próprio parent.
+
+Glossário:
+  - span link: relacionamento causal entre spans que não é parent-child.
+  - parent-child: relacionamento hierárquico entre spans.
+  - span ID: identificador de um span específico.
+  - trace ID: identificador de um trace distribuído.
+  - OpenTelemetry: padrão aberto para observabilidade.
+
+Explicação Geral:
+  Use um span link quando uma operação é causalmente associada a outro span, mas não deve ser modelada como seu filho.
+  As demais alternativas reutilizam IDs, usam atributos simples ou criam parent inválido.
+  O link preserva a associação causal sem hierarquia.
+
+No Mundo Real:
+  Um job em lote que processa dados de uma request anterior pode usar span link para manter a correlação.
+  Isso evita distorcer a árvore de spans com um parent-child incorreto.
+
+============================================================
+Questão 27: Autoforwarding de subscription para fila no Service Bus
+Domínio: Connect to and consume Azure services
+
+Enunciado:
+Uma subscription do Service Bus chamada `raw-orders` deve mover automaticamente cada mensagem aceita para a fila `orders-work`, sem exigir que uma aplicação receiver leia e reenvie. Ambas as entidades estão no mesmo namespace.
+
+Qual recurso do Service Bus é projetado para essa topologia?
+
+Selecione UMA.
+
+Alternativas:
+  A. Duplicate detection na fila de destino.
+  B. Deferring de cada mensagem na subscription de origem.
+  C. Autoforwarding da subscription para a fila. [CORRETA]
+  D. Session state na subscription.
+
+Explicações:
+  A. Incorreta. Duplicate detection suprime MessageIds repetidos, mas não move mensagens entre entidades.
+  B. Incorreta. Deferral mantém mensagens na mesma entidade para recuperação posterior e não as encaminha para outra fila.
+  C. Correta. Autoforwarding encadeia uma fila ou subscription a outra fila ou tópico no mesmo namespace e move mensagens broker-side.
+  D. Incorreta. Session state persiste dados de workflow para receivers com session e não tem relação com forwarding broker-side.
+
+Glossário:
+  - autoforwarding: recurso que move mensagens automaticamente entre entidades do Service Bus.
+  - subscription: entidade que recebe cópias de mensagens de um tópico.
+  - deferral: adiamento de uma mensagem para recuperação posterior.
+  - session state: estado persistido para workflows com session.
+  - namespace: contêiner lógico de entidades do Service Bus.
+
+Explicação Geral:
+  Use autoforwarding do Service Bus quando o broker deve mover mensagens de uma fila/subscription de origem para outra fila ou tópico no mesmo namespace.
+  As demais alternativas não movem mensagens entre entidades.
+  O autoforwarding elimina a necessidade de um receiver/resender customizado.
+
+No Mundo Real:
+  Uma subscription pode encaminhar automaticamente mensagens aceitas para uma fila de trabalho central.
+  Isso simplifica a topologia e reduz código de encaminhamento.
+
+============================================================
+Questão 28: Remote build para dependências nativas no Azure Functions
+Domínio: Connect to and consume Azure services
+
+Enunciado:
+Um Function App em Python depende de pacotes com componentes nativos Linux. A equipe quer que o Azure construa as dependências no ambiente Linux apropriado durante o deployment, em vez de enviar wheels compilados localmente no macOS.
+
+Qual abordagem de deployment melhor se encaixa?
+
+Selecione UMA.
+
+Alternativas:
+  A. Colocar os arquivos wheel no App Configuration e deixar o provider instalá-los.
+  B. Usar remote build para que o Azure instale as dependências de `requirements.txt` para o ambiente Functions de destino. [CORRETA]
+  C. Excluir `requirements.txt` para que o runtime descubra dependências a partir dos imports.
+  D. Definir `WEBSITE_RUN_FROM_PACKAGE=1` e enviar `site-packages` do macOS sem alterações.
+
+Explicações:
+  A. Incorreta. App Configuration armazena valores de configuração e não é um mecanismo de deployment de pacotes Python.
+  B. Correta. Remote build instala dependências Python no ambiente de build Linux do Azure, evitando incompatibilidades de pacotes nativos construídos localmente.
+  C. Incorreta. O ambiente de deployment precisa de uma definição explícita de dependências; imports sozinhos não instalam pacotes.
+  D. Incorreta. Dependências compiladas localmente no macOS podem ser incompatíveis com o runtime Linux do Functions.
+
+Glossário:
+  - remote build: build executado no ambiente Azure durante o deployment.
+  - wheel: formato de pacote binário Python.
+  - requirements.txt: arquivo que lista dependências Python.
+  - WEBSITE_RUN_FROM_PACKAGE: setting que executa a aplicação a partir de um pacote montado.
+  - Function App: serviço serverless do Azure Functions.
+
+Explicação Geral:
+  Para dependências Python que precisam corresponder ao runtime Linux do Azure, remote build é o caminho de deployment mais seguro do que empacotar dependências nativas construídas em outro sistema operacional.
+  As demais alternativas usam armazenamento de configuração, removem a definição de dependências ou enviam binários incompatíveis.
+  O remote build garante compatibilidade com o ambiente de execução.
+
+No Mundo Real:
+  Uma Function com bibliotecas nativas pode falhar se os wheels forem construídos no macOS.
+  O remote build instala as dependências no Linux do Azure, garantindo compatibilidade.
+
+============================================================
+Questão 29: Percentis de duração por dependência no KQL
+Domínio: Secure, monitor, troubleshoot Azure solutions
+
+Enunciado:
+A telemetria de dependência do Application Insights não é amostrada para esta workload. Você precisa tanto da mediana quanto do p95 de duração de dependência para cada target de dependência durante a última hora.
+
+Qual query KQL melhor atende ao requisito?
+
+Selecione UMA.
+
+Alternativas:
+  A. `AppDependencies | where TimeGenerated > ago(1h) | summarize avg(DurationMs) by Target`
+  B. `AppDependencies | where TimeGenerated > ago(1h) | summarize percentiles(DurationMs, 50, 95) by Target` [CORRETA]
+  C. `AppDependencies | where TimeGenerated > ago(1h) | summarize percentile(Target, 95) by DurationMs`
+  D. `AppDependencies | where TimeGenerated > ago(1h) | summarize min(DurationMs), max(DurationMs) by Target`
+
+Explicações:
+  A. Incorreta. Uma média não fornece nem a mediana nem o p95 solicitados pelo cenário.
+  B. Correta. `percentiles()` calcula eficientemente múltiplos percentis solicitados do campo numérico de duração para cada target.
+  C. Incorreta. Percentis exigem a expressão de medida numérica; Target é uma dimensão string e o agrupamento está invertido.
+  D. Incorreta. Mínimo e máximo são estatísticas diferentes de mediana e p95.
+
+Glossário:
+  - percentiles(): função KQL que calcula múltiplos percentis em uma agregação.
+  - p95: percentil 95.
+  - mediana: percentil 50.
+  - AppDependencies: tabela de telemetria de dependências.
+  - Target: dimensão que identifica o destino da dependência.
+
+Explicação Geral:
+  Use `percentiles(DurationMs, 50, 95)` para calcular múltiplos percentis de duração em uma única agregação para cada target de dependência.
+  As demais alternativas calculam média, invertem os parâmetros ou usam mínimo/máximo.
+  A função percentiles retorna mediana e p95 na mesma linha.
+
+No Mundo Real:
+  Uma equipe pode monitorar a mediana e a cauda p95 de latência por dependência externa.
+  A query eficiente retorna ambas as métricas em uma única passagem.
+
+============================================================
+Questão 30: Configuration mapper para descriptografia no App Configuration provider
+Domínio: Secure, monitor, troubleshoot Azure solutions
+
+Enunciado:
+Um serviço Python carrega valores de aplicação criptografados do Azure App Configuration. A equipe quer descriptografar valores selecionados em memória antes de serem adicionados ao dicionário do provider. As chaves no store devem permanecer inalteradas.
+
+Qual recurso do provider é projetado para essa tarefa?
+
+Selecione UMA.
+
+Alternativas:
+  A. Passar uma função `configuration_mapper` para `load()` e transformar os valores `ConfigurationSetting.value` correspondentes. [CORRETA]
+  B. Usar `trim_prefixes` para descriptografar o texto do valor.
+  C. Definir `refresh_interval=0` para que valores criptografados sejam decodificados continuamente.
+  D. Usar um tag filter com uma tag chamada `decrypt` e esperar que o provider descriptografe valores correspondentes automaticamente.
+
+Explicações:
+  A. Correta. O configuration mapper é invocado para cada setting carregada antes de ser adicionada ao provider, e pode transformar ou descriptografar valores em memória.
+  B. Incorreta. Prefix trimming altera nomes de chaves, não valores de configuração.
+  C. Incorreta. Timing de refresh não define lógica de transformação ou descriptografia de valores.
+  D. Incorreta. Tag filters selecionam settings; eles não realizam descriptografia customizada.
+
+Glossário:
+  - configuration_mapper: função do provider que transforma settings antes de serem expostas.
+  - trim_prefixes: opção que remove prefixos de chaves carregadas.
+  - refresh_interval: intervalo de atualização da configuração.
+  - tag filter: filtro que seleciona settings por tags.
+  - App Configuration: serviço de configuração centralizada do Azure.
+
+Explicação Geral:
+  Use `configuration_mapper` para transformação customizada ou descriptografia de settings antes de serem expostas pelo provider. O mapper recebe a setting original antes da aplicação de key-prefix trimming.
+  As demais alternativas alteram chaves, refresh ou seleção, sem transformar valores.
+  O mapper é o ponto de extensão correto para descriptografia em memória.
+
+No Mundo Real:
+  Uma aplicação pode manter valores criptografados no App Configuration e descriptografá-los em memória ao carregar.
+  O configuration_mapper permite essa transformação sem alterar o store.

@@ -1,0 +1,1109 @@
+============================================================
+Questão 1: Filtro por região e riskScore em subscription
+Domínio: M1.1 | Queue and process back-end operations with Azure Service Bus
+
+Enunciado:
+Um topic carrega eventos de todas as regiões, mas a subscription eu-risk deve receber apenas mensagens com region='EU' e riskScore acima de um limite. O que deve ser configurado?
+
+Selecione UMA.
+
+Alternativas:
+  A. Uma subscription rule ou filter [CORRETA]
+  B. Um TTL no Redis
+  C. Um label de Container Apps
+  D. Uma queue lock duration
+
+Explicações:
+  A. Correta. Subscription filters selecionam quais mensagens do topic são copiadas para uma subscription.
+  B. Incorreta. A expiração no Redis não filtra mensagens do Service Bus.
+  C. Incorreta. Revision labels roteiam tráfego HTTP.
+  D. Incorreta. Lock duration controla o tempo de processamento após o receive.
+
+Glossário:
+  - Subscription rule: filtro aplicado a uma subscription para selecionar mensagens do topic.
+  - Topic: entidade de pub/sub do Service Bus que entrega cópias a múltiplas subscriptions.
+  - Subscription: visão lógica de um topic que recebe uma cópia filtrada das mensagens.
+  - Service Bus: serviço de mensageria gerenciado do Azure para filas e pub/sub.
+  - TTL: time-to-live; tempo de vida de uma mensagem ou chave.
+
+Explicação Geral:
+  Use subscription rules para criar streams de pub/sub direcionados a partir de um único topic.
+  Cada subscription mantém sua própria cópia e pode aplicar filtros SQL ou correlation.
+  Referência oficial: Service Bus queues, topics, and subscriptions — https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-queues-topics-subscriptions
+
+No Mundo Real:
+  Isolar consumidores por região e nível de risco sem duplicar topics.
+  Reduzir volume entregue a consumidores sensíveis aplicando filtros na subscription.
+
+============================================================
+Questão 2: Pacotes nativos Linux em Function App
+Domínio: M2.2 | Configure and deploy Azure Function Apps
+
+Enunciado:
+Uma Function em Python exige pacotes nativos Linux indisponíveis no runtime gerenciado padrão. Qual abordagem de empacotamento fornece controle das dependências de SO?
+
+Selecione UMA.
+
+Alternativas:
+  A. Aumentar as RUs do Cosmos DB
+  B. Enviar pacotes em cada mensagem do Service Bus
+  C. Implantar a Function App em um custom container [CORRETA]
+  D. Armazenar pacotes como labels do App Configuration
+
+Explicações:
+  A. Incorreta. Throughput de banco de dados não instala dependências.
+  B. Incorreta. Mensagens não são imagens de runtime.
+  C. Correta. Um custom container define o SO base e os pacotes nativos.
+  D. Incorreta. Configuration armazena valores, não pacotes de sistema operacional.
+
+Glossário:
+  - Custom container: imagem Docker que define SO base e dependências para a Function App.
+  - Managed runtime: runtime padrão do Azure Functions sem controle de pacotes de SO.
+  - Function App: unidade de hospedagem de funções no Azure Functions.
+  - App Configuration: serviço de configuração centralizada de chaves e valores.
+  - Cosmos DB RU: unidade de throughput do Cosmos DB.
+
+Explicação Geral:
+  Use um custom container de Functions quando a carga exigir dependências de sistema controladas.
+  O container permite instalar bibliotecas nativas e fixar a versão do SO base.
+  Referência oficial: Azure Functions Python developer guide — https://learn.microsoft.com/en-us/azure/azure-functions/functions-reference-python
+
+No Mundo Real:
+  Executar bibliotecas nativas (ex.: drivers, binários) que não existem no runtime gerenciado.
+  Padronizar o SO entre desenvolvimento e produção com uma imagem própria.
+
+============================================================
+Questão 3: Redelivery por abandon e expiração de lock
+Domínio: M1.1 | Queue and process back-end operations with Azure Service Bus
+
+Enunciado:
+Um handler PeekLock encontra uma falha transiente. Quais DOIS eventos devolvem a mensagem para outra entrega e incrementam o delivery count?
+
+Selecione DUAS.
+
+Alternativas:
+  A. O receiver abandona a mensagem [CORRETA]
+  B. O lock da mensagem expira [CORRETA]
+  C. O receiver completa a mensagem
+  D. O receiver faz peek na mensagem
+
+Explicações:
+  A. Correta. Abandon libera a mensagem bloqueada para redelivery.
+  B. Correta. Um lock expirado também torna a mensagem disponível novamente.
+  C. Incorreta. Complete remove a mensagem com sucesso.
+  D. Incorreta. Peek não recebe nem faz settle de uma mensagem.
+
+Glossário:
+  - PeekLock: modo de receive que bloqueia a mensagem até settle ou expiração do lock.
+  - Abandon: settlement que libera a mensagem para nova entrega.
+  - Delivery count: número de tentativas de entrega de uma mensagem.
+  - MaxDeliveryCount: limite de entregas antes do dead-letter.
+  - Dead-letter queue: subfila que armazena mensagens não processáveis.
+
+Explicação Geral:
+  Abandon e expiração de lock são tentativas malsucedidas que contam para o maxDeliveryCount.
+  Ao atingir o limite, a mensagem é movida para a dead-letter queue.
+  Referência oficial: Service Bus dead-letter queues — https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-dead-letter-queues
+
+No Mundo Real:
+  Tratar falhas transientes com redelivery controlado antes do dead-letter.
+  Ajustar maxDeliveryCount conforme o perfil de retry da aplicação.
+
+============================================================
+Questão 4: TTL vence antes do limite de tentativas
+Domínio: M1.2 | Implement event-driven workflows with Azure Event Grid
+
+Enunciado:
+Uma subscription permite 20 tentativas e define um TTL de evento de 30 minutos. O TTL expira após seis tentativas. O que acontece em seguida?
+
+Selecione UMA.
+
+Alternativas:
+  A. O evento deve continuar até 20 tentativas
+  B. A entrega para porque o primeiro limite atingido vence [CORRETA]
+  C. O TTL reinicia após cada tentativa
+  D. O evento se torna uma sessão do Service Bus
+
+Explicações:
+  A. Incorreta. O número máximo de tentativas não sobrepõe um TTL expirado.
+  B. Correta. O Event Grid para quando o limite de tentativas ou o TTL é atingido primeiro.
+  C. Incorreta. O TTL é medido ao longo do tempo de vida de entrega do evento.
+  D. Incorreta. A retry policy não transforma o evento em uma message session.
+
+Glossário:
+  - Event Grid: serviço de roteamento de eventos do Azure.
+  - TTL: time-to-live do evento durante a entrega.
+  - Retry policy: política de novas tentativas de entrega do Event Grid.
+  - Message session: recurso do Service Bus para processamento ordenado.
+  - Subscription: assinatura de eventos que entrega a um endpoint.
+
+Explicação Geral:
+  Configure limites de tentativas e TTL, lembrando que o primeiro a ser atingido encerra o retry.
+  O comportamento vale para entregas de eventos em subscriptions do Event Grid.
+  Referência oficial: Event Grid delivery and retry — https://learn.microsoft.com/en-us/azure/event-grid/delivery-and-retry
+
+No Mundo Real:
+  Evitar retries infinitos definindo TTL coerente com a janela de negócio.
+  Dimensionar tentativas e TTL conforme SLA do endpoint consumidor.
+
+============================================================
+Questão 5: Fan-out com topic e três subscriptions
+Domínio: M1.1 | Queue and process back-end operations with Azure Service Bus
+
+Enunciado:
+Um evento de pedido deve ser tratado de forma independente pelos serviços de fraude, fulfillment e analytics. Qual topologia fornece uma cópia para cada serviço?
+
+Selecione UMA.
+
+Alternativas:
+  A. Um topic com três subscriptions [CORRETA]
+  B. Uma chave Redis
+  C. Uma subfila dead-letter
+  D. Uma queue com três receivers
+
+Explicações:
+  A. Correta. Cada subscription recebe sua própria cópia da mensagem do topic.
+  B. Incorreta. Uma chave Redis não é pub/sub do Service Bus.
+  C. Incorreta. A dead-letter queue armazena mensagens com falha.
+  D. Incorreta. Receivers de uma queue dividem mensagens em vez de fazer fan-out.
+
+Glossário:
+  - Topic: entidade de pub/sub que entrega cópias a subscriptions.
+  - Subscription: visão de um topic que recebe uma cópia das mensagens.
+  - Fan-out: padrão de entregar uma mensagem a múltiplos consumidores.
+  - Dead-letter queue: subfila de mensagens não processáveis.
+  - Receiver: consumidor que lê mensagens de uma fila ou subscription.
+
+Explicação Geral:
+  Topics e subscriptions implementam mensageria durável um-para-muitos.
+  Cada subscription mantém sua própria cópia e pode ter filtros próprios.
+  Referência oficial: Service Bus queues, topics, and subscriptions — https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-queues-topics-subscriptions
+
+No Mundo Real:
+  Distribuir eventos de pedido para múltiplos microsserviços sem acoplamento.
+  Adicionar novos consumidores criando novas subscriptions no mesmo topic.
+
+============================================================
+Questão 6: HTTP trigger para endpoint leve em Python
+Domínio: M2.1 | Build serverless APIs with Azure Functions triggers and bindings
+
+Enunciado:
+Um endpoint Python leve deve ser executado quando uma requisição HTTPS chega. Qual trigger é apropriado?
+
+Selecione UMA.
+
+Alternativas:
+  A. HTTP trigger [CORRETA]
+  B. Timer trigger
+  C. Cosmos DB change feed lease
+  D. ACR base-image trigger
+
+Explicações:
+  A. Correta. Um HTTP trigger invoca a função para requisições web.
+  B. Incorreta. Um timer invoca conforme um agendamento.
+  C. Incorreta. Um lease coordena o processamento do change feed.
+  D. Incorreta. Um trigger de ACR recompila imagens.
+
+Glossário:
+  - HTTP trigger: trigger que invoca a função a partir de uma requisição HTTP.
+  - Timer trigger: trigger baseado em agendamento cron.
+  - Change feed: fluxo de alterações do Cosmos DB.
+  - Lease: registro de coordenação do processamento do change feed.
+  - ACR: Azure Container Registry.
+
+Explicação Geral:
+  Use um HTTP trigger para implementar um endpoint de API serverless.
+  O trigger define como a função é iniciada; bindings adicionam entradas e saídas.
+  Referência oficial: Azure Functions triggers and bindings — https://learn.microsoft.com/en-us/azure/azure-functions/functions-triggers-bindings
+
+No Mundo Real:
+  Expor APIs leves sem provisionar servidores.
+  Integrar webhooks diretamente a uma função Python.
+
+============================================================
+Questão 7: Publicar projeto com Core Tools
+Domínio: M2.2 | Configure and deploy Azure Function Apps
+
+Enunciado:
+Qual comando do Azure Functions Core Tools publica o projeto atual em uma Function App existente?
+
+Selecione UMA.
+
+Alternativas:
+  A. `func azure functionapp publish ` [CORRETA]
+  B. `az acr task run function_app.py`
+  C. `kubectl apply -f function_app.py`
+  D. `psql PUBLISH FUNCTION APP`
+
+Explicações:
+  A. Correta. O Core Tools publica o projeto local de Functions na app informada.
+  B. Incorreta. ACR Tasks executa workflows de registry.
+  C. Incorreta. kubectl espera manifests Kubernetes.
+  D. Incorreta. Não é sintaxe de deploy do PostgreSQL.
+
+Glossário:
+  - Core Tools: ferramentas de linha de comando do Azure Functions.
+  - Function App: unidade de hospedagem de funções no Azure.
+  - ACR Tasks: execução de workflows no Azure Container Registry.
+  - kubectl: CLI do Kubernetes.
+  - Deploy: processo de publicar o projeto no ambiente de destino.
+
+Explicação Geral:
+  Use o comando de publish do Core Tools para deploy direto do projeto em uma Function App.
+  O comando empacota o projeto local e o envia para a app nomeada.
+  Referência oficial: Azure Functions Python developer guide — https://learn.microsoft.com/en-us/azure/azure-functions/functions-reference-python
+
+No Mundo Real:
+  Automatizar deploys em pipelines com o Core Tools.
+  Publicar rapidamente uma versão de teste em uma Function App existente.
+
+============================================================
+Questão 8: Settlement Complete após sucesso de negócio
+Domínio: M1.1 | Queue and process back-end operations with Azure Service Bus
+
+Enunciado:
+Um receiver PeekLock concluiu com sucesso todo o trabalho de negócio. Qual settlement remove a mensagem da entidade?
+
+Selecione UMA.
+
+Alternativas:
+  A. Complete [CORRETA]
+  B. Dead-letter
+  C. Abandon
+  D. Deixar o lock expirar
+
+Explicações:
+  A. Correta. Complete faz o settle da mensagem como processada com sucesso.
+  B. Incorreta. Dead-letter move a mensagem para a DLQ.
+  C. Incorreta. Abandon a libera para outra entrega.
+  D. Incorreta. A expiração do lock a torna disponível para redelivery.
+
+Glossário:
+  - Complete: settlement que confirma o processamento e remove a mensagem.
+  - Dead-letter: settlement que move a mensagem para a DLQ.
+  - Abandon: settlement que libera a mensagem para nova entrega.
+  - PeekLock: modo de receive com bloqueio até settle.
+  - DLQ: dead-letter queue.
+
+Explicação Geral:
+  Faça Complete de uma mensagem bloqueada somente após o sucesso da operação de negócio associada.
+  O settlement correto garante at-least-once com remoção apenas quando processada.
+  Referência oficial: Service Bus queues, topics, and subscriptions — https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-queues-topics-subscriptions
+
+No Mundo Real:
+  Evitar perda de mensagens confirmando apenas após persistir resultados.
+  Integrar com transações de negócio antes do Complete.
+
+============================================================
+Questão 9: local.settings.json não é secret store de produção
+Domínio: M2.2 | Configure and deploy Azure Function Apps
+
+Enunciado:
+Por que o local.settings.json não deve ser tratado como o armazenamento de segredos de produção de uma Function App em Python?
+
+Selecione UMA.
+
+Alternativas:
+  A. É um manifest do ACR
+  B. É a DLQ do Service Bus
+  C. Controla índices do PostgreSQL
+  D. Destina-se ao desenvolvimento local e não é publicado automaticamente como app settings do Azure [CORRETA]
+
+Explicações:
+  A. Incorreta. É um arquivo de configuração local de Functions, não um manifest de imagem.
+  B. Incorreta. Não é uma entidade de mensageria.
+  C. Incorreta. Não define índices de banco de dados.
+  D. Correta. Configurações locais suportam execução local; valores de produção devem ser configurados no Azure.
+
+Glossário:
+  - local.settings.json: arquivo de configuração local do Azure Functions.
+  - App settings: configurações da Function App no Azure expostas como variáveis de ambiente.
+  - Secret store: armazenamento seguro de segredos.
+  - ACR: Azure Container Registry.
+  - DLQ: dead-letter queue.
+
+Explicação Geral:
+  Mantenha configuração local e hospedada separadas; não assuma que settings locais são implantados.
+  Use app settings e referências seguras (ex.: Key Vault) para produção.
+  Referência oficial: Azure Functions Python developer guide — https://learn.microsoft.com/en-us/azure/azure-functions/functions-reference-python
+
+No Mundo Real:
+  Evitar vazamento de segredos versionando local.settings.json no repositório.
+  Centralizar segredos de produção em Key Vault referenciado por app settings.
+
+============================================================
+Questão 10: Mudança de app setting reinicia a Function App
+Domínio: M2.2 | Configure and deploy Azure Function Apps
+
+Enunciado:
+Um deploy altera uma configuração da Function App usada pelo runtime. Qual comportamento operacional deve ser esperado?
+
+Selecione UMA.
+
+Alternativas:
+  A. A configuração é injetada em processos existentes sem restart
+  B. O namespace do Service Bus é excluído
+  C. A Function App reinicia para aplicar a nova configuração [CORRETA]
+  D. A configuração aparece somente após reconstruir o Cosmos DB
+
+Explicações:
+  A. Incorreta. Configurações de ambiente são aplicadas quando os processos iniciam.
+  B. Incorreta. Recursos de mensageria não são excluídos.
+  C. Correta. Mudanças de app setting no Azure reiniciam a app hospedada para reconstruir o ambiente.
+  D. Incorreta. Rebuilds de banco de dados não têm relação.
+
+Glossário:
+  - App settings: configurações da Function App expostas como variáveis de ambiente.
+  - Restart: reinício do processo hospedado para aplicar nova configuração.
+  - Runtime: ambiente de execução da função.
+  - Namespace: contêiner lógico de recursos do Service Bus.
+  - Cosmos DB: banco de dados NoSQL gerenciado do Azure.
+
+Explicação Geral:
+  Trate mudanças de configuração hospedada como atualizações que causam restart e planeje o timing do deploy.
+  Evite alterar app settings durante janelas críticas de processamento.
+  Referência oficial: Azure Functions Python developer guide — https://learn.microsoft.com/en-us/azure/azure-functions/functions-reference-python
+
+No Mundo Real:
+  Agendar mudanças de configuração fora de picos de carga.
+  Considerar impacto de restart em funções com processamento longo.
+
+============================================================
+Questão 11: Retenção de mensagens na dead-letter queue
+Domínio: M1.1 | Queue and process back-end operations with Azure Service Bus
+
+Enunciado:
+A operação espera que mensagens na dead-letter queue do Service Bus desapareçam após o TTL da entidade original. Qual é a expectativa correta?
+
+Selecione UMA.
+
+Alternativas:
+  A. Mensagens na DLQ sempre expiram após cinco minutos
+  B. Mensagens na DLQ permanecem até que uma aplicação explicitamente as receba e faça settle [CORRETA]
+  C. Mensagens na DLQ são excluídas imediatamente
+  D. Mensagens na DLQ migram automaticamente para o ACR
+
+Explicações:
+  A. Incorreta. Não existe expiração universal de cinco minutos na DLQ.
+  B. Correta. A subfila dead-letter não limpa mensagens automaticamente nem aplica a expiração TTL normal.
+  C. Incorreta. O dead-lettering preserva mensagens para diagnóstico.
+  D. Incorreta. O ACR não tem relação com mensageria.
+
+Glossário:
+  - Dead-letter queue: subfila que armazena mensagens não processáveis.
+  - TTL: time-to-live de uma mensagem.
+  - Settle: concluir (complete/abandon/dead-letter) uma mensagem.
+  - Subfila: fila interna associada à entidade principal.
+  - ACR: Azure Container Registry.
+
+Explicação Geral:
+  Uma DLQ de produção precisa de um processo explícito de inspeção, remediação e remoção.
+  Monitore o tamanho da DLQ e trate mensagens ativamente.
+  Referência oficial: Service Bus dead-letter queues — https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-dead-letter-queues
+
+No Mundo Real:
+  Criar rotina de inspeção e reprocessamento da DLQ.
+  Alertar quando a DLQ crescer acima de um limite.
+
+============================================================
+Questão 12: Filtro por tipo de evento no Event Grid
+Domínio: M1.2 | Implement event-driven workflows with Azure Event Grid
+
+Enunciado:
+Uma subscription deve aceitar BlobCreated e rejeitar BlobDeleted. Qual filtro deve ser usado?
+
+Selecione UMA.
+
+Alternativas:
+  A. Um cooldown do KEDA
+  B. Uma operator class do PostgreSQL
+  C. Included event types [CORRETA]
+  D. Apenas um sufixo de subject
+
+Explicações:
+  A. Incorreta. Cooldown de scaler não tem relação.
+  B. Incorreta. Configuração de índice de banco não tem relação.
+  C. Correta. O filtro por tipo de evento seleciona diretamente BlobCreated.
+  D. Incorreta. Um sufixo de subject não identifica o tipo de operação de forma confiável.
+
+Glossário:
+  - Included event types: filtro do Event Grid por tipo de evento.
+  - Subject: campo do evento que descreve o recurso de origem.
+  - BlobCreated: evento emitido quando um blob é criado.
+  - KEDA: Kubernetes Event-driven Autoscaling.
+  - Event Grid: serviço de roteamento de eventos do Azure.
+
+Explicação Geral:
+  Use filtros por tipo de evento quando o tipo de operação for o critério de seleção.
+  Combine com filtros de subject quando precisar restringir por recurso.
+  Referência oficial: Filter events for Event Grid — https://learn.microsoft.com/en-us/azure/event-grid/how-to-filter-events
+
+No Mundo Real:
+  Processar apenas criação de blobs ignorando exclusões.
+  Reduzir ruído entregue a consumidores aplicando filtros de tipo.
+
+============================================================
+Questão 13: Output binding para Service Bus
+Domínio: M2.1 | Build serverless APIs with Azure Functions triggers and bindings
+
+Enunciado:
+Uma função HTTP deve publicar um resultado em uma queue do Service Bus sem criar plumbing de sender na lógica principal. O que deve ser usado?
+
+Selecione UMA.
+
+Alternativas:
+  A. Um output binding de Service Bus [CORRETA]
+  B. Um segundo trigger
+  C. Um token de consistência do Cosmos DB
+  D. Uma build task do ACR
+
+Explicações:
+  A. Correta. Um output binding envia declarativamente a saída da função para o Service Bus.
+  B. Incorreta. Uma função suporta apenas um trigger.
+  C. Incorreta. Token de consistência não envia mensagens.
+  D. Incorreta. Tasks de registry constroem imagens.
+
+Glossário:
+  - Output binding: binding que envia dados da função para um destino declarado.
+  - Input binding: binding que fornece dados à função.
+  - Trigger: evento que inicia a função.
+  - Sender plumbing: código manual de envio de mensagens.
+  - Service Bus: serviço de mensageria gerenciado do Azure.
+
+Explicação Geral:
+  Bindings reduzem código de integração repetitivo para operações de entrada e saída.
+  A função mantém um único trigger e pode ter múltiplos bindings de saída.
+  Referência oficial: Azure Functions triggers and bindings — https://learn.microsoft.com/en-us/azure/azure-functions/functions-triggers-bindings
+
+No Mundo Real:
+  Publicar resultados em filas sem escrever clientes de mensageria.
+  Simplificar integrações declarando destinos via bindings.
+
+============================================================
+Questão 14: Retenção de falhas no Event Grid
+Domínio: M1.2 | Implement event-driven workflows with Azure Event Grid
+
+Enunciado:
+Quais DUAS configurações ajudam a reter entregas com falha do Event Grid para investigação?
+
+Selecione DUAS.
+
+Alternativas:
+  A. Retornar HTTP 400 para forçar retries
+  B. Retornar um código 2xx suportado somente após processamento bem-sucedido [CORRETA]
+  C. Configurar um destino dead-letter no Azure Storage [CORRETA]
+  D. Deixar o dead-lettering desabilitado esperando retenção automática
+
+Explicações:
+  A. Incorreta. HTTP 400 é não retentável e não força retries.
+  B. Correta. Confirmar apenas após sucesso evita aceitar silenciosamente trabalho que falhou.
+  C. Correta. Um destino de storage configurado retém eventos após falha de entrega.
+  D. Incorreta. O dead-lettering é opcional; subscriptions sem ele podem descartar eventos esgotados.
+
+Glossário:
+  - Dead-letter destination: destino de storage para eventos não entregues.
+  - HTTP 2xx: códigos de sucesso reconhecidos pelo Event Grid.
+  - Retry: nova tentativa de entrega após falha.
+  - Event Grid: serviço de roteamento de eventos do Azure.
+  - Storage: Azure Storage como destino de retenção.
+
+Explicação Geral:
+  Use dead-letter storage explícito e acknowledgements corretos no endpoint para preservar trabalho com falha.
+  Sem dead-lettering, eventos esgotados podem ser descartados.
+  Referência oficial: Event Grid delivery and retry — https://learn.microsoft.com/en-us/azure/event-grid/delivery-and-retry
+
+No Mundo Real:
+  Investigar falhas de entrega sem perder eventos.
+  Configurar alertas sobre o storage de dead-letter.
+
+============================================================
+Questão 15: Advanced filter em data.confidence
+Domínio: M1.2 | Implement event-driven workflows with Azure Event Grid
+
+Enunciado:
+Eventos customizados contêm data.confidence. Apenas eventos com confidence maior ou igual a 0.8 devem ser entregues. Qual recurso se aplica?
+
+Selecione UMA.
+
+Alternativas:
+  A. Um receive mode do Service Bus
+  B. Uma configuração do App Service
+  C. Um advanced filter em data.confidence [CORRETA]
+  D. Um nível de consistência do Cosmos DB
+
+Explicações:
+  A. Incorreta. Receive modes controlam settlement do Service Bus.
+  B. Incorreta. App settings configuram aplicações.
+  C. Correta. Advanced filters avaliam campos suportados nos dados do evento.
+  D. Incorreta. Níveis de consistência controlam leituras de banco.
+
+Glossário:
+  - Advanced filter: filtro do Event Grid que avalia campos do evento com operadores.
+  - data.confidence: propriedade customizada no payload do evento.
+  - Receive mode: modo de recebimento do Service Bus.
+  - Cosmos DB consistency: nível de consistência de leitura.
+  - Event Grid: serviço de roteamento de eventos do Azure.
+
+Explicação Geral:
+  Use advanced filters para comparações contra propriedades customizadas dos dados do evento.
+  Filtros de subject e tipo complementam o advanced filter.
+  Referência oficial: Filter events for Event Grid — https://learn.microsoft.com/en-us/azure/event-grid/how-to-filter-events
+
+No Mundo Real:
+  Entregar apenas eventos acima de um limiar de confiança.
+  Reduzir volume enviado a consumidores com filtros numéricos.
+
+============================================================
+Questão 16: Configuração de variável de ambiente em produção
+Domínio: M2.2 | Configure and deploy Azure Function Apps
+
+Enunciado:
+Uma Function Python implantada lê VECTOR_API_ENDPOINT com os.environ. Onde o valor de produção deve ser configurado?
+
+Selecione UMA.
+
+Alternativas:
+  A. Application settings da Function App [CORRETA]
+  B. No operador vetorial do PostgreSQL
+  C. Apenas no local.settings.json do laptop do desenvolvedor
+  D. No delivery count do Service Bus
+
+Explicações:
+  A. Correta. App settings da Function App são expostas como variáveis de ambiente no Azure.
+  B. Incorreta. Operador vetorial não tem relação.
+  C. Incorreta. Settings locais são para desenvolvimento e não são o store de produção.
+  D. Incorreta. Delivery count descreve tentativas de mensagem.
+
+Glossário:
+  - os.environ: acesso a variáveis de ambiente em Python.
+  - Application settings: configurações da Function App expostas como env vars.
+  - local.settings.json: configuração local do Functions.
+  - VECTOR_API_ENDPOINT: variável de ambiente customizada.
+  - Function App: unidade de hospedagem de funções no Azure.
+
+Explicação Geral:
+  Armazene configuração de runtime de produção em app settings da Function App ou referências seguras usadas por elas.
+  Evite depender de arquivos locais em produção.
+  Referência oficial: Azure Functions Python developer guide — https://learn.microsoft.com/en-us/azure/azure-functions/functions-reference-python
+
+No Mundo Real:
+  Apontar endpoints por ambiente via app settings.
+  Usar Key Vault referenciado por app settings para segredos.
+
+============================================================
+Questão 17: Trigger para eventos customizados do Event Grid
+Domínio: M2.1 | Build serverless APIs with Azure Functions triggers and bindings
+
+Enunciado:
+Uma subscription do Event Grid deve invocar código sempre que um evento customizado for entregue. Qual trigger de função deve recebê-lo?
+
+Selecione UMA.
+
+Alternativas:
+  A. Event Grid trigger [CORRETA]
+  B. HTTP output binding
+  C. Timer trigger
+  D. Redis vector trigger
+
+Explicações:
+  A. Correta. O trigger do Event Grid trata eventos entregues por uma subscription.
+  B. Incorreta. Output binding envia dados e não inicia a função.
+  C. Incorreta. Timer é baseado em agendamento.
+  D. Incorreta. Não existe trigger Redis vector integrado para esse cenário.
+
+Glossário:
+  - Event Grid trigger: trigger que recebe eventos do Event Grid.
+  - Output binding: binding que envia dados da função.
+  - Timer trigger: trigger baseado em agendamento.
+  - Subscription: assinatura de eventos que entrega a um endpoint.
+  - Event Grid: serviço de roteamento de eventos do Azure.
+
+Explicação Geral:
+  Escolha o trigger que corresponde à fonte de eventos responsável por iniciar a função.
+  O Event Grid trigger simplifica o tratamento de eventos entregues por subscriptions.
+  Referência oficial: Azure Functions triggers and bindings — https://learn.microsoft.com/en-us/azure/azure-functions/functions-triggers-bindings
+
+No Mundo Real:
+  Reagir a eventos customizados de aplicações em tempo quase real.
+  Integrar pipelines orientados a eventos sem polling.
+
+============================================================
+Questão 18: Filtro subject-begins-with para container específico
+Domínio: M1.2 | Implement event-driven workflows with Azure Event Grid
+
+Enunciado:
+O Azure Storage envia eventos BlobCreated por um system topic do Event Grid. Entregue eventos de blobs no container review, mas não em review-archive. Qual valor usar no filtro subject-begins-with?
+
+Selecione UMA.
+
+Alternativas:
+  A. `/blobServices/default/containers/review/` [CORRETA]
+  B. `/blobServices/default/containers/review/blobs/review`
+  C. `/blobServices/default/containers/review`
+  D. `/containers/review/`
+
+Explicações:
+  A. Correta. Corresponde ao subject documentado do Storage com o limite exato do container.
+  B. Incorreta. Adiciona prefixo de nome de blob e perderia outros blobs do container review.
+  C. Incorreta. Sem a barra final, o prefixo também casa com review-archive.
+  D. Incorreta. Subjects do Azure Storage incluem o prefixo /blobServices/default.
+
+Glossário:
+  - subject-begins-with: filtro de prefixo do subject do evento.
+  - System topic: topic do Event Grid que representa um recurso do Azure.
+  - BlobCreated: evento emitido quando um blob é criado.
+  - Subject: campo que descreve o recurso de origem do evento.
+  - Container: contêiner de blobs do Azure Storage.
+
+Explicação Geral:
+  Azure Storage usa /blobServices/default/containers//blobs/.
+  Mantenha a seleção por tipo de evento BlobCreated separada do filtro no prefixo exato do container.
+  Referência oficial: https://learn.microsoft.com/en-us/azure/storage/blobs/storage-blob-event-overview#filtering-events
+
+No Mundo Real:
+  Processar blobs de um container sem incluir containers com nome semelhante.
+  Evitar falsos positivos em filtros de prefixo.
+
+============================================================
+Questão 19: HTTP 413 é não retentável
+Domínio: M1.2 | Implement event-driven workflows with Azure Event Grid
+
+Enunciado:
+Um webhook retorna HTTP 413 para uma entrega do Event Grid. Como essa resposta é tratada?
+
+Selecione UMA.
+
+Alternativas:
+  A. É enviada ao Azure Container Registry
+  B. É tratada como entrega bem-sucedida
+  C. É retentada para sempre
+  D. Não é retentada; o evento vai para dead-letter se configurado, senão é descartado [CORRETA]
+
+Explicações:
+  A. Incorreta. O ACR não é fallback de eventos.
+  B. Incorreta. Sucesso exige HTTP 200 a 204.
+  C. Incorreta. Retries do Event Grid são limitados e esse status não é retentado.
+  D. Correta. HTTP 413 é uma resposta não retentável para entrega do Event Grid.
+
+Glossário:
+  - HTTP 413: status de payload muito grande, não retentável pelo Event Grid.
+  - Dead-letter: destino de eventos não entregues.
+  - Retry: nova tentativa de entrega.
+  - Webhook: endpoint HTTP que recebe eventos.
+  - Event Grid: serviço de roteamento de eventos do Azure.
+
+Explicação Geral:
+  Respostas não retentáveis do endpoint vão direto ao destino dead-letter configurado ou são descartadas quando não há um.
+  Ajuste o tamanho do payload ou o endpoint para evitar 413.
+  Referência oficial: Event Grid delivery and retry — https://learn.microsoft.com/en-us/azure/event-grid/delivery-and-retry
+
+No Mundo Real:
+  Monitorar descartes por respostas não retentáveis.
+  Configurar dead-letter para preservar eventos rejeitados.
+
+============================================================
+Questão 20: Dead-letter com reason e description
+Domínio: M1.1 | Queue and process back-end operations with Azure Service Bus
+
+Enunciado:
+Um consumidor detecta uma versão de schema não suportada que nunca terá sucesso em retry. Qual ação preserva melhor o contexto de diagnóstico?
+
+Selecione UMA.
+
+Alternativas:
+  A. Gravar o payload em uma tag de imagem
+  B. Renovar o lock para sempre
+  C. Fazer Complete como sucesso
+  D. Fazer dead-letter da mensagem com reason e description [CORRETA]
+
+Explicações:
+  A. Incorreta. Tags de container não são armazenamento de diagnóstico.
+  B. Incorreta. Renovação infinita do lock impede a remediação.
+  C. Incorreta. Complete removeria a mensagem sem expor a falha.
+  D. Correta. O dead-letter explícito registra por que a mensagem foi rejeitada.
+
+Glossário:
+  - Dead-letter: settlement que move a mensagem para a DLQ.
+  - Reason: motivo registrado no dead-lettering.
+  - Description: detalhe textual do motivo do dead-letter.
+  - Lock: bloqueio da mensagem durante o processamento.
+  - DLQ: dead-letter queue.
+
+Explicação Geral:
+  Faça dead-letter deliberado de falhas permanentes incluindo metadados de reason acionáveis.
+  Isso preserva contexto para investigação e reprocessamento.
+  Referência oficial: Service Bus dead-letter queues — https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-dead-letter-queues
+
+No Mundo Real:
+  Classificar falhas permanentes vs. transientes no tratamento.
+  Automatizar triagem da DLQ por reason.
+
+============================================================
+Questão 21: Um trigger e múltiplos output bindings
+Domínio: M2.1 | Build serverless APIs with Azure Functions triggers and bindings
+
+Enunciado:
+Uma função começa com uma requisição HTTP e grava tanto uma mensagem em queue quanto um item no Cosmos DB. Quais DUAS afirmações são válidas?
+
+Selecione DUAS.
+
+Alternativas:
+  A. A função precisa rodar no AKS
+  B. A função pode declarar mais de um output binding [CORRETA]
+  C. Cada output binding se torna outro trigger
+  D. A função continua tendo apenas um trigger [CORRETA]
+
+Explicações:
+  A. Incorreta. Azure Functions não exige AKS.
+  B. Correta. Múltiplos output bindings podem publicar resultados em destinos diferentes.
+  C. Incorreta. Bindings não se tornam triggers.
+  D. Correta. A requisição HTTP permanece como o único trigger de invocação.
+
+Glossário:
+  - Output binding: binding que envia dados da função para um destino.
+  - Trigger: evento que inicia a função.
+  - AKS: Azure Kubernetes Service.
+  - Cosmos DB: banco NoSQL gerenciado do Azure.
+  - Queue: fila do Service Bus ou Storage Queue.
+
+Explicação Geral:
+  Uma função pode combinar um único trigger com múltiplos inputs e outputs declarativos.
+  Bindings reduzem código de integração repetitivo.
+  Referência oficial: Azure Functions triggers and bindings — https://learn.microsoft.com/en-us/azure/azure-functions/functions-triggers-bindings
+
+No Mundo Real:
+  Persistir em banco e publicar em fila na mesma invocação.
+  Manter a lógica focada enquanto bindings cuidam da integração.
+
+============================================================
+Questão 22: Decorators no modelo Python v2
+Domínio: M2.1 | Build serverless APIs with Azure Functions triggers and bindings
+
+Enunciado:
+No modelo de programação Python v2, onde triggers e bindings são comumente declarados?
+
+Selecione UMA.
+
+Alternativas:
+  A. Em uma tag de imagem do ACR
+  B. Com decorators em function_app.py [CORRETA]
+  C. Em uma query KQL
+  D. Em uma política de eviction do Redis
+
+Explicações:
+  A. Incorreta. Tags de imagem não declaram bindings de Functions.
+  B. Correta. O Python v2 usa decorators em function_app.py.
+  C. Incorreta. KQL analisa telemetria.
+  D. Incorreta. Políticas do Redis gerenciam memória.
+
+Glossário:
+  - Python v2: modelo de programação do Azure Functions para Python.
+  - Decorator: anotação Python que declara triggers e bindings.
+  - function_app.py: arquivo principal no modelo v2.
+  - KQL: Kusto Query Language.
+  - Redis eviction policy: política de remoção de chaves do Redis.
+
+Explicação Geral:
+  O modelo Python v2 define funções e metadados de integração via decorators no código.
+  Isso simplifica a estrutura em relação ao modelo v1 com function.json.
+  Referência oficial: Azure Functions Python developer guide — https://learn.microsoft.com/en-us/azure/azure-functions/functions-reference-python
+
+No Mundo Real:
+  Organizar funções em um único arquivo com decorators legíveis.
+  Facilitar testes e refatoração do código de integração.
+
+============================================================
+Questão 23: Event Grid não garante ordem de entrega
+Domínio: M1.2 | Implement event-driven workflows with Azure Event Grid
+
+Enunciado:
+Um consumidor precisa reconstruir atualizações de um recurso na ordem original. Ele pode confiar na ordem de entrega do Event Grid?
+
+Selecione UMA.
+
+Alternativas:
+  A. Sim, quando o dead-lettering está desabilitado
+  B. Sim, quando o endpoint retorna 204
+  C. Não; o consumidor deve usar dados do evento como versão ou informação de sequência [CORRETA]
+  D. Sim; o Event Grid garante ordem total para toda subscription
+
+Explicações:
+  A. Incorreta. Configuração de dead-letter não estabelece ordenação.
+  B. Incorreta. Um código HTTP de sucesso não estabelece ordenação.
+  C. Correta. O Event Grid não garante ordem de entrega, então o consumidor deve detectar ou reconciliar a ordenação.
+  D. Incorreta. Ordem total não é fornecida.
+
+Glossário:
+  - Ordenação: sequência de entrega dos eventos.
+  - Sequence information: dado do evento que permite reconciliar ordem.
+  - Dead-letter: destino de eventos não entregues.
+  - Endpoint: destino HTTP da entrega.
+  - Event Grid: serviço de roteamento de eventos do Azure.
+
+Explicação Geral:
+  Projete consumidores do Event Grid para tolerar entrega fora de ordem e repetida.
+  Use versionamento ou sequência nos dados do evento para reconciliar.
+  Referência oficial: Event Grid delivery and retry — https://learn.microsoft.com/en-us/azure/event-grid/delivery-and-retry
+
+No Mundo Real:
+  Reconciliar estado usando números de versão do recurso.
+  Idempotência e detecção de duplicatas no consumidor.
+
+============================================================
+Questão 24: Input binding para ler documento do Cosmos DB
+Domínio: M2.1 | Build serverless APIs with Azure Functions triggers and bindings
+
+Enunciado:
+Uma função acionada por queue também precisa ler um documento de referência do Cosmos DB usando um id conhecido. Qual papel de binding pode fornecer o documento?
+
+Selecione UMA.
+
+Alternativas:
+  A. Um segundo queue trigger
+  B. Uma revision de Container Apps
+  C. Um input binding [CORRETA]
+  D. Um dead-letter reason
+
+Explicações:
+  A. Incorreta. A função já tem seu único trigger.
+  B. Incorreta. Revision é um artefato de deploy.
+  C. Correta. Um input binding pode disponibilizar dados relacionados à função.
+  D. Incorreta. Metadados de DLQ não recuperam itens de banco.
+
+Glossário:
+  - Input binding: binding que fornece dados à função.
+  - Cosmos DB: banco NoSQL gerenciado do Azure.
+  - Queue trigger: trigger que invoca a função ao chegar mensagem.
+  - Container Apps revision: versão imutável de um app.
+  - DLQ: dead-letter queue.
+
+Explicação Geral:
+  Use input bindings para leituras declarativas associadas à invocação do trigger.
+  A função mantém um trigger e adiciona inputs conforme necessário.
+  Referência oficial: Azure Functions triggers and bindings — https://learn.microsoft.com/en-us/azure/azure-functions/functions-triggers-bindings
+
+No Mundo Real:
+  Buscar documentos de referência sem código de cliente.
+  Reduzir boilerplate de acesso a dados.
+
+============================================================
+Questão 25: Idempotência com PeekLock em competing consumers
+Domínio: M1.1 | Queue and process back-end operations with Azure Service Bus
+
+Enunciado:
+Três workers processam jobs de uma queue do Service Bus. Um worker pode falhar após salvar o resultado mas antes de confirmar a mensagem. Outros workers devem reprocessar o job sem gravar um segundo resultado. Qual abordagem atende ao requisito?
+
+Selecione UMA.
+
+Alternativas:
+  A. Usar ReceiveAndDelete e retentar após o worker reiniciar
+  B. Usar PeekLock e completar a mensagem antes de gravar o resultado
+  C. Usar duplicate detection no sender e salvar cada resultado recebido normalmente
+  D. Usar PeekLock, salvar por job ID estável e então completar a mensagem [CORRETA]
+
+Explicações:
+  A. Incorreta. O broker trata a entrega como final e não pode reenviar a mensagem em voo perdida.
+  B. Incorreta. Uma falha entre o acknowledgement e a gravação pode perder o trabalho.
+  C. Incorreta. Duplicate detection no sender não elimina a necessidade de idempotência no consumidor após expiração do lock.
+  D. Correta. O broker pode reenviar uma mensagem não settled enquanto a gravação idempotente evita resultado duplicado.
+
+Glossário:
+  - PeekLock: modo de receive com bloqueio até settle.
+  - Idempotência: propriedade de repetir uma operação sem efeito duplicado.
+  - Competing consumers: padrão com múltiplos workers na mesma fila.
+  - ReceiveAndDelete: modo de receive que remove a mensagem no recebimento.
+  - Duplicate detection: recurso que descarta mensagens duplicadas no broker.
+
+Explicação Geral:
+  O lock se aplica a uma tentativa de entrega, não ao tempo de vida inteiro do job.
+  Mantenha gravações de negócio idempotentes e faça Complete após o processamento bem-sucedido.
+  Referência oficial: https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers
+
+No Mundo Real:
+  Evitar resultados duplicados em pipelines com múltiplos workers.
+  Usar chaves de idempotência baseadas no ID do job.
+
+============================================================
+Questão 26: MaxDeliveryCount padrão de 10
+Domínio: M1.1 | Queue and process back-end operations with Azure Service Bus
+
+Enunciado:
+Uma queue mantém seu maxDeliveryCount padrão. Após quantas entregas malsucedidas uma poison message é movida para a dead-letter queue por essa regra?
+
+Selecione UMA.
+
+Alternativas:
+  A. 5
+  B. Ilimitado
+  C. 10 [CORRETA]
+  D. 1
+
+Explicações:
+  A. Incorreta. Cinco tentativas ficam abaixo do padrão.
+  B. Incorreta. O padrão é finito.
+  C. Correta. O maxDeliveryCount padrão é 10.
+  D. Incorreta. Uma tentativa fica abaixo do padrão.
+
+Glossário:
+  - MaxDeliveryCount: número máximo de entregas antes do dead-letter.
+  - Poison message: mensagem que falha repetidamente.
+  - Dead-letter queue: subfila de mensagens não processáveis.
+  - Delivery count: contador de tentativas de entrega.
+  - Queue: fila do Service Bus.
+
+Explicação Geral:
+  Monitore e ajuste o maxDeliveryCount conforme o comportamento de retry e o tratamento de poison messages.
+  O valor padrão é 10 entregas.
+  Referência oficial: Service Bus dead-letter queues — https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-dead-letter-queues
+
+No Mundo Real:
+  Ajustar o limite conforme a natureza transiente das falhas.
+  Alertar sobre crescimento de DLQ por poison messages.
+
+============================================================
+Questão 27: Iniciar host local com func start
+Domínio: M2.2 | Configure and deploy Azure Function Apps
+
+Enunciado:
+Qual comando inicia um projeto Python de Functions localmente para teste?
+
+Selecione UMA.
+
+Alternativas:
+  A. `kubectl logs`
+  B. `az servicebus queue create`
+  C. `func start` [CORRETA]
+  D. `az webapp restart`
+
+Explicações:
+  A. Incorreta. Lê logs do Kubernetes.
+  B. Incorreta. Cria uma entidade de mensageria.
+  C. Correta. func start inicia o host local do Functions.
+  D. Incorreta. Reinicia uma app do App Service no Azure.
+
+Glossário:
+  - func start: comando que inicia o host local do Azure Functions.
+  - Core Tools: ferramentas de linha de comando do Functions.
+  - Host local: runtime local que executa as funções.
+  - kubectl: CLI do Kubernetes.
+  - App Service: plataforma de hospedagem de apps web do Azure.
+
+Explicação Geral:
+  Execute o host local do Functions antes de publicar para validar triggers e bindings.
+  O teste local usa local.settings.json para configuração.
+  Referência oficial: Azure Functions Python developer guide — https://learn.microsoft.com/en-us/azure/azure-functions/functions-reference-python
+
+No Mundo Real:
+  Testar funções e bindings antes do deploy.
+  Depurar localmente com o mesmo runtime do Azure.
+
+============================================================
+Questão 28: Application Insights para telemetria centralizada
+Domínio: M2.2 | Configure and deploy Azure Function Apps
+
+Enunciado:
+Uma Function App implantada executa com sucesso, mas engenheiros precisam de telemetria centralizada de requisições e exceções. Qual integração deve ser habilitada e consultada?
+
+Selecione UMA.
+
+Alternativas:
+  A. Um filtro de subscription do Service Bus
+  B. Uma política de untagged-manifest do ACR
+  C. Um índice vetorial no Redis
+  D. Application Insights via Azure Monitor [CORRETA]
+
+Explicações:
+  A. Incorreta. Filtros de subscription roteiam mensagens.
+  B. Incorreta. Retenção de registry não captura exceções de runtime.
+  C. Incorreta. Índices vetoriais suportam busca por similaridade.
+  D. Correta. Application Insights coleta telemetria de Functions e suporta diagnóstico centralizado.
+
+Glossário:
+  - Application Insights: serviço de telemetria e APM do Azure Monitor.
+  - Azure Monitor: plataforma de observabilidade do Azure.
+  - Telemetria: dados de requisições, exceções e métricas.
+  - Trace: rastro de execução distribuída.
+  - Span: unidade de trabalho em um trace.
+
+Explicação Geral:
+  Configure Azure Monitor/Application Insights para observabilidade de Function Apps em produção.
+  Consultas e alertas centralizam requisições, exceções e dependências.
+  Referência oficial: Azure Functions Python developer guide — https://learn.microsoft.com/en-us/azure/azure-functions/functions-reference-python
+
+No Mundo Real:
+  Correlacionar exceções com requisições específicas.
+  Criar alertas sobre taxa de erros da Function App.
+
+============================================================
+Questão 29: Exatamente um trigger por função
+Domínio: M2.1 | Build serverless APIs with Azure Functions triggers and bindings
+
+Enunciado:
+Uma função Python é executada quando uma mensagem do Service Bus chega. Quantos triggers essa declaração de função pode conter?
+
+Selecione UMA.
+
+Alternativas:
+  A. Nenhum, pois o Service Bus não pode acionar Functions
+  B. Exatamente dois
+  C. Exatamente um [CORRETA]
+  D. Qualquer número
+
+Explicações:
+  A. Incorreta. Triggers do Service Bus são suportados pela extensão.
+  B. Incorreta. Uma função não pode declarar dois triggers.
+  C. Correta. Toda função tem exatamente um trigger.
+  D. Incorreta. Bindings podem ser vários, mas o trigger é único.
+
+Glossário:
+  - Trigger: evento que inicia a função.
+  - Binding: conexão declarativa de entrada ou saída.
+  - Service Bus trigger: trigger que invoca a função ao chegar mensagem.
+  - Function App: unidade de hospedagem de funções no Azure.
+  - Extensão: pacote que habilita bindings específicos.
+
+Explicação Geral:
+  Uma função tem um trigger e pode ter inputs ou outputs adicionais.
+  Essa regra vale para todos os modelos de programação.
+  Referência oficial: Azure Functions triggers and bindings — https://learn.microsoft.com/en-us/azure/azure-functions/functions-triggers-bindings
+
+No Mundo Real:
+  Modelar uma responsabilidade por função com um único trigger.
+  Compor fluxos usando bindings em vez de múltiplos triggers.
+
+============================================================
+Questão 30: ReceiveAndDelete e perda de mensagem
+Domínio: M1.1 | Queue and process back-end operations with Azure Service Bus
+
+Enunciado:
+Um consumidor ReceiveAndDelete falha imediatamente após o broker entregar uma mensagem. Qual desfecho é possível?
+
+Selecione UMA.
+
+Alternativas:
+  A. A mensagem é perdida antes da conclusão do processamento de negócio [CORRETA]
+  B. O broker converte o receive em PeekLock
+  C. O lock da mensagem expira e garante redelivery
+  D. A mensagem é copiada automaticamente para todos os topics
+
+Explicações:
+  A. Correta. ReceiveAndDelete remove a mensagem no momento do recebimento, então uma falha posterior pode perdê-la.
+  B. Incorreta. O modo de receive não é alterado pelo broker.
+  C. Incorreta. Redelivery baseada em lock se aplica ao PeekLock.
+  D. Incorreta. Uma mensagem de fila não é distribuída automaticamente para todos os topics.
+
+Glossário:
+  - ReceiveAndDelete: modo de receive que remove a mensagem no recebimento.
+  - At-most-once: garantia de entrega no máximo uma vez.
+  - PeekLock: modo de receive com bloqueio até settle.
+  - Redelivery: nova entrega de uma mensagem.
+  - Topic: entidade de pub/sub do Service Bus.
+
+Explicação Geral:
+  ReceiveAndDelete oferece entrega at-most-once e deve ser usado apenas quando a perda de mensagem é aceitável.
+  Prefira PeekLock quando a perda não for tolerável.
+  Referência oficial: Service Bus queues, topics, and subscriptions — https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-queues-topics-subscriptions
+
+No Mundo Real:
+  Evitar ReceiveAndDelete em fluxos críticos de negócio.
+  Usar PeekLock e idempotência para maior confiabilidade.
