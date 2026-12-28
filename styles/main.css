@@ -157,7 +157,13 @@ body {
 
 @media (max-width: 480px) {
     .cert-card { width: 100%; max-width: 400px; }
-    .cards-grid { padding: 2rem 1rem 3rem; gap: 1.25rem; }
+    .cards-grid { padding: 1rem .75rem 2rem; gap: .85rem; }
+    .hero { padding: 2rem .75rem .5rem; }
+    .hero-sub { font-size: .9rem; }
+    .cert-header { padding: 1rem 1rem 1rem; gap: .75rem; }
+    .cert-logo-wrap { width: 44px; height: 44px; }
+    .cert-body { padding: 1rem 1rem 1.25rem; gap: .65rem; }
+    .cert-btn { padding: .6rem 1rem; font-size: .88rem; }
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -261,9 +267,9 @@ body {
 }
 
 @media (max-width: 768px) {
-    .header-quiz { padding: .6rem 1rem !important; }
+    .header-quiz { padding: .5rem .75rem !important; }
     .header-quiz h1.h4 { font-size: .95rem; margin-bottom: 0 !important; }
-    .header-quiz .btn-sm { padding: .3rem .7rem; font-size: .75rem; }
+    .header-quiz .btn-sm { padding: .3rem .6rem; font-size: .75rem; }
     .header-quiz .btn-label { display: none; }
     .mode-label span { display: none; }
 }
@@ -273,6 +279,18 @@ body {
     padding: 2rem 2rem 6rem;
     min-height: 680px;
     overflow-y: auto;
+}
+
+@media (max-width: 768px) {
+    .carousel-item {
+        padding: 1rem .75rem 5rem;
+        min-height: unset;
+    }
+    .quiz-container {
+        margin: .5rem auto 1rem;
+        padding: 0 .25rem;
+    }
+    .card-quiz { border-radius: 10px; }
 }
 
 .question-text {
@@ -291,6 +309,19 @@ body {
     margin-bottom: .85rem;
     cursor: pointer;
     background: #fff;
+}
+
+@media (max-width: 768px) {
+    .option {
+        padding: .75rem .9rem;
+        margin-bottom: .55rem;
+        border-radius: 9px;
+        font-size: .9rem;
+    }
+    .question-text { font-size: 1rem; }
+    .feedback-body { padding: .9rem; }
+    .feedback-header { padding: .75rem 1rem; font-size: .95rem; }
+    .explanation-item { margin-bottom: .9rem; padding-bottom: .9rem; }
 }
 
 .option:hover {
@@ -412,7 +443,8 @@ body {
 .float-next { right: 2rem; bottom: 4rem; }
 
 @media (max-width: 576px) {
-    .float-prev { left: 1.5rem;  bottom: 2rem; }
-    .float-next { right: 1.5rem; bottom: 2rem; }
+    .float-prev { left: .75rem;  bottom: 1.25rem; }
+    .float-next { right: .75rem; bottom: 1.25rem; }
+    .float-btn { padding: .5rem 1rem; }
     .float-btn .btn-text { display: none; }
 }
